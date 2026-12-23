@@ -213,6 +213,7 @@ class App {
     el.addEventListener('contextmenu', (e) => e.preventDefault()); el.addEventListener('pointerleave', () => { this.mouse = null; this.hover = null; this.ui.tip(null); });
     this.pick = pick;
     addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA' && !e.target.closest?.('input, textarea')) return e.preventDefault(); // no hay texto que seleccionar
       if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), g = { q: ['y', 15], e: ['y', -15], w: ['x', -15], s: ['x', 15], a: ['z', 15], d: ['z', -15] }[k];
       if (k === 'escape' && this.mode === 'mira' && !this.ui.modal && !this.ui.limpio) return this.exhibicion(); if (k === 'escape') { if (this.ui.limpio) return this.ui.escape(); if (this.mode === 'cargadores' && this.coleccion.activo && !this.sel && !this.ui.modal) return this.coleccion.ver(null); return this.ui.escape(); } if (this.mode === 'menu' || this.mode === 'preparar' || this.ui.modal) return;
       if (this.mode === 'reconstruccion' && g) { this.puzzle.girar(...g); return e.preventDefault(); }

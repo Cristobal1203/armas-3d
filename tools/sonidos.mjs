@@ -1,6 +1,6 @@
 // Recorta las grabaciones reales y las guarda como WAV: node tools/sonidos.mjs <carpeta con las grabaciones en .f32, mono, 48 kHz>
 // Disparos: una sola toma por arma y calibre, para que todos los tiros suenen igual, y de un tiro suelto (nunca un trozo de ráfaga).
-// Los originales y sus licencias están en CREDITOS.md. Cada recorte: [grabación, segundo, duración]; el inicio se ajusta solo al golpe.
+// Los originales y sus licencias están en CREDITOS.md. Cada recorte: [grabación, segundo, duración]; en una mezcla, además, volumen y retraso; el inicio se ajusta solo al golpe.
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 const D = process.argv[2], SR = 48000, G = new Map(), graba = (n) => { if (!G.has(n)) { const b = readFileSync(`${D}/${n}.f32`); G.set(n, new Float32Array(b.buffer, b.byteOffset, b.length >> 2)); } return G.get(n); };
 const COMUN = {
@@ -28,9 +28,14 @@ const ARMAS = {
     boton: [['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 22.81, 0.14]], adelante: [['g19', 24.83, 0.3], ['g19', 15.67, 0.3]],
     disparo_57: [[['fn57', 0, 0.28, 1], ['ppqa', 1.07, 0.6, 0.4]]],
   },
+  // De una 1911 real, de su misma familia y con armazón de metal; lo que está aquí sustituye al sonido común
   pitviper: {
-    boton: [['g19', 26.94, 0.1]], atras: [['mp9', 46.9, 0.2], ['g19', 2.24, 0.13]], tope: [['g19', 20.95, 0.12]], adelante: [['mp9', 47.35, 0.34], ['g19', 24.83, 0.3]],
-    disparo_9mm: [[['ppqb', 6.43, 0.9, 1], ['ppqa', 1.07, 0.5, 0.4]]],
+    boton: [['s1911', 40.2, 0.1], ['s1911', 41.59, 0.1]], sacar: [['s1911', 268.09, 0.3], ['s1911', 276.7, 0.28], ['s1911', 255.92, 0.3]], meter: [['s1911', 268.95, 0.28], ['s1911', 277.71, 0.3], ['m1911', 9.42, 0.3]],
+    atras: [['s1911', 164.43, 0.1], ['s1911', 167.76, 0.1], ['s1911', 175.2, 0.1]], riel: [['s1911', 164.53, 0.1], ['s1911', 164.6, 0.1], ['s1911', 164.7, 0.09], ['s1911', 133.74, 0.06], ['s1911', 129.24, 0.05]],
+    tope: [['s1911', 387.58, 0.2], ['s1911', 380.49, 0.18]], adelante: [['s1911', 434.76, 0.26], ['s1911', 384.16, 0.24], ['s1911', 440.45, 0.24], ['s1911', 451.03, 0.24]],
+    martillo: [['s1911', 350.51, 0.12], ['s1911', 66.9, 0.12]], vacio: [['s1911', 343.03, 0.2], ['s1911', 353.92, 0.2], ['s1911', 359.81, 0.2], ['s1911', 372.08, 0.2]],
+    rearme: [['s1911', 350.41, 0.05]], selector: [['s1911', 24.74, 0.16], ['s1911', 19.22, 0.16]], reten: [['s1911', 391.44, 0.07]], traba: [['s1911', 254.75, 0.14]],
+    disparo_9mm: [[['ppqb', 6.43, 0.9, 1], ['c45a', 1.53, 0.085, 0.5], ['s1911', 434.78, 0.22, 0.16, 0.03]]],
   },
   m82: {
     boton: [['g19', 26.94, 0.1]], atras: [['barm', 0.06, 0.12]], tope: [['barm', 0.18, 0.14]], adelante: [['barm', 0.45, 0.34]], cargar: [['bmgm', 0, 0.3]],
@@ -44,7 +49,7 @@ function trozo([n, t, dur], disparo) {
   let i0 = 0; while (i0 < SR * 0.05 && i0 < len - 1 && Math.abs(s[i0]) < p * (disparo ? 0.12 : 0.1)) i0++; i0 = Math.max(0, i0 - Math.round(SR * 0.002));
   const m = Math.min(len - i0, Math.round(dur * SR)), o = new Float32Array(m), sube = SR * 0.0015, baja = m * (disparo ? 0.6 : 0.45); for (let i = 0; i < m; i++) o[i] = (s[i0 + i] / p) * Math.min(1, i / sube) * Math.min(1, (m - i) / baja) ** 1.6; return o;
 }
-function mezcla(r) { if (typeof r[0] === 'string') return trozo(r); const l = r.map((q) => [trozo(q, true), q[3]]), o = new Float32Array(Math.max(...l.map(([a]) => a.length))); for (const [a, g] of l) for (let i = 0; i < a.length; i++) o[i] += a[i] * g; let p = 0; for (let i = 0; i < o.length; i++) p = Math.max(p, Math.abs((o[i] = Math.tanh(o[i] * 1.25)))); return o.map((v) => v / p); }
+function mezcla(r) { if (typeof r[0] === 'string') return trozo(r); const l = r.map((q) => [trozo(q, true), q[3], Math.round((q[4] ?? 0) * SR)]), o = new Float32Array(Math.max(...l.map(([a, , n]) => a.length + n))); for (const [a, g, n] of l) for (let i = 0; i < a.length; i++) o[i + n] += a[i] * g; let p = 0; for (let i = 0; i < o.length; i++) p = Math.max(p, Math.abs((o[i] = Math.tanh(o[i] * 1.25)))); return o.map((v) => v / p); }
 function wav(o) { const b = Buffer.alloc(44 + o.length * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + o.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(SR, 24); b.writeUInt32LE(SR * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(o.length * 2, 40); for (let i = 0; i < o.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, o[i] * 0.94)) * 32767), 44 + i * 2); return b; }
 const lista = {}; for (const [id, grupo, dir] of [['comun', COMUN, 'public/recursos/sonidos'], ...Object.entries(ARMAS).map(([k, g]) => [k, g, `${k}/recursos/sonidos`])]) {
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true }); let tot = 0; lista[id] = {}; for (const [k, l] of Object.entries(grupo)) { lista[id][k] = l.length; l.forEach((r, i) => { const b = wav(mezcla(r)); tot += b.length; writeFileSync(`${dir}/${k}_${i + 1}.wav`, b); }); } console.log(id, Object.values(lista[id]).reduce((a, b) => a + b), 'sonidos', (tot / 1024).toFixed(0), 'KB');

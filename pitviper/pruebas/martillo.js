@@ -1,0 +1,15 @@
+// Martillo de acción simple, sonidos propios y texto sin seleccionar. Abrir con ?arma=pitviper y `npm run dev`.
+(async () => {
+  const a = window.app, R = {}, D = a.disparo, st = a.stage; a.cfg.manual = true; a.cfg.fallos = 'nunca'; st.renderer.setAnimationLoop(null); const dibuja = st.composer.render; st.composer.render = () => {};
+  const paso = (n = 1, ms = 16) => { for (let i = 0; i < n; i++) { a.last = performance.now() - ms; a.frame(); } st.scene.updateMatrixWorld(true); }, z = () => D.martillo.rotation.z, cerca = (x) => Math.abs(z() - x) < 0.02, { W } = await import('/src/data/activa.js'), { sonido } = await import('/src/core/audio.js'), { SONIDOS } = await import('/src/data/sonidos.js'), son = await a.sonidos;
+  const SA = W.martillo * 0.88, oido = {}; for (const k of ['riel', 'martillo', 'vacio', 'gatillo', 'atras', 'adelante', 'tope', 'disparo']) { const f = sonido[k]; sonido[k] = (...x) => { oido[k] = (oido[k] ?? 0) + 1; return f(...x); }; }
+  a.exhibicion(); a.auto = false; paso(150); a.setModo('semi'); paso(5); R.propios = Object.entries(SONIDOS.pitviper).every(([k, n]) => son.get(k)?.length === n); R.empiezaAtras = D.armado && cerca(SA);
+  D.apretar(); let bajo = 9; for (let i = 0; i < 6; i++) { paso(1, 8); bajo = Math.min(bajo, z()); } D.soltar(); paso(40); R.disparaYVuelve = oido.disparo === 1 && D.armado && cerca(SA);
+  a.setModo('seguro'); paso(3); D.apretar(); paso(8); D.soltar(); paso(10); R.seguroNoCae = D.armado && cerca(SA); a.setModo('semi'); paso(3);
+  a.setCargador(false); paso(60); D.apretar(); paso(8); D.soltar(); paso(10); R.sinCargadorNoCae = D.armado && a.recamara === 1; a.manos.montar(); paso(80); R.vacia = a.recamara === 0 && D.armado && cerca(SA);
+  D.apretar(); paso(10); D.soltar(); paso(10); R.caeEnVacio = !D.armado && cerca(0) && oido.vacio === 1; D.apretar(); paso(10); D.soltar(); paso(10); R.segundaNada = oido.vacio === 1 && cerca(0);
+  oido.martillo = oido.riel = 0; a.manos.montar(); let max = 0; for (let i = 0; i < 40; i++) { paso(1, 8); await new Promise((r) => setTimeout(r, 6)); max = Math.max(max, z()); } paso(40); R.amartilla = D.armado && cerca(SA) && max > W.martillo - 0.02 && oido.martillo === 1; R.roza = oido.riel > 1;
+  a.setCargador(true); paso(80); a.manos.montar(); paso(80); R.carga = a.recamara === 1 && D.armado; for (let i = 0; a.balas > 0 && i < 40; i++) { D.apretar(); paso(2); D.soltar(); paso(25); } R.abiertaAtras = D.abierta && z() > SA; a.recargar(); paso(220); a.manos.montar(); paso(80); R.recarga = D.armado && cerca(SA) && a.recamara === 1;
+  R.sinSeleccion = getComputedStyle(document.querySelector('#piezas')).userSelect === 'none'; const e = new KeyboardEvent('keydown', { code: 'KeyA', key: 'a', ctrlKey: true, bubbles: true, cancelable: true }); document.body.dispatchEvent(e); R.ctrlA = e.defaultPrevented; document.execCommand('selectAll'); R.nadaMarcado = !getSelection().toString().trim(); R.oido = oido;
+  st.composer.render = dibuja; st.renderer.setAnimationLoop(() => a.frame()); a.cfg.manual = false; R.mal = Object.entries(R).filter(([, v]) => v === false).map(([x]) => x); return R;
+})()

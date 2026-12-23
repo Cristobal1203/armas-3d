@@ -50,7 +50,7 @@ export class Disparo {
     this.balas = malla([[0.4, 0.86], [0.4, 1.15], [0.36, 1.5], [0.22, 1.82], [0, 1.92]], metal(0xb4683c, 0.3), CAPSULAS); // punta de los cartuchos expulsados a mano
     // Vaina o cartuchos atascados en la ventana
     this.trabados = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; });
-    if (W.martillo) this.martillo = app.parts.get('martillo').root.getObjectByName('martillo_eje');
+    if (W.martillo) this.martillo = app.parts.get('martillo').root.getObjectByName('martillo_eje'), this.amartillar();
     // Cartucho que sube del cargador a la recámara, y la boca de la recámara, oscura, al final del cañón
     { const g = (this.sube = new THREE.Group()); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); }
     const C = app.parts.get('canon'), M = app.parts.get('cargador'), cola = app.medida(C).min.x; this.recamaraX = C.home.x + cola; this.labio = M.home.y + app.medida(M).max.y; this.boquilla = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.9 })); this.boquilla.position.set(cola - 0.012, BOCA.y - C.home.y, 0); C.root.add(this.boquilla);
@@ -69,7 +69,12 @@ export class Disparo {
     const a = this.app; if (!a.tirando || this.pulsado || a.manos.ocupado) return; this.pulsado = true; if (a.sel) a.select(null);
     if (a.tiro === 'seguro') { sonido.gatillo(); return a.ui.aviso('Está en «Seguro». Cambia de modo con la tecla X.'); }
     if (this.fallo) { this.pendientes = 0; sonido.gatillo(); return a.ui.aviso(FALLOS[this.fallo.tipo].aviso, 6000); }
-    const nada = (t) => { this.pendientes = 0; sonido.vacio(); a.ui.aviso(t); };
+    const nada = (t) => {
+      this.pendientes = 0; if (!this.martillo) { sonido.vacio(); return a.ui.aviso(t); }
+      if (a.recamara || this.abierta) { sonido.gatillo(); return a.ui.aviso(t); } // no hay caída: el martillo sigue atrás
+      if (this.armado) { this.soltarMartillo(); sonido.vacio(); return a.ui.aviso(t); }
+      sonido.gatillo(); a.ui.aviso(`El martillo ya ha caído: en acción simple hay que tirar de la corredera para amartillarlo. ${t}`);
+    };
     if (!a.conCargador) return nada('Sin cargador no dispara. Pulsa «Poner cargador» o la tecla V.');
     if (a.balas <= 0) return nada('Cargador vacío. Pulsa «Recargar» o la tecla C.');
     if (this.abierta) return nada(`Está abierta. Suelta ${CERROJO ? 'el cerrojo' : 'la corredera'} con la tecla B, pulsando el retén o tirando con el ratón.`);
@@ -87,7 +92,15 @@ export class Disparo {
   }
 
   /** Lleva las piezas móviles a una distancia de su sitio; `mano`: también las que solo se mueven a mano. */
-  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * 0.45))) : 0; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } this.#lleva(d); if (this.martillo) this.martillo.rotation.z = W.martillo * Math.min(1, d / 0.9); }
+  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * 0.45))) : 0; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } if (mano && this.app.manos?.tiron) this.#roza(d); this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } this.#lleva(d); if (this.martillo) { if (d > 0.9) { if (!this.armado && mano) sonido.martillo(); this.amartillar(); } this.#martillo(d); } }
+  /** Al moverla a mano se oyen los carriles, según la velocidad. */
+  #roza(d) { const n = performance.now(), v = Math.abs(d - this.corrida) / Math.max(4, n - (this.tRoce ?? 0)); this.tRoce = n; this.via = (this.via ?? 0) + Math.abs(d - this.corrida); if (this.via > 0.42 && n - (this.uRoce ?? 0) > 45) { this.via = 0; this.uRoce = n; sonido.riel(Math.min(1, v * 45)); } }
+  /** Acción simple: la corredera echa el martillo atrás y ahí se queda hasta apretar el gatillo. */
+  amartillar() { cancel('martillo'); this.armado = true; this.caido = 1; this.#martillo(this.corrida || 0); }
+  /** Cae de golpe al apretar el gatillo; `caido`: lo que le queda por bajar. */
+  soltarMartillo() { if (!this.martillo || !this.armado) return; this.armado = false; tween(0.03, (k) => { this.caido = 1 - k; this.#martillo(this.corrida || 0); }, { key: 'martillo', easing: (t) => t * t }); }
+  /** La corredera lo empuja un poco más allá de donde queda enganchado, y al volver se asienta. */
+  #martillo(d) { this.martillo.rotation.z = Math.max(W.martillo * Math.min(1, d / 0.9), W.martillo * 0.88 * this.caido); }
   /** El cierre empuja el cartucho por la base: sale del cargador, levanta la punta, se endereza y entra en la recámara. */
   #lleva(d) {
     const g = this.sube; if (!this.subiendo || d <= 1e-3) { g.visible = this.subiendo = false; return; }
@@ -140,7 +153,7 @@ export class Disparo {
   }
 
   #tiro(retraso) {
-    const falla = this.#sorteo(); if (falla === 'percusion') return this.#atascar(falla);
+    const falla = this.#sorteo(); if (this.martillo) { this.armado = true; this.soltarMartillo(); } if (falla === 'percusion') return this.#atascar(falla);
     const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas) { this.pendientes = 0; this.ultima = true; } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
     const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calma) { this.giro.v += g * (0.92 + Math.random() * 0.16); this.atras.v += g * 4.5; this.lado.v += (Math.random() - 0.4) * g * 0.3; this.temblor = m.golpe > 0.5 ? 1 : 0.35; }
     this.calor = Math.min(1, this.calor + 0.12); const sil = app.equipo.silenciado;

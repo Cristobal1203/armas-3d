@@ -8,7 +8,7 @@ const real = new Map(), previo = new Map();
 /** Descarga las grabaciones del arma; no hace falta esperar a que terminen para jugar. */
 export async function cargarSonidos() {
   const oc = new OfflineAudioContext(1, 1, 48000);
-  await Promise.all([['comun', '/recursos/sonidos'], [W.id, `/${W.id}/recursos/sonidos`]].flatMap(([g, dir]) => Object.entries(SONIDOS[g]).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => {
+  await Promise.all([['comun', '/recursos/sonidos'], [W.id, `/${W.id}/recursos/sonidos`]].flatMap(([g, dir]) => Object.entries(SONIDOS[g]).filter(([k]) => g !== 'comun' || !SONIDOS[W.id][k]).flatMap(([k, n]) => Array.from({ length: n }, async (_, i) => {
     try { const r = await fetch(ruta(`${dir}/${k}_${i + 1}.wav`)); if (!r.ok) return; const b = await oc.decodeAudioData(await r.arrayBuffer()); real.has(k) ? real.get(k).push(b) : real.set(k, [b]); } catch { /* queda el sonido generado */ }
   })))); return real;
 }
@@ -60,6 +60,8 @@ export const sonido = {
   cargar: (n = 1) => { if (real.has('cargar')) { for (let i = 0; i < n; i++) pieza('cargar', 0.6, 0.94 + Math.random() * 0.12, { t: i * 0.16 }); return; } for (let i = 0; i < n; i++) { const t = i * 0.13 + Math.random() * 0.02, k = 0.9 + Math.random() * 0.2; pieza(real.has('casquillo_c') ? 'casquillo_c' : 'cartucho', 0.12, 0.7 * k, { t, corte: 6000 }); pieza(real.has('traba') ? 'traba' : 'tope', 0.4, 1.15 * k, { t: t + 0.045 }); } },
   traba: (v = 0.6) => pieza(real.has('traba') ? 'traba' : 'tope', v), boton: () => pieza('boton', 0.55), reten: (t = 0, v = 0.6) => pieza('reten', v, 1, { t }), selector: () => pieza('selector', 0.6), pliegue: () => pieza('pliegue', 0.6), roce: () => pieza('roce', 0.5),
   sacar: () => pieza('sacar', 0.6), meter: () => pieza('meter', 0.75, 1, { eco: 0.3 }), atras: (k = 1) => pieza('atras', 0.55 * k), tope: () => pieza('tope', 0.55), /** `golpe`: segundos hasta que cierra. */
+  /** Roce de los carriles: un trozo corto cada pocos milímetros, más fuerte y agudo cuanto más rápido se mueve la mano. */
+  riel: (v = 1) => real.has('riel') && pieza('riel', 0.1 + 0.3 * v, 0.88 + 0.22 * v, { eco: 0.08, varia: 0.06 }), martillo: () => pieza(real.has('martillo') ? 'martillo' : 'traba', 0.5),
   adelante: (k = 1, golpe) => pieza('adelante', 0.7 * k, 1, { eco: 0.3, golpe }),
   cae: (k = 1, lado = 0) => pieza('cae', 0.7 * k, 0.95 + Math.random() * 0.1, { lado }), cartucho: (k = 1, lado = 0) => pieza(real.has('casquillo_b') ? 'casquillo_b' : 'cartucho', 0.4 * k, 0.72, { lado, corte: 5000 }),
   /** Cada bote suena distinto: el primero, lleno; los siguientes, más cortos; al final rueda. `blando`: sobre el tapete. */
