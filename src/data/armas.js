@@ -10,4 +10,5 @@ export const ARMAS = [
   { id: 'glock17g6', nombre: '17 Gen6', marca: 'Glock', tipo: 'Pistola', calibres: ['9×19 mm'], modos: ['Semi'], cargadores: 9, nota: 'Cola de castor larga, textura RTF6 y gatillo de cara plana.' },
   { id: 'glock17g5', nombre: '17 Gen5', marca: 'Glock', tipo: 'Pistola', calibres: ['9×19 mm'], modos: ['Semi', 'Ráfaga de 3', 'Automático'], cargadores: 9, nota: 'Sin surcos para los dedos y con selector negro de quitar y poner.' },
   { id: 'kimber', nombre: '2K11', marca: 'Kimber', tipo: 'Pistola', calibres: ['9×19 mm'], modos: ['Seguro', 'Semi'], cargadores: 3, nota: 'Corredera coyote con el dibujo en «S», gatillo con la «K» y embudo.' },
+  { id: 'luger', nombre: 'P08', marca: 'Luger', tipo: 'Pistola', calibres: ['9×19 mm'], modos: ['Seguro', 'Semi'], cargadores: 3, nota: 'Cierre articulado que se dobla hacia arriba, cachas de nogal y tambor de 32.' },
 ];

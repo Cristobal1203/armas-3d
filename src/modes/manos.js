@@ -74,7 +74,7 @@ export class Manos {
     app.ui.refresh(); return true;
   }
   /** Qué falta para disparar tras meter un cargador a mano. */
-  #recamara() { const { app } = this, c = W.corre === 'cerrojo'; return app.recamara ? ' Queda uno más en la recámara.' : !app.montaje.n ? '' : app.disparo.abierta ? ` Suelta ${c ? 'el cerrojo' : 'la corredera'}: pulsa el retén, tira hacia atrás o usa la tecla B.` : ` Tira ${c ? 'del cerrojo' : 'de la corredera'} para cargar (tecla B).`; }
+  #recamara() { const { app } = this, c = W.corre === 'cerrojo'; return app.recamara ? ' Queda uno más en la recámara.' : !app.montaje.n ? '' : app.disparo.abierta ? ` Suelta ${c ? 'el cerrojo' : 'la corredera'}: ${[...app.parts.keys()].some((k) => /^reten/.test(k)) ? 'pulsa el retén, ' : ''}tira hacia atrás o usa la tecla B.` : ` Tira ${c ? 'del cerrojo' : 'de la corredera'} para cargar (tecla B).`; }
   #metido() { this.#ponMag(0); for (const p of this.P) p.flash(LATON, 0.5); const D = this.app.disparo; D.giro.v += 1.3; D.lado.v += 0.5; this.app.montaje.vivo.sacudir(9); }
 
   /** Deja una copia del cargador en el aire: cae, bota, rueda y desaparece. */

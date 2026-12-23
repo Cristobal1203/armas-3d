@@ -15,8 +15,8 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [Disparo de .50 BMG](https://freesound.org/people/ajhartman42295/sounds/668071/) | ajhartman42295 | CC0 | Disparo de la M82 en .50 BMG y en .416 |
 | [Palanca de carga de una Barrett M82A1](https://freesound.org/people/qubodup/sounds/855599/) | qubodup | CC0 | Cerrojo de la M82 |
 | [Cartucho .50 entrando en un cargador](https://freesound.org/people/qubodup/sounds/855580/) | qubodup | CC0 | Carga de cartuchos de la M82 |
-| [Springfield Armoury 1911 Lightweight Operator handling](https://freesound.org/people/AnthonyChan0/sounds/487500/) | AnthonyChan0 | CC0 | Corredera, martillo, cargador y mandos de la Pit Viper y la Kimber |
-| [1911 .45 Inserting Magazine Chambering Round](https://freesound.org/people/shelbyshark/sounds/508242/) | shelbyshark | CC0 | Cargador de la Pit Viper y la Kimber |
+| [Springfield Armoury 1911 Lightweight Operator handling](https://freesound.org/people/AnthonyChan0/sounds/487500/) | AnthonyChan0 | CC0 | Corredera, martillo, cargador y mandos de la Pit Viper y la Kimber; cierre, cargador y mandos de la Luger |
+| [1911 .45 Inserting Magazine Chambering Round](https://freesound.org/people/shelbyshark/sounds/508242/) | shelbyshark | CC0 | Cargador de la Pit Viper, la Kimber y la Luger |
 | [Glock 17 9mm](https://freesound.org/people/gsparrysound/sounds/591428/) | gsparrysound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5. Recortado, filtrado y mezclado |
 | [Glock 17](https://freesound.org/people/gezortenplotz/sounds/34982/) | gezortenplotz | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5. Recortado, filtrado y mezclado |
 | [Glock 17, gatillo y manejo](https://freesound.org/people/Stoniac/sounds/842732/) | Stoniac | CC0 | Corredera y percusión en vacío de la 18C y de las 17 Gen6 y Gen5 |
@@ -27,5 +27,7 @@ No hay grabación libre de una Glock 18: la 18C suena con disparos reales de una
 No hay grabación libre de un disparo de .416 Barrett: suena con la de .50 mezclada con otra arma. La corredera de la Five-seveN suena con la de una Glock 19.
 
 Tampoco la hay de la Pit Viper: dispara con la Walther PPQ, también de 9 mm, con el golpe seco de una 1911 encima. Su corredera, martillo, cargador y mandos son de una 1911 real, de su misma familia. Lo mismo vale para la Kimber 2K11, con otra mezcla para el disparo.
+
+Tampoco hay una grabación de la Luger P08: su manejo es de una 1911 real, y el disparo, una mezcla propia de Glock 17, Walther PPQ y 1911.
 
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.

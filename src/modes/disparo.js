@@ -112,7 +112,14 @@ export class Disparo {
   }
 
   /** Lleva las piezas móviles a una distancia de su sitio; `mano`: también las que solo se mueven a mano. */
-  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * 0.45))) : 0; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } if (mano && this.app.manos?.tiron) this.#roza(d); this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } this.#lleva(d); this.#extrae(d, mano); if (this.martillo) { if (d > 0.9) { if (!this.armado && mano) sonido.martillo(); this.amartillar(); } this.#martillo(d); } }
+  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * (W.arrastra.hasta ?? 0.45)))) : 0; this.cede = b; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } if (mano && this.app.manos?.tiron) this.#roza(d); this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } if (W.rodilla) this.#dobla(d); this.#lleva(d); this.#extrae(d, mano); if (this.martillo) { if (d > 0.9) { if (!this.armado && mano) sonido.martillo(); this.amartillar(); } this.#martillo(d); } }
+  /** Cierre articulado: el eje de atrás no avanza, el bloque retrocede `d` y el del centro sube. */
+  #dobla(d) {
+    const { atras: A, medio: B, delante: C, piezas } = W.rodilla, [del, tra] = piezas.map((id) => this.app.parts.get(id)), r1 = Math.hypot(B[0] - A[0], B[1] - A[1]), r2 = Math.hypot(C[0] - B[0], C[1] - B[1]), ax = A[0] - (this.cede ?? 0), cx = C[0] - d, dx = cx - ax, dy = C[1] - A[1], L = Math.hypot(dx, dy);
+    const t = Math.atan2(dy, dx) + Math.acos(Math.min(1, (r1 * r1 + L * L - r2 * r2) / (2 * r1 * L))), bx = ax + r1 * Math.cos(t), by = A[1] + r1 * Math.sin(t), pon = (p, P, x, y, a) => { const c = Math.cos(a), s = Math.sin(a), u = p.home.x - P[0], v = p.home.y - P[1]; p.root.rotation.z = a; p.root.position.set(x + u * c - v * s, y + u * s + v * c, p.home.z); };
+    if (d <= 1e-3) { for (const p of [del, tra]) { p.root.rotation.z = 0; p.root.position.copy(p.home); } return; }
+    pon(tra, A, ax, A[1], t - Math.atan2(B[1] - A[1], B[0] - A[0])); pon(del, C, cx, C[1], Math.atan2(C[1] - by, cx - bx) - Math.atan2(C[1] - B[1], C[0] - B[0]));
+  }
   /** Al moverla a mano se oyen los carriles, según la velocidad. */
   #roza(d) { const n = performance.now(), v = Math.abs(d - this.corrida) / Math.max(4, n - (this.tRoce ?? 0)); this.tRoce = n; this.via = (this.via ?? 0) + Math.abs(d - this.corrida); if (this.via > 0.42 && n - (this.uRoce ?? 0) > 45) { this.via = 0; this.uRoce = n; sonido.riel(Math.min(1, v * 45)); } }
   /** Acción simple: la corredera echa el martillo atrás y ahí se queda hasta apretar el gatillo. */
@@ -136,8 +143,8 @@ export class Disparo {
     if (d <= 1e-3 || (!tiro && !entera)) { g.visible = false; return; } this.#ponSaca(d, entera);
   }
   #ponSaca(d, entera) {
-    const g = this.saca, { e, base, r } = this.#talla(g), t = Math.min(1, Math.max(0, (d / W.recorrido - 0.62) / 0.36)), k = t * t * (3 - 2 * t), a = (entera ? 0.62 : 0.85) * k, b = 0.16 * k;
-    g.scale.setScalar(e); g.children[1].visible = entera; g.quaternion.setFromEuler(EU.set(0, -a, b - Math.PI / 2, 'YXZ')); V.set(0, 1, 0).applyQuaternion(g.quaternion); g.position.set(this.recamaraX - d, BOCA.y + r * 0.35 * k, r * 0.5 * k).addScaledVector(V, base); g.visible = true;
+    const g = this.saca, { e, base, r } = this.#talla(g), t = Math.min(1, Math.max(0, (d / W.recorrido - 0.62) / 0.36)), k = t * t * (3 - 2 * t), a = W.arriba ? 0 : (entera ? 0.62 : 0.85) * k, b = (W.arriba ? 0.75 : 0.16) * k;
+    g.scale.setScalar(e); g.children[1].visible = entera; g.quaternion.setFromEuler(EU.set(0, -a, b - Math.PI / 2, 'YXZ')); V.set(0, 1, 0).applyQuaternion(g.quaternion); g.position.set(this.recamaraX - d, BOCA.y + r * (W.arriba ? 1.1 : 0.35) * k, W.arriba ? 0 : r * 0.5 * k).addScaledVector(V, base); g.visible = true;
   }
   /** Coge el siguiente cartucho del cargador, si toca, y lo acompaña hasta la recámara. */
   subir() { if (!this.fallo && this.app.alimentar()) this.subiendo = true; }
@@ -154,9 +161,9 @@ export class Disparo {
   /** Se queda atascada: enseña la vaina o los cartuchos y avisa de cómo resolverlo. */
   #atascar(tipo) {
     const { app } = this, F = FALLOS[tipo], [A, B] = this.trabados, e = W.vaina * (CAL[app.equipo.calibre] ?? 1), v = CERROJO; this.fallo = { tipo, d: F.d }; this.pendientes = 0; this.hecho = true; for (const g of [A, B]) { g.scale.setScalar(e); g.rotation.set(0, 0, 0); g.children[1].visible = true; }
-    if (tipo === 'chimenea') { A.visible = true; A.children[1].visible = false; A.position.copy(VENTANA).add(v ? V.set(0.5, 0.1, -0.1) : V.set(-2.1, 0.45, -0.6)); A.rotation.set(v ? 1.25 : 0.42, 0, 0.16); }
-    if (tipo === 'alimentacion' || tipo === 'doble') { A.visible = true; A.position.copy(VENTANA).add(v ? V.set(0.3, 0.05, -0.75) : V.set(-2.75, -0.15, -0.95)); A.rotation.z = v ? -1.2 : -0.86; app.perder(); }
-    if (tipo === 'doble') { B.visible = true; B.position.copy(A.position).add(v ? V.set(-0.5, -0.62, 0.35) : V.set(-0.55, -0.75, 0.35)); B.rotation.z = -1.42; app.perder(); }
+    if (tipo === 'chimenea') { A.visible = true; A.children[1].visible = false; A.position.copy(VENTANA).add(W.arriba ? V.set(0.3, 0.5, 0) : v ? V.set(0.5, 0.1, -0.1) : V.set(-2.1, 0.45, -0.6)); A.rotation.set(W.arriba ? 0 : v ? 1.25 : 0.42, 0, 0.16); }
+    if (tipo === 'alimentacion' || tipo === 'doble') { A.visible = true; A.position.copy(VENTANA).add(W.arriba ? V.set(0.1, 0.05, 0) : v ? V.set(0.3, 0.05, -0.75) : V.set(-2.75, -0.15, -0.95)); A.rotation.z = v ? -1.2 : -0.86; app.perder(); }
+    if (tipo === 'doble') { B.visible = true; B.position.copy(A.position).add(W.arriba ? V.set(-0.7, -0.95, 0) : v ? V.set(-0.5, -0.62, 0.35) : V.set(-0.55, -0.75, 0.35)); B.rotation.z = -1.42; app.perder(); }
     if (tipo === 'percusion') { app.gastar(); sonido.vacio(); } else { this.correr(W.recorrido * F.d); sonido.traba(); } app.ui.aviso(F.aviso, 7000); app.ui.refresh();
   }
   /** Al llegar atrás a mano sale lo que atascaba. Devuelve falso si antes hay que sacar el cargador. */
@@ -200,7 +207,7 @@ export class Disparo {
     for (let i = 0; i < n; i++) { const q = (i + 0.5) / n; this.#bocanada(B, [(46 - 36 * q) * f, (r() - 0.35) * 3, (r() - 0.5) * 4], 0.3 * (1 - q * 0.35) * op, 0.3 + 0.42 * q, 0.38 + 0.55 * q, sil ? 0 : 1 - q * 0.8, 2.6 * (1 - q)); }
     if (!sigue && !sil) for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + r() * 0.4, v = 15 * f; this.#bocanada(B, [5 + r() * 3, Math.cos(a) * v, Math.sin(a) * v], 0.13, 0.32, 0.42, 0.35, 0.9); }
     for (const [x, y] of RENDIJAS) for (let i = 0; i < (sigue ? 1 : 3); i++) this.#bocanada(V.set(x, y, (r() - 0.5) * 0.5).clone(), [2 + r() * 4, (27 - i * 7) * f, (r() - 0.5) * 7], 0.24, 0.2 + i * 0.1, 0.34 + i * 0.14, 0.9 - i * 0.3, 2.2 - i * 0.6);
-    for (let i = 0; i < (sigue ? 1 : 3); i++) this.#bocanada(VENTANA, [-2 - i * 2, 5 + r() * 4, 6 + r() * 4], sil ? 0.26 : 0.17, 0.28 + i * 0.12, 0.5 + i * 0.16, 0, 0.8);
+    for (let i = 0; i < (sigue ? 1 : 3); i++) this.#bocanada(VENTANA, [-2 - i * 2, 5 + r() * 4, W.arriba ? (r() - 0.5) * 4 : 6 + r() * 4], sil ? 0.26 : 0.17, 0.28 + i * 0.12, 0.5 + i * 0.16, 0, 0.8);
     if (!fuego) return; const { group } = this.app; group.updateMatrixWorld();
     for (let i = 0; i < (sigue ? 4 : 12); i++) { const c = this.granos[this.iGrano++ % CHISPAS], a = r() * 6.283, k = r() * 13; group.localToWorld(c.p.copy(B)); c.v.set(50 + r() * 60, Math.cos(a) * k + 2, Math.sin(a) * k).multiplyScalar(f).applyAxisAngle(Y, group.rotation.y); c.vida = c.dura = 0.05 + r() * 0.13; }
     this.largo = (4.2 + r() * 3.4) * f; this.alto = 1.5 + r() * 0.7;
@@ -214,7 +221,7 @@ export class Disparo {
   /** Sale despedida desde donde la dejó el cierre. La vaina va deprisa, girando y humeando; el cartucho entero, que pesa más, cae cerca. `suelto`: lo que estaba atascado en la ventana. */
   expulsar(entera = false, suelto = false) {
     const { group } = this.app, c = this.capsulas[this.iVaina++ % CAPSULAS], r = Math.random, k = entera ? 0.5 : 1, g = this.saca; group.updateMatrixWorld(); if (!suelto) this.#ponSaca(W.recorrido, entera); c.p.copy(suelto ? VENTANA : g.position); group.localToWorld(c.p); c.humo = entera ? 0 : 5; c.th = 0; c.entera = entera; c.tam = W.vaina * (CAL[this.app.equipo.calibre] ?? 1);
-    c.v.set((-5 - r() * 7) * k, (15 + r() * 7) * (entera ? 0.75 : 1), (9 + r() * 6) * k).applyAxisAngle(Y, group.rotation.y); c.q.copy(group.quaternion).multiply(suelto ? new THREE.Quaternion().setFromAxisAngle(V.set(0, 0, 1), -Math.PI / 2) : g.quaternion); g.visible = false; c.eje.set(r() * 0.7 - 0.35, -1, r() * 0.9 - 0.2).normalize(); c.w = (22 + r() * 22) * k; c.vida = 6; c.botes = 0;
+    c.v.set((-5 - r() * 7) * k, (15 + r() * 7) * (entera ? 0.75 : 1), (W.arriba ? (r() - 0.35) * 7 : 9 + r() * 6) * k).applyAxisAngle(Y, group.rotation.y); c.q.copy(group.quaternion).multiply(suelto ? new THREE.Quaternion().setFromAxisAngle(V.set(0, 0, 1), -Math.PI / 2) : g.quaternion); g.visible = false; c.eje.set(r() * 0.7 - 0.35, -1, r() * 0.9 - 0.2).normalize(); c.w = (22 + r() * 22) * k; c.vida = 6; c.botes = 0;
   }
 
   update(dt) {

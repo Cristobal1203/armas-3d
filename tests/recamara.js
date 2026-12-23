@@ -15,9 +15,14 @@
   const otro = W.CARGADORES.find((c) => c.cal !== a.montaje.spec.cal); if (otro) { a.ponerCargador(otro.id); paso(320); R.otroCalibre = a.balas === otro.cap && a.recamara === 0; lista(); a.ponerCargador(W.primero); paso(320); lista(); }
   // Clic real sobre el retén con el cargador vacío: suelta, suena el clic y después el golpe, y se ve cerrar
   a.recargar(); paso(260); lista(); while (a.balas) tiro(); paso(40); const ret = [...a.parts.values()].filter((p) => /^reten/.test(p.id)); let punto = null;
+  if (!ret.length) { // sin retén a la vista (la Luger): se suelta con el botón de la interfaz
+    oidos.length = 0; a.manos.montar(); paso(20); R.suelta = !D.abierta; R.cerrada = D.corrida === 0; R.suena = oidos.some((o) => o.pico > 0.5);
+  } else {
   for (const lado of ['izq', 'der']) { a.vista(lado); paso(110); for (let y = 40; y < innerHeight - 130 && !punto; y += 4) for (let x = 250; x < innerWidth - 10; x += 4) if (ret.includes(a.pick({ clientX: x, clientY: y }))) { punto = [x, y]; break; } if (punto) break; }
   R.seAlcanza = !!punto; const ev = (t) => a.canvas.dispatchEvent(new PointerEvent(t, { clientX: punto[0], clientY: punto[1], button: 0, buttons: 1, pointerId: 1, bubbles: true })); await espera(300); oidos.length = 0; ev('pointerdown'); ev('pointerup'); R.sonidos = oidos.map((o) => [+o.t.toFixed(3), +o.pico.toFixed(2)]);
-  R.dosSonidos = oidos.length === 2 && oidos.every((o) => o.pico > 0.5) && oidos[0].t < 0.03 && Math.abs(oidos[1].t - 0.125) < 0.012; R.suelta = !D.abierta && !a.sel; paso(20); R.cerrada = D.corrida === 0; D.apretar(); D.soltar(); paso(5); R.noDispara = a.balas === 0; a.recargar(); paso(320); lista(); R.listaOtraVez = a.recamara === 1 && a.balas === cap; const n = D.total; tiro(); R.vuelveADisparar = D.total === n + 1;
+  R.dosSonidos = oidos.length === 2 && oidos.every((o) => o.pico > 0.5) && oidos[0].t < 0.03 && Math.abs(oidos[1].t - 0.125) < 0.012; R.suelta = !D.abierta && !a.sel; paso(20); R.cerrada = D.corrida === 0;
+  }
+  D.apretar(); D.soltar(); paso(5); R.noDispara = a.balas === 0; a.recargar(); paso(320); lista(); R.listaOtraVez = a.recamara === 1 && a.balas === cap; const n = D.total; tiro(); R.vuelveADisparar = D.total === n + 1;
   oidos.length = 0; for (let i = 0; i < 8; i++) { (await import('/src/core/audio.js')).sonido.atras(); } R.atras = oidos.map((o) => +o.pico.toFixed(2)); R.atrasSuena = oidos.length >= 8 && oidos.every((o) => o.pico > 0.5);
   AudioBufferSourceNode.prototype.start = ini; paso(60); R.sitio = [...a.parts.values()].filter((p) => p.root.visible).every((p) => p.root.position.distanceTo(p.home) < 1e-5);
   st.composer.render = dibuja; st.renderer.setAnimationLoop(() => a.frame()); a.cfg.manual = false; R.mal = Object.entries(R).filter(([, v]) => v === false).map(([x]) => x); return R;
