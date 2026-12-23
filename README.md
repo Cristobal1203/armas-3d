@@ -125,6 +125,22 @@ Si va lento, la aplicación baja la calidad una vez de forma automática. Tambi�
 
 ## Web pública (GitHub Pages)
 
+https://cristobal1203.github.io/armas-3d/
+
+Para publicar un cambio, súbelo a la rama `main`; la web se actualiza sola en unos minutos:
+
+```powershell
+git add -A
+```
+
+```powershell
+git commit -m "Describe el cambio"
+```
+
+```powershell
+git push
+```
+
 `npm run build:web` crea en `dist-web/` la versión pública, con los modelos comprimidos. El archivo `.github/workflows/pages.yml` la prueba y la publica cada vez que se sube un cambio a la rama `main`.
 
 - Quien visita la web solo puede jugar. Los cambios los sube únicamente quien tiene permiso de escritura en el repositorio.
