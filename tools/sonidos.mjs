@@ -45,6 +45,7 @@ const ARMAS = {
   // Semi: el tiro entero, con su eco. Automático: el mismo estampido, seco, porque a 20 por segundo el siguiente tapa la cola
   glock18: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.8], ['g17a', 3.7, 0.4, 0.75]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
   glock17g6: { ...G17, disparo_9mm: [[['g17b', 19.15, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]] },
+  glock17g5: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
   m82: {
     boton: [['g19', 26.94, 0.1]], atras: [['barm', 0.06, 0.12]], tope: [['barm', 0.18, 0.14]], adelante: [['barm', 0.45, 0.34]], cargar: [['bmgm', 0, 0.3]],
     disparo_50bmg: [[['c50', 0, 0.5, 1]]], disparo_416: [[['c50', 0, 0.5, 1], ['m45a', 2.24, 0.15, 0.3]]],

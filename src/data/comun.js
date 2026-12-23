@@ -16,12 +16,12 @@ const TAMBOR = (doble) => ({
   cuerpo: { nombre: 'Torre', texto: 'Tubo que entra en el arma, con labios arriba.', funcion: 'Une el tambor con el arma y lleva los cartuchos hasta los labios.' },
   cartuchos: { explode: [doble ? 21 : 15, 0, 0], texto: 'Reproducciones decorativas: una columna en la torre y el resto en círculos dentro del tambor.' },
   muelle: { explode: [doble ? 10 : 7.5, 0, 0] },
-  placa: { nombre: doble ? 'Tapas' : 'Tapa', explode: [-7, -5.5, 0], texto: 'Disco con anillos, tornillos y eje central.', funcion: 'Cierra el tambor por detrás y protege el interior.', datos: [['Nombre en inglés', 'Drum cover']] },
-  base: { nombre: doble ? 'Tambores' : 'Tambor', explode: [0, -5.5, 0], texto: doble ? 'Dos cajas redondas unidas por un puente.' : 'Caja redonda con nervios en el frente y canto estriado.', funcion: 'Guarda los cartuchos enrollados: así caben muchos más sin alargar el cargador.', datos: [['Nombre en inglés', doble ? 'Twin drums' : 'Drum body']] },
+  placa: { nombre: doble ? 'Tapas' : 'Tapa', explode: [-7, -5.5, 0], texto: 'Disco con anillos, tornillos y eje central.', funcion: 'Cierra el tambor por detrás y protege el interior.', datos: [['Nombre en inglés', 'Drum cover'], ['Cantidad', doble ? '2' : '1']] },
+  base: { nombre: doble ? 'Tambores' : 'Tambor', explode: [0, -5.5, 0], texto: doble ? 'Dos cajas redondas unidas por un puente.' : 'Caja redonda con nervios en el frente y canto estriado.', funcion: 'Guarda los cartuchos enrollados: así caben muchos más sin alargar el cargador.', datos: [['Nombre en inglés', doble ? 'Twin drums' : 'Drum body'], ['Cajas', doble ? '2, una a cada lado' : '1']] },
 });
 /** Completa la descripción de un cargador curvo o de tambor. */
 export const mag = (o) => ({ mat: 'humo', acabado: 'Polímero translúcido ahumado', colorElevador: 'polimero_negro', elevador: `elevador_${o.cal}`, placa: `placa_${o.cal}`, base: `base_${o.cal}`, claro: true, largo: o.L - 10.5, curvo: true, ...(o.zs ? { tambor: { centros: o.zs }, piezas: TAMBOR(o.zs.length > 1) } : {}), ...o });
-export const piezasCurvo = (s) => PZ.map((d) => ({ ...d, ...s.piezas?.[d.id], ...(d.id === 'cartuchos' ? { datos: [['Calibre', s.datos.find(([k]) => k === 'Calibre')[1]]] } : d.id === 'cuerpo' ? { datos: [['Nombre en inglés', 'Magazine body'], ['Acabado', s.acabado]] } : {}) }));
+export const piezasCurvo = (s) => PZ.map((d) => ({ ...d, ...s.piezas?.[d.id], ...(d.id === 'cartuchos' ? { datos: [['Calibre', s.datos.find(([k]) => k === 'Calibre')[1]], ['Caben', String(s.cap)]] } : d.id === 'cuerpo' ? { datos: [['Nombre en inglés', 'Magazine body'], ['Acabado', s.acabado]] } : {}) }));
 /** Descenso del punto más bajo respecto al origen del arma, y altura extra para que no toque la mesa. */
 export const subeCurvo = (E, y0, py) => (s) => Math.max(0, (fondo(s) - y0 + py) * E - 9.6);
 export { fondo, doblar };

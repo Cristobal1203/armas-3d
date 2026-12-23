@@ -120,7 +120,7 @@ class App {
     }
     if (this.mode === 'cargadores') this.coleccion.alinear();
     if (this.sel && ['exhibicion', 'despiece', 'cargadores'].includes(this.mode)) { // con una pieza elegida, la vista se centra en ella
-      const p = this.sel, g = p.mag?.grupo, t = g ? this.coleccion.meta(p).add(g.position) : p.root.position.clone().add(new THREE.Vector3(-this.centro.x, this.group.position.y, -this.centro.z)); this.auto = false; const r = this.group.rotation.y; if (!g) tween(0.9, (k) => (this.group.rotation.y = r * (1 - k)), { key: 'grupo' }); this.rig.fly(t, VISTAS[id][1], Math.max(2.6, p.radius * 4.8), 0.9); return this.ui.refresh();
+      const p = this.sel, g = p.mag?.grupo, t = g ? this.coleccion.meta(p).add(g.position) : p.root.position.clone().add(new THREE.Vector3(-this.centro.x, this.group.position.y, -this.centro.z)); this.auto = false; const r = this.group.rotation.y; if (!g) tween(0.9, (k) => (this.group.rotation.y = r * (1 - k)), { key: 'grupo' }); this.rig.foco = t.clone(); this.rig.fly(t, VISTAS[id][1], Math.max(2.6, p.radius * 4.8), 0.9); return this.ui.refresh();
     }
     if (this.mode === 'exhibicion') { this.auto = false; const r0 = Math.atan2(Math.sin(this.group.rotation.y), Math.cos(this.group.rotation.y)); tween(0.9, (k) => (this.group.rotation.y = r0 * (1 - k)), { key: 'grupo' }); } this.rig.view(id); this.ui.refresh(); }
   // ---- Cargador y munición del juego ----
@@ -231,7 +231,7 @@ class App {
   frame() {
     const n = performance.now(), real = (n - this.last) / 1000, dt = Math.min(real, 0.1); this.last = n; updateTweens(Math.min(real, 0.4)); // las animaciones no se ralentizan aunque el equipo vaya justo
     if (this.mode === 'menu') { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { this.fase = (this.fase ?? 0) + dt; this.group.rotation.y += (Math.sin(this.fase * 0.4) * 0.38 - this.group.rotation.y) * Math.min(1, dt * 1.5); } }
-    else if (this.mode === 'exhibicion' && this.auto && !this.sel && !this.disparo.activo && !this.manos.ocupado) this.group.rotation.y += dt * 0.28; // se detiene al examinar una pieza
+    else if (this.mode === 'exhibicion' && this.auto && !this.sel && !this.disparo.activo && !this.manos.ocupado) this.group.rotation.y += dt * 0.28 * this.rig.calma; // se detiene al examinar una pieza
     this.puzzle.update(dt); if (this.mode === 'mira') this.mira.update(dt); this.disparo.update(dt); this.manos.update(dt); this.montaje.mover(dt); this.disparo.colocar(); if (this.mode === 'cargadores') this.coleccion.update(dt);
     if (this.mouse && !this.puzzle.arrastre) { const h = ['menu', 'preparar', 'mira'].includes(this.mode) ? null : this.pick(this.mouse); this.hover = h; this.ui.tip(this.mode === 'despiece' || (this.mode === 'cargadores' && this.coleccion.abierto) ? null : h?.mag && !this.coleccion.activo ? h.mag.spec : h, this.mouse); this.canvas.style.cursor = this.mode === 'mira' ? 'none' : h && this.mode === 'exhibicion' && (h.mag || W.tira.includes(h.id) || ['cargador', 'base'].includes(h.id)) ? 'grab' : h ? (this.mode === 'reconstruccion' && this.puzzle.canGrab(h) ? 'grab' : 'pointer') : ''; this.mouse = null; }
     const lectura = this.puzzle.estado === 'jugando' && this.puzzle.lectura;
@@ -244,7 +244,7 @@ class App {
     const w = innerWidth, h = innerHeight, wide = w > 760, tx = wide ? -w * 0.17 * this.shift - this.panel / 2 + (this.ui?.eq && W.equipo.length && this.tirando && this.mode !== 'mira' ? 170 : 0) : 0, ty = wide ? (this.tirando && this.mode !== 'mira' || this.mode === 'despiece' ? 34 : 0) : h * 0.17 * this.shift, kk = Math.min(1, dt * 4);
     this.sx = (this.sx ?? tx) + (tx - (this.sx ?? tx)) * kk; this.sy = (this.sy ?? ty) + (ty - (this.sy ?? ty)) * kk;
     const [vx, vy] = this.disparo.sacudida; this.stage.camera.setViewOffset(w, h, this.sx + vx, this.sy + vy, w, h);
-    if (this.mode !== 'mira') this.rig.update(); const cole = this.mode === 'cargadores' && this.coleccion.abierto; if (cole) this.labels.poner(this.coleccion.activo.spec.id, this.coleccion.activo.partes); this.labels.update(this.cfg.etiquetas !== false && !this.ui.limpio && ((this.mode === 'despiece' && this.sep > 0.25) || (cole && !this.coleccion.reto)), dt); this.ui.frame(dt); if (this.#cambia(n)) this.stage.render(dt); this.#vigilar(Math.min(real, 1));
+    if (this.mode !== 'mira') this.rig.update(dt); const cole = this.mode === 'cargadores' && this.coleccion.abierto; if (cole) this.labels.poner(this.coleccion.activo.spec.id, this.coleccion.activo.partes); this.labels.update(this.cfg.etiquetas !== false && !this.ui.limpio && ((this.mode === 'despiece' && this.sep > 0.25) || (cole && !this.coleccion.reto)), dt); this.ui.frame(dt); if (this.#cambia(n)) this.stage.render(dt); this.#vigilar(Math.min(real, 1));
   }
   /** Pide seguir dibujando un rato; con todo quieto no se redibuja y la gráfica descansa. */
   despertar(ms = 2500) { this.hasta = Math.max(this.hasta ?? 0, performance.now() + ms); }

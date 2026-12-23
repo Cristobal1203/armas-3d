@@ -18,7 +18,7 @@ export const FALLOS = {
   doble: { nombre: 'Doble alimentación', d: 0.68, peso: 0.12, aviso: 'Doble alimentación: dos cartuchos a la vez. Saca o cambia el cargador (tecla V o C) y luego tira hacia atrás (tecla B).' },
 };
 const FRECUENCIA = { nunca: 0, pocas: 1 / 90, muchas: 1 / 9 };
-const BOCA = new THREE.Vector3(...W.boca), LARGA = new THREE.Vector3(...(W.bocaLarga ?? W.boca)), VENTANA = new THREE.Vector3(...W.ventana), CAPSULAS = 110, HUMOS = 40, SONAR = 8, CAL = W.vainaReal ? {} : { '40sw': 1.12, '22lr': 0.66 }, CERROJO = W.corre === 'cerrojo';
+const BOCA = new THREE.Vector3(...W.boca), LARGA = new THREE.Vector3(...(W.bocaLarga ?? W.boca)), VENTANA = new THREE.Vector3(...W.ventana), CAPSULAS = 110, HUMOS = 130, CHISPAS = 64, SONAR = 8, CAL = W.vainaReal ? {} : { '40sw': 1.12, '22lr': 0.66 }, CERROJO = W.corre === 'cerrojo';
 /** Altura a la que descansa un casquillo tumbado: sobre el plato giratorio o sobre la mesa. */
 const suelo = (p) => (Math.hypot(p.x, p.z) < 11.4 ? 0.96 : Math.abs(p.x) < 39 && Math.abs(p.z) < 25 ? 0.46 : -34);
 const EU = new THREE.Euler(), V = new THREE.Vector3(), M = new THREE.Matrix4(), ESC = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -34,6 +34,14 @@ const estrella = (g) => {
   halo(g, 22, [[0, 'rgba(255,255,240,1)'], [1, 'rgba(255,230,160,0)']]);
 };
 
+/** Nube irregular: muchos halos pequeños, para que el humo no parezca una bola. */
+const nube = (g) => { halo(g, 60, [[0, 'rgba(205,205,210,.2)'], [0.6, 'rgba(195,195,200,.1)'], [1, 'rgba(190,190,195,0)']]); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 6 + (i % 9) * 4.4, q = 10 + ((i * 7) % 11); g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); halo(g, q, [[0, `rgba(${212 - (i % 4) * 12},${212 - (i % 4) * 12},${218 - (i % 4) * 12},.2)`], [1, 'rgba(190,190,195,0)']]); g.restore(); } };
+/** Lengua de fuego que nace a la izquierda de la imagen y se afila hacia la derecha. */
+const lengua = (g) => { for (const [w, l, c] of [[26, 122, '255,110,30'], [17, 104, '255,176,80'], [9, 70, '255,244,214']]) { const d = g.createLinearGradient(-64, 0, -64 + l, 0); d.addColorStop(0, `rgba(${c},.85)`); d.addColorStop(0.45, `rgba(${c},.4)`); d.addColorStop(1, `rgba(${c},0)`); g.fillStyle = d; g.beginPath(); g.moveTo(-64, -w * 0.35); g.bezierCurveTo(-34, -w, -10, -w * 0.7, -64 + l, 0); g.bezierCurveTo(-10, w * 0.7, -34, w, -64, w * 0.35); g.fill(); } };
+const TIBIO = new THREE.Color(0xffa257), FRIO = new THREE.Color(0xffffff), CAM = new THREE.Vector3();
+/** Salidas de gas además de la boca: [x, y] sobre el cañón, hacia arriba. */
+const RENDIJAS = W.gases ?? [];
+
 export class Disparo {
   constructor(app) {
     this.app = app; this.pendientes = 0; this.pulsado = false; this.espera = 0; this.t = -1; this.brillo = 0; this.total = 0; this.temblor = 0; this.sacudida = [0, 0]; this.calor = 0; this.hilo = 0; this.serie = 0; this.ahora = 0; this.corrida = 0;
@@ -43,9 +51,12 @@ export class Disparo {
     const { group, stage: { scene } } = app;
     this.luz = new THREE.PointLight(0xffb060, 0, 0, 1); group.add(this.luz);
     this.fuego = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura(estrella), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); this.fuego.visible = false; group.add(this.fuego);
-    const mapa = textura((g) => halo(g, 62, [[0, 'rgba(200,200,205,.5)'], [0.5, 'rgba(190,190,195,.2)'], [1, 'rgba(180,180,185,0)']]));
+    const mapa = textura(nube), llama = textura(lengua);
+    this.lenguas = [0, ...RENDIJAS].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: llama, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); s.center.set(0.04, 0.5); s.visible = false; group.add(s); return s; });
+    // Granos de pólvora encendidos: trazos cortos que se apagan enseguida
+    { const g = new THREE.BufferGeometry(); for (const k of ['position', 'color']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(CHISPAS * 6), 3).setUsage(THREE.DynamicDrawUsage)); this.chispas = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); this.chispas.frustumCulled = false; this.chispas.visible = false; scene.add(this.chispas); this.granos = Array.from({ length: CHISPAS }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), vida: 0 })); this.iGrano = 0; }
     this.humo = Array.from({ length: HUMOS }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: mapa, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.userData = { t: 1, v: new THREE.Vector3() }; scene.add(s); return s; }); this.iHumo = 0;
-    for (const o of [this.fuego, ...this.humo]) app.stage.noAO.add(o); // sin esto la oclusión ambiental los pinta como planos negros
+    for (const o of [this.fuego, this.chispas, ...this.lenguas, ...this.humo]) app.stage.noAO.add(o); // sin esto la oclusión ambiental los pinta como planos negros
     const metal = (color, r) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness: r, side: THREE.DoubleSide }), malla = (perfil, mat, n) => { const im = new THREE.InstancedMesh(new THREE.LatheGeometry(perfil.map((p) => new THREE.Vector2(...p)), 20), mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.visible = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); return im; };
     this.vainas = malla([[0, -0.9], [0.4, -0.9], [0.44, -0.86], [0.44, -0.76], [0.37, -0.72], [0.37, -0.64], [0.44, -0.58], [0.43, 0.9], [0.38, 0.9], [0.38, -0.5], [0, -0.5]], metal(0xc79a4b, 0.28), CAPSULAS);
     this.balas = malla([[0.4, 0.86], [0.4, 1.15], [0.36, 1.5], [0.22, 1.82], [0, 1.92]], metal(0xb4683c, 0.3), CAPSULAS); // punta de los cartuchos expulsados a mano
@@ -164,7 +175,7 @@ export class Disparo {
 
   #listo() { return !isActive('grupo') && !isActive('cierre') && !this.app.manos.ocupado && ![...this.app.parts.keys()].some((id) => isActive(`p:${id}`)); }
   /** Primero se hunde la lengüeta del seguro, si la tiene; después retrocede el gatillo. */
-  #dedo() { const g = this.gatillo, k = this.lengua ? Math.max(0, (this.dedo - 0.4) / 0.6) : this.dedo; if (this.lengua) this.lengua.rotation.z = -0.13 * Math.min(1, this.dedo / 0.4); g.root.position.copy(g.home); g.root.position.x -= 0.2 * k; g.root.rotation.z = -0.1 * k; }
+  #dedo() { const g = this.gatillo, k = this.lengua ? Math.max(0, (this.dedo - 0.4) / 0.6) : this.dedo; if (this.lengua) this.lengua.rotation.z = -(W.giroSeguro ?? 0.13) * Math.min(1, this.dedo / 0.4); g.root.position.copy(g.home); g.root.position.x -= 0.2 * k; g.root.rotation.z = -0.1 * k; }
   /** Suma retroceso y pose de recarga, y gira el arma sobre su propio centro. */
   colocar() {
     const { app } = this, g = app.group, r = g.rotation.y, P = this.pose; if (app.mode === 'reconstruccion' || app.puzzle.estado !== 'espera') return;
@@ -174,18 +185,31 @@ export class Disparo {
 
   #tiro(retraso) {
     const falla = this.#sorteo(); if (this.martillo) { this.armado = true; this.soltarMartillo(); } if (falla === 'percusion') return this.#atascar(falla);
-    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas) { this.pendientes = 0; this.ultima = app.conCargador; /* sin cargador nada la sujeta atrás: se cierra vacía */ if (!app.conCargador) app.ui.aviso('Has disparado el cartucho de la recámara. Sin cargador no sube otro.'); } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
+    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas) { this.pendientes = 0; this.ultima = app.conCargador; /* sin cargador nada la sujeta atrás: se cierra vacía */ if (!app.conCargador) app.ui.aviso('Era el cartucho de la recámara. Sin cargador la corredera se cierra sola: quien la deja atrás es el cargador vacío.'); } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
     const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calma) { this.giro.v += g * (0.92 + Math.random() * 0.16); this.atras.v += g * 4.5; this.lado.v += (Math.random() - 0.4) * g * 0.3; this.temblor = m.golpe > 0.5 ? 1 : 0.35; }
     this.calor = Math.min(1, this.calor + 0.12); const sil = app.equipo.silenciado;
     if (app.cfg.destello && !calma && !sil) { this.brillo = m.golpe > 0.5 ? 1 : 0.4; this.fuego.material.rotation = Math.random() * 6.3; this.tam = (2.6 + Math.random() ** 2 * 4) * (m.golpe > 0.5 ? 1 : 0.5); /* cada fogonazo es distinto; la mayoría, pequeños */ }
     this.luz.position.copy(this.boca).x += 1.2; this.fuego.position.copy(this.boca).x += 0.9;
-    this.#bocanada(this.boca, [sil ? 5 : 16, 0.6, 0], sil ? 0.12 : 0.22, 0.85, 0.7); if (W.frenoLados && !sil) for (const s of [-1, 1]) for (const v of [15, 26]) this.#bocanada(V.copy(this.boca).setX(this.boca.x - 1.4).clone(), [-v * 0.35, 0.8, s * v], 0.24, 1.3, 0.9); this.#bocanada(VENTANA, [-1, 3.5, 4], sil ? 0.3 : 0.2, 0.6, 0.7);
+    this.#gases(m, sil, this.brillo > 0.3); if (W.frenoLados && !sil) for (const s of [-1, 1]) for (const v of [15, 26]) this.#bocanada(V.copy(this.boca).setX(this.boca.x - 1.4).clone(), [-v * 0.35, 0.8, s * v], 0.24, 1.3, 0.9);
     sonido.disparo({ tono: m.tono, vol: m.vol, silenciado: sil, t: Math.max(0, 0.016 - retraso), cal: app.equipo.calibre, auto: k.tiros === Infinity }); app.mira?.impacto();
     if (this.serie === 1) this.t1 = this.ahora - retraso; else this.rpm = Math.round((60 * (this.serie - 1)) / (this.ahora - retraso - this.t1)); if (!this.pendientes && this.serie > 1) app.ui.ritmo(this.serie, this.rpm);
   }
-  /** Nube de humo: sale con fuerza y se frena enseguida en el aire. */
-  #bocanada(origen, v, opaco, tam, dura) {
-    const { group } = this.app, s = this.humo[this.iHumo++ % HUMOS], u = s.userData; group.updateMatrixWorld(); group.localToWorld(s.position.copy(origen)); u.t = 0; u.opaco = opaco; u.tam = tam; u.dura = dura; u.v.set(v[0], v[1], v[2]).applyAxisAngle(Y, group.rotation.y); s.material.rotation = Math.random() * 6;
+  /** Gases del tiro: chorro que se abre y se enfría, anillo que se expande en la boca, soplos por las rendijas y la ventana, y granos encendidos. */
+  #gases(m, sil, fuego) {
+    const r = Math.random, B = this.boca, f = Math.min(1.5, Math.max(0.55, m.golpe)) * (sil ? 0.4 : 1), sigue = this.serie > 2, n = sigue ? 3 : 7, op = sil ? 0.5 : 1;
+    for (let i = 0; i < n; i++) { const q = (i + 0.5) / n; this.#bocanada(B, [(46 - 36 * q) * f, (r() - 0.35) * 3, (r() - 0.5) * 4], 0.3 * (1 - q * 0.35) * op, 0.3 + 0.42 * q, 0.38 + 0.55 * q, sil ? 0 : 1 - q * 0.8, 2.6 * (1 - q)); }
+    if (!sigue && !sil) for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + r() * 0.4, v = 15 * f; this.#bocanada(B, [5 + r() * 3, Math.cos(a) * v, Math.sin(a) * v], 0.13, 0.32, 0.42, 0.35, 0.9); }
+    for (const [x, y] of RENDIJAS) for (let i = 0; i < (sigue ? 1 : 3); i++) this.#bocanada(V.set(x, y, (r() - 0.5) * 0.5).clone(), [2 + r() * 4, (27 - i * 7) * f, (r() - 0.5) * 7], 0.24, 0.2 + i * 0.1, 0.34 + i * 0.14, 0.9 - i * 0.3, 2.2 - i * 0.6);
+    for (let i = 0; i < (sigue ? 1 : 3); i++) this.#bocanada(VENTANA, [-2 - i * 2, 5 + r() * 4, 6 + r() * 4], sil ? 0.26 : 0.17, 0.28 + i * 0.12, 0.5 + i * 0.16, 0, 0.8);
+    if (!fuego) return; const { group } = this.app; group.updateMatrixWorld();
+    for (let i = 0; i < (sigue ? 4 : 12); i++) { const c = this.granos[this.iGrano++ % CHISPAS], a = r() * 6.283, k = r() * 13; group.localToWorld(c.p.copy(B)); c.v.set(50 + r() * 60, Math.cos(a) * k + 2, Math.sin(a) * k).multiplyScalar(f).applyAxisAngle(Y, group.rotation.y); c.vida = c.dura = 0.05 + r() * 0.13; }
+    this.largo = (4.2 + r() * 3.4) * f; this.alto = 1.5 + r() * 0.7;
+  }
+  /** Orienta y estira una lengua según se ve `v` (dirección en el mundo) desde la cámara. */
+  #apuntar(s, v, largo, ancho) { CAM.copy(v).normalize().transformDirection(this.app.stage.camera.matrixWorldInverse); s.material.rotation = Math.atan2(CAM.y, CAM.x); s.scale.set(Math.max(ancho * 0.6, largo * Math.hypot(CAM.x, CAM.y)), ancho, 1); }
+  /** Nube de humo: sale con fuerza y se frena enseguida en el aire. `calor` la tiñe de naranja al nacer y `estira` la alarga hacia donde va. */
+  #bocanada(origen, v, opaco, tam, dura, calor = 0, estira = 0) {
+    const { group } = this.app, s = this.humo[this.iHumo++ % HUMOS], u = s.userData; group.updateMatrixWorld(); group.localToWorld(s.position.copy(origen)); u.t = 0; u.opaco = opaco; u.tam = tam; u.dura = dura; u.calor = calor; u.estira = estira; u.gira = (Math.random() - 0.5) * 1.6; u.s = Math.random() * 9; u.v.set(v[0], v[1], v[2]).applyAxisAngle(Y, group.rotation.y); s.material.rotation = Math.random() * 6;
   }
   /** Sale despedida desde donde la dejó el cierre. La vaina va deprisa, girando y humeando; el cartucho entero, que pesa más, cae cerca. `suelto`: lo que estaba atascado en la ventana. */
   expulsar(entera = false, suelto = false) {
@@ -216,8 +240,16 @@ export class Disparo {
     if (this.calor > 0) { if (!this.activo && (this.hilo -= dt) <= 0) { this.hilo = 0.13; this.#bocanada(this.boca, [0.5, 2.4 + Math.random(), (Math.random() - 0.5) * 0.6], 0.2 * this.calor, 0.22, 1.5); } this.calor = Math.max(0, this.calor - dt * 0.55); }
     this.fuego.visible = this.brillo > 0.05;
     if (this.fuego.visible) { this.fuego.scale.setScalar(this.tam * (0.65 + 0.35 * this.brillo)); this.fuego.material.opacity = Math.min(1, this.brillo * 1.4); }
-    for (const s of this.humo) { const u = s.userData; if (u.t >= 1) { s.visible = false; continue; } u.t += dt / u.dura; s.visible = true; s.position.addScaledVector(u.v, dt); u.v.multiplyScalar(Math.exp(-dt * 5)); u.v.y += dt * 9; s.scale.setScalar(u.tam * (1.1 + Math.sqrt(u.t) * 5.5)); s.material.opacity = u.opaco * Math.min(1, u.t * 14) * Math.max(0, 1 - u.t) ** 1.6; }
+    this.lenguas.forEach((s, i) => { s.visible = this.fuego.visible && !!this.largo; if (!s.visible) return; const k = 0.55 + 0.45 * this.brillo; s.material.opacity = Math.min(1, this.brillo * 1.5); if (i) { const [x, y] = RENDIJAS[i - 1]; s.position.set(x, y, 0); this.#apuntar(s, V.set(0.18, 1, 0).applyQuaternion(app.group.quaternion), this.largo * 0.5 * k, 0.75); } else { s.position.copy(this.boca).x -= 0.15; this.#apuntar(s, V.set(1, 0, 0).applyQuaternion(app.group.quaternion), this.largo * k, this.alto); } });
+    this.#volar(h);
+    for (const s of this.humo) { const u = s.userData; if (u.t >= 1) { s.visible = false; continue; } u.t += dt / u.dura; s.visible = true; s.position.addScaledVector(u.v, dt); u.v.multiplyScalar(Math.exp(-dt * 6)); u.v.y += dt * 8; u.v.x += Math.sin(u.s + u.t * 7) * dt * 5; u.v.z += Math.cos(u.s * 1.7 + u.t * 6) * dt * 5;
+      const z = u.tam * (1.1 + Math.sqrt(u.t) * 5.5), e = u.estira * (1 - u.t) ** 3; if (e > 0.12) this.#apuntar(s, u.v, z * (1 + e), z * (1 - e * 0.12)); else { s.scale.setScalar(z); s.material.rotation += u.gira * dt; } s.material.color.lerpColors(FRIO, TIBIO, u.calor * Math.max(0, 1 - u.t * 3.2)); s.material.opacity = u.opaco * Math.min(1, u.t * 14) * Math.max(0, 1 - u.t) ** 1.6; }
     this.#caida(h); this.#asoma();
+  }
+  #volar(dt) {
+    const P = this.chispas.geometry.attributes.position, C = this.chispas.geometry.attributes.color; let hay = false;
+    this.granos.forEach((c, i) => { if (c.vida > 0) { hay = true; c.vida -= dt; c.p.addScaledVector(c.v, dt); c.v.multiplyScalar(Math.exp(-dt * 7)); c.v.y -= 30 * dt; } const k = Math.max(0, c.vida / (c.dura || 1)), l = c.vida > 0 ? 0.013 : 0; P.setXYZ(i * 2, c.p.x, c.p.y, c.p.z); P.setXYZ(i * 2 + 1, c.p.x - c.v.x * l, c.p.y - c.v.y * l, c.p.z - c.v.z * l); C.setXYZ(i * 2, k, k * 0.72, k * 0.34); C.setXYZ(i * 2 + 1, k * 0.35, k * 0.12, 0); });
+    if (hay || this.chispas.visible) P.needsUpdate = C.needsUpdate = true; this.chispas.visible = hay;
   }
   /** Vaina pequeña, sonido más agudo. */
   get #tono() { return { '22lr': 1.35, '40sw': 0.88, '57': 1.12, '50bmg': 0.6, '416': 0.62 }[this.app.equipo.calibre] ?? 1; }
@@ -226,7 +258,7 @@ export class Disparo {
     this.capsulas.forEach((c, i) => {
       if (c.vida > 0) {
         hay = true; c.vida -= dt; c.v.y -= 58 * dt; c.p.addScaledVector(c.v, dt); if (c.w) c.q.premultiply(new THREE.Quaternion().setFromAxisAngle(c.eje, c.w * dt)); const f = this.app.mode === 'mira' ? -14 : suelo(c.p) + (this.alza ?? 0);
-        if (c.humo && (c.th -= dt) <= 0) { c.humo--; c.th = 0.03; const s = this.humo[this.iHumo++ % HUMOS], u = s.userData; s.position.copy(c.p).addScaledVector(V.set(0, 1, 0).applyQuaternion(c.q), c.tam * 0.9); u.t = 0; u.opaco = 0.13; u.tam = 0.13; u.dura = 0.55; u.v.copy(c.v).multiplyScalar(0.12); } // hilo de humo de la vaina caliente
+        if (c.humo && (c.th -= dt) <= 0) { c.humo--; c.th = 0.03; const s = this.humo[this.iHumo++ % HUMOS], u = s.userData; s.position.copy(c.p).addScaledVector(V.set(0, 1, 0).applyQuaternion(c.q), c.tam * 0.9); u.t = 0; u.calor = u.estira = 0; u.gira = 0.5; u.s = i; u.opaco = 0.13; u.tam = 0.13; u.dura = 0.55; u.v.copy(c.v).multiplyScalar(0.12); } // hilo de humo de la vaina caliente
         if (c.p.y < f && c.v.y < 0) {
           c.p.y = f; if (c.botes++ < 4 && c.v.y < -4) { const golpe = Math.min(1, -c.v.y / 34), bote = c.botes - 1; c.v.y *= -0.3 - Math.random() * 0.14; c.v.x *= 0.6; c.v.z *= 0.6; c.w *= 0.55; c.eje.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(); if (suenan++ < SONAR) { const lado = V.copy(c.p).project(this.app.stage.camera).x * 0.6; c.entera ? sonido.cartucho(golpe, lado) : sonido.casquillo(golpe, lado, this.#tono, bote, f < 0.9); } }
           else { if (c.w && !c.entera && suenan++ < SONAR) sonido.rueda(V.copy(c.p).project(this.app.stage.camera).x * 0.6, this.#tono, f < 0.9); c.v.set(c.v.x * 0.86, 0, c.v.z * 0.86); c.w = 0; V.set(0, 1, 0).applyQuaternion(c.q); const e = V.clone().setY(0); if (e.lengthSq() < 1e-3) e.set(1, 0, 0); c.q.premultiply(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(V, e.normalize()), Math.min(1, dt * 14))); }

@@ -198,7 +198,7 @@ const triggerPin = (x, y, z) => { const az = Math.abs(z), r = Math.hypot(x - 7.8
  */
 const SEL_Y = 0.82, SEL_X = -0.5;
 const PS = profile([[0.03, 0.12, 0.02], [0.03, 1.98, 0.05], [-0.42, 1.94, 0.3], [-1.12, 1.5, 0.42], [-1.3, 1.2, 0.12], [-1.3, 0.3, 0.16], [-1.08, 0.12, 0.12]], 0.012, 0.6);
-function selectorBody(x, y, z) {
+export function selectorBody(x, y, z) {
   const az = Math.abs(z), p = PS(x, y), paso = Math.hypot(x - SEL_X, y - SEL_Y), hondo = (h, m, k = 0.01) => { d = smax(d, -Math.max(m, -(d + h)), k); }; let d = extrude(p, z, 0.98, 0.1);
   d = smax(d, (az + (y - 1.98) * 0.8 - 0.84) * 0.78, 0.08); d = smax(d, (az - (x + 1.3) * 0.7 - 0.86) * 0.82, 0.08);      // hombros y esquinas traseras
   const piel = d; d = smin(d, Math.max(piel - 0.035, -0.1 - x, x - 0.03), 0.02);                                           // pestaña que apoya en la corredera
@@ -212,7 +212,7 @@ function selectorBody(x, y, z) {
   hondo(0.03, Math.max(Math.abs(z) - 0.012, y - 0.3), 0.008); hondo(0.022, Math.max(Math.abs(y - 0.3) - 0.012, 0.8 - az, x + 0.2), 0.008); return d;   // líneas de molde
 }
 /** Botón centrado, de puntas abombadas; la app lo desplaza a izquierda (automático) o derecha (ráfaga). */
-function selectorPin(x, y, z) {
+export function selectorPin(x, y, z) {
   const az = Math.abs(z), r = Math.hypot(x - SEL_X, y - SEL_Y); let d = smax(r - 0.3, az - 1.0, 0.03);
   d = smin(d, Math.max(Math.hypot(r, az - 0.96) - 0.28, 0.9 - az), 0.02);
   for (const q of [0.93, 0.985]) d = smax(d, -Math.max(Math.abs(az - q) - 0.012, 0.275 - r), 0.008);

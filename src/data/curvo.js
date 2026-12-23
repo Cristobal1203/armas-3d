@@ -21,11 +21,13 @@ export function columna(cal, n) {
 }
 export const TORRE = 15;
 export const TAMBOR = { r: 5.05, dentro: 4.75, s: 13.4, aros: [4.18, 3.1] };
+/** Profundidad del centro del tambor: en las pistolas queda por debajo de la empuñadura. */
+export const hondoTambor = (c) => c.hondo ?? TAMBOR.s;
 export const enTorre = (c, n) => (c.zs ? Math.min(n, TORRE) : n);
 /** Colocación de cada cartucho, del primero al último: { x, y, z, a }. */
 export function cartuchosDe(c) {
   const pon = ([s, z]) => ({ ...doblar(c.R, s, 0), z, s }); if (!c.zs) return columna(c.cal, c.cap).map(pon);
-  const out = columna(c.cal, TORRE).map(pon), o = doblar(c.R, TAMBOR.s), { r } = CARTUCHOS[c.cal], por = c.zs.map(() => []);
+  const out = columna(c.cal, TORRE).map(pon), o = doblar(c.R, hondoTambor(c)), { r } = CARTUCHOS[c.cal], por = c.zs.map(() => []);
   c.zs.forEach((zc, k) => { for (const A of TAMBOR.aros) { const n = Math.floor((2 * Math.PI) / (2 * Math.asin((r + 0.005) / A))); for (let i = 0; i < n; i++) { const t = Math.PI / 2 + (zc > 0 ? -1 : 1) * (i / n) * 2 * Math.PI, w = A * Math.sin(t); por[k].push({ x: o.x - w * Math.sin(o.a), y: o.y + w * Math.cos(o.a), z: zc + A * Math.cos(t), a: o.a }); } } });
   for (let i = 0; out.length < c.cap; i++) out.push(por[i % por.length][Math.floor(i / por.length)]); return out;
 }
@@ -33,7 +35,7 @@ export function cartuchosDe(c) {
 export function reposo(c, n) { const k = enTorre(c, n), l = columna(c.cal, k), s = k ? l[k - 1][0] + CARTUCHOS[c.cal].r : 0.42; return { s, arriba: s + 0.72 * kk(c.cal), abajo: c.zs ? c.L + 2.4 : c.L - 0.08 - (c.pie ?? 0.16) }; }
 export const espiras = (c) => 7 + Math.round(c.L * 0.55);
 /** Cuánto baja el cargador respecto a su origen. */
-export const fondo = (c) => (c.zs ? TAMBOR.s + TAMBOR.r + 0.4 : -doblar(c.R, c.L + (c.alto ?? 1.1), -hu(c.cal)).y + 0.3);
+export const fondo = (c) => (c.zs ? hondoTambor(c) + TAMBOR.r + 0.4 : -doblar(c.R, c.L + (c.alto ?? 1.1), -hu(c.cal)).y + 0.3);
 /** Malla del muelle, que sigue la curva del cuerpo. */
 export function helice(c, s0, s1, forma = (u) => u, S = 26, N = 7, g = 0.055 * kk(c.cal)) {
   const V = espiras(c), M = V * S, pos = new Float32Array((M + 1) * N * 3), nor = new Float32Array(pos.length), idx = new Uint32Array(M * N * 6), pot = (x) => Math.sign(x) * Math.abs(x) ** 0.6, hz = medio(c.cal, 9) - 0.14, hx = hu(c.cal) - 0.45;

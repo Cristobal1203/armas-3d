@@ -1,19 +1,22 @@
 // Glock 17 Gen6: piezas, cargadores, munición y modos. Cifras publicadas por Glock y fuentes de referencia.
 import { pieza, mag, piezasCurvo, subeCurvo, fondo, F } from '../../src/data/comun.js';
-import { LOGO, INCL, ORIGEN } from '../../glock18/datos/arma.js';
-export { LOGO, INCL, ORIGEN };
+import { LOGO, INCL, tamboresGlock } from '../../glock18/datos/arma.js';
+export { LOGO, INCL };
+/** Más atrás que en la 18: deja pared por delante del cargador. */
+export const ORIGEN = [5.66, -0.95];
 const G = F('eu.glock.com'), WK = F('en.wikipedia.org/wiki/Glock'), FO = F('Fotos de referencia'), AC = 'Acero negro mate', PO = 'Polímero negro', E = 1;
 const debajo = [{ t: '', x: -0.1, y: 0, w: 1.25, h: 1.05, s: 1, m: 'grabado', cara: 'abajo', giro: Math.PI / 2, svg: LOGO, vb: [0, 0, 104, 86] }];
-const M = { cal: '9mm', R: 4000, e: 'glock', sesgo: 0.388, mat: 'polimero_negro', acabado: PO, claro: false, colorElevador: 'naranja', elevador: 'elevador_g', placa: 'placa_9mm', debajo }, MAS = { base: 'base_mas2', masDos: true, alto: 2.05, pie: -0.9 }, PL = { base: 'base_g6', labio: true, alto: 1.15 };
+const M = { cal: '9mm', R: 4000, e: 'glock', sesgo: 0.388, mat: 'polimero_negro', acabado: PO, claro: false, colorElevador: 'naranja', elevador: 'elevador_g', placa: 'placa_9mm', debajo, logo: LOGO }, MAS = { base: 'base_mas2', masDos: true, alto: 2.05, pie: -0.9 }, PL = { base: 'base_g6', labio: true, alto: 1.15 };
 const elevador = { texto: 'Naranja, para ver de un vistazo que el cargador está vacío.', datos: [['Nombre en inglés', 'Follower'], ['Color', 'Naranja, desde la quinta generación']] };
 const plana = { elevador, base: { texto: 'Base con el frente saliente, para tirar de ella si se atasca.', datos: [['Nombre en inglés', 'Floor plate'], ['Material', 'Polímero'], FO] } }, mas = { elevador, base: { nombre: 'Base +2', texto: 'Base alta e inclinada, con el frente saliente.', funcion: 'Cierra el cargador, deja sitio para dos cartuchos más y sirve para tirar de él.', datos: [['Nombre en inglés', '+2 floor plate'], ['Capacidad extra', '2 cartuchos'], G] } };
-const cuerpo = { texto: 'Tubo de acero recubierto de polímero, con labios metálicos y testigos en el dorso.', funcion: 'Aloja los cartuchos en dos columnas alternas. Por los agujeros del dorso se ve cuántos quedan.' }, dato = (n, o = []) => [['Capacidad', String(n)], ['Calibre', '9×19 mm'], ['Columnas', '2, alternas'], ...o];
+const cuerpo = { texto: 'Tubo de acero recubierto de polímero, con labios metálicos, muescas del retén y testigos en el dorso.', funcion: 'Aloja los cartuchos en dos columnas alternas. Por los agujeros del dorso se ve cuántos quedan.' }, dato = (n, o = []) => [['Capacidad', String(n)], ['Calibre', '9×19 mm'], ['Columnas', '2, alternas'], ...o];
 export const CARGADORES = [
   mag({ ...M, ...PL, id: 'g6_17', nombre: 'De 17', cap: 17, testigos: 17, L: 11.25, cuerpo: 'g_cuerpo_17', piezas: { cuerpo, ...plana }, texto: 'El de serie de la Glock 17 Gen6, con la base de frente saliente.', datos: dato(17, [G]) }),
   mag({ ...M, ...MAS, id: 'g6_19', nombre: 'De 19 (17+2)', cap: 19, testigos: 17, L: 11.25, cuerpo: 'g_cuerpo_17', piezas: { cuerpo, ...mas }, texto: 'El cuerpo de serie con la base +2.', datos: dato(19, [WK]) }),
   mag({ ...M, ...PL, id: 'g6_24', nombre: 'De 24', cap: 24, testigos: 24, L: 14.8, cuerpo: 'g_cuerpo_24', piezas: { cuerpo, ...plana }, texto: 'Largo intermedio de la marca.', datos: dato(24, [WK]) }),
   mag({ ...M, ...PL, id: 'g6_31', nombre: 'De 31', cap: 31, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', piezas: { cuerpo, ...plana }, texto: 'El cuerpo largo con la base normal.', datos: dato(31, [WK]) }),
   mag({ ...M, ...MAS, id: 'g6_33', nombre: 'De 33 (31+2)', cap: 33, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', piezas: { cuerpo, ...mas }, texto: 'El más largo de la marca, con la base +2.', datos: dato(33, [WK]) }),
+  ...tamboresGlock(M, 'g6'),
 ];
 const PIEZAS = [
   pieza('armazon', 'Armazón con cola de castor', 'Exterior', PO, 'De sexta generación: cola de castor larga e integrada, palma abultada, textura RTF6 por los cuatro lados y apoyo para el pulgar.', 'Guía la corredera, aloja el cargador y sujeta los mandos. La cola de castor deja subir la mano y la aparta de la corredera.', [['Nombre en inglés', 'Frame, beavertail'], ['Textura', 'RTF6, también en el apoyo del pulgar'], ['Material', 'Polímero'], WK, G], [0, -2.6, 0]),
@@ -22,7 +25,7 @@ const PIEZAS = [
   pieza('canon', 'Cañón', 'Interior simplificado', AC, 'Cañón de 114 mm con la boca rebajada.', 'Guía la bala y le da giro.', [['Nombre en inglés', 'Barrel'], ['Largo', '114 mm'], G], [7, 2, 0], { sym: 'ejeX' }),
   pieza('muelle', 'Guía con muelle', 'Interior simplificado', 'Acero claro', 'Hélice decorativa bajo el cañón.', 'Devuelve la corredera a su posición delantera.', [['Nombre en inglés', 'Recoil spring']], [8, -0.4, 0], { sym: 'ejeX' }),
   pieza('nucleo', 'Núcleo visual', 'Interior simplificado', PO, 'Bloque abstracto que rellena el interior.', 'Relleno del juego: ocupa un lugar sin reproducir ningún mecanismo.', [['En el arma real', 'No existe como pieza']], [-4, 1.4, 0], { sym: ['y'] }),
-  pieza('gatillo', 'Gatillo de cara plana', 'Controles', PO, 'Recto por delante, con la lengüeta del seguro asomando. Púlsalo en exhibición para disparar.', 'La cara plana coloca el dedo siempre en el mismo sitio. La lengüeta impide que avance si no se aprieta por el centro.', [['Nombre en inglés', 'Flat-faced trigger'], G], [1.8, -2.6, 4.2]),
+  pieza('gatillo', 'Gatillo de cara plana', 'Controles', PO, 'Bloque de cara plana con un codo a media altura. Bajo él sale el seguro: una cuña de punta partida, con su cola asomando por detrás. Púlsalo en exhibición para disparar.', 'La cara plana coloca el dedo siempre en el mismo sitio. La cuña del centro es el seguro: se hunde hasta quedar a ras al poner el dedo y, si no se aprieta, el gatillo no avanza.', [['Nombre en inglés', 'Flat-faced trigger'], G], [1.8, -2.6, 4.2]),
   pieza('tapa', 'Placa trasera', 'Exterior', AC, 'De techo redondeado, con la cara en dos planos y los recortes de abajo.', 'Cierra la corredera por detrás.', [['Nombre en inglés', 'Slide cover plate'], FO], [-4.2, 1.2, 0]),
   pieza('extractor', 'Extractor', 'Exterior', AC, 'Lámina alargada junto a la ventana, en el lado derecho.', 'En el arma real sujeta la vaina por la base para sacarla de la recámara.', [['Nombre en inglés', 'Extractor']], [0, 1.4, 4.8]),
   pieza('reten', 'Retén a los dos lados', 'Controles', AC, 'Lengüeta estriada en cada lado, protegida por un reborde del armazón.', 'Mantiene atrás la corredera al vaciarse el cargador. Se puede soltar con cualquier mano.', [['Nombre en inglés', 'Ambidextrous slide stop'], FO], [-2.4, 0.4, -4.8]),
@@ -38,7 +41,7 @@ const mueve = ['corredera', 'placa_optica', 'tapa', 'extractor', 'mira_delantera
 export const GLOCK17G6 = {
   id: 'glock17g6', titulo: 'Glock 17 Gen6', marca: 'Glock', lema: 'La sexta generación: cola de castor larga, textura RTF6 y gatillo de cara plana.', modeloGLB: '/glock17g6/recursos/glock17g6.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, vainaReal: true,
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'palanca', 'boton', 'gatillo', 'extractor', 'mira_delantera', 'mira_trasera', 'muelle'],
-  CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'g6_17', bajo: -15.7, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -4.9, 0], origenMag: ORIGEN, lejos: 1.3, sube: subeCurvo(E, -0.95, -4.9), paso: 7.2,
+  CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'g6_17', bajo: -17.8, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -4.9, 0], origenMag: ORIGEN, lejos: 1.3, sube: subeCurvo(E, -0.95, -4.9), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },
   municion: { '9mm': [
     { id: 'fmj', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 360, texto: 'La habitual para practicar.' },
@@ -47,5 +50,5 @@ export const GLOCK17G6 = {
   ] },
   MODOS: { semi: { nombre: 'Semi' } }, modo: 'semi', TIRO: { semi: { tiros: 1, cadencia: 0.065, ciclo: 0.05, golpe: 2.4 } }, rpm: 0,
   moviles: mueve, tira: mueve, recorrido: 3.7, boca: [18.85, 0, 0], bocaLarga: [18.85, 0, 0], ventana: [9, 0.6, 1.1],
-  equipo: [], hojas: {}, ejeSeguro: [7.95, -3.05], miras: { y: 1.4, delante: 17.8, ojo: -24 }, agarre: [2.6, -7, 0], planas: ['base', 'nucleo', 'placa_optica', 'mira_delantera', 'mira_trasera', 'tapa', 'extractor', 'reten', 'palanca', 'boton', 'gatillo', 'pasadores'],
+  equipo: [], hojas: {}, ejeSeguro: [7.92, -3.26], giroSeguro: 0.21, miras: { y: 1.4, delante: 17.8, ojo: -24 }, agarre: [2.6, -7, 0], planas: ['base', 'nucleo', 'placa_optica', 'mira_delantera', 'mira_trasera', 'tapa', 'extractor', 'reten', 'palanca', 'boton', 'gatillo', 'pasadores'],
 };

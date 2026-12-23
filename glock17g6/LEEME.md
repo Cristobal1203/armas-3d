@@ -12,6 +12,10 @@ Maqueta visual, no funcional. La sexta generación: cola de castor larga e integ
 - De 24
 - De 31
 - De 33 (31+2)
+- Tambor de 50, negro y transparente
+- Doble tambor de 100, negro y transparente
+
+Los tambores son de otros fabricantes: Glock no los hace, y sus proporciones son aproximadas.
 
 ## Munición
 

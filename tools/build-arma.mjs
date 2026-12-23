@@ -25,7 +25,7 @@ const mat = (n, hex, metal, rough, set, normal = 1) => { const m = doc.createMat
 const claro = (n, hex, a, r) => doc.createMaterial(n).setBaseColorFactor([...lin(hex), a]).setAlphaMode('BLEND').setMetallicFactor(0).setRoughnessFactor(r), tinta = (n, hex, a, m, r) => claro(n, hex, a, r).setMetallicFactor(m).setBaseColorTexture(getTex('marcas'));
 const M = {
   aluminio_negro: mat('aluminio_negro', 0x2f3033, 0.55, 0.5, 'metal', 0.4), acero_negro: mat('acero_negro', 0x35363a, 0.9, 0.42, 'metal', 0.5), acero_claro: mat('acero_claro', 0x9b9da1, 1, 0.34, 'metal', 0.35),
-  polimero_negro: mat('polimero_negro', 0x27282a, 0, 0.6, 'polimero', 0.55), polimero_rugoso: mat('polimero_rugoso', 0x222325, 0, 0.78, 'polimero', 2.6), punto_blanco: mat('punto_blanco', 0xf2f2ea, 0, 0.5),
+  polimero_liso: mat('polimero_liso', 0x232426, 0, 0.5, 'polimero', 0.13), polimero_negro: mat('polimero_negro', 0x27282a, 0, 0.6, 'polimero', 0.55), polimero_rugoso: mat('polimero_rugoso', 0x222325, 0, 0.78, 'polimero', 2.6), punto_blanco: mat('punto_blanco', 0xf2f2ea, 0, 0.5),
   // Coyote de la Five-seveN (medido en las fotos) y acabado gris de la M82
   coyote: mat('coyote', 0x9a7a55, 0, 0.62, 'polimero', 0.8), coyote_rugoso: mat('coyote_rugoso', 0x957651, 0, 0.8, 'polimero', 2.8), coyote_metal: mat('coyote_metal', 0xa28360, 0.12, 0.5, 'metal', 0.45), gris_metal: mat('gris_metal', 0x56585b, 0.6, 0.48, 'metal', 0.4),
   // Pit Viper: negro pulido, cañón y martillo cobrizos, fibra verde y grabados claros
@@ -33,7 +33,7 @@ const M = {
   tenifer: mat('tenifer', 0x2a2a2c, 0.55, 0.47, 'metal', 0.45), // corredera de la Glock 18C
   goma: mat('goma', 0x1b1c1d, 0, 0.88, 'polimero', 0.9), lente_azul: claro('lente_azul', 0x3f5f9e, 0.42, 0.03), tinta_oscura: tinta('tinta_oscura', 0x4a3926, 0.85, 0, 0.7),
   naranja: mat('naranja', 0xf0560f, 0, 0.5), humo: claro('humo', 0x3a3732, 0.42, 0.2), vidrio: claro('vidrio', 0x5d86a8, 0.16, 0.04), lente: claro('lente', 0xdfe8f2, 0.2, 0.03), led: mat('led', 0xe8d27a, 0, 0.4), reticula: mat('reticula', 0xff2a1a, 0, 0.4).setEmissiveFactor([1, 0.05, 0.02]),
-  pintura: tinta('pintura', 0xe9e9e4, 0.95, 0, 0.5), grabado: tinta('grabado', 0x74767b, 0.75, 0.4, 0.6), rojo: tinta('rojo', 0xd23a2c, 0.95, 0, 0.5),
+  pintura: tinta('pintura', 0xe9e9e4, 0.95, 0, 0.5), grabado_fino: tinta('grabado_fino', 0x606267, 0.8, 0.4, 0.62), grabado: tinta('grabado', 0x74767b, 0.75, 0.4, 0.6), rojo: tinta('rojo', 0xd23a2c, 0.95, 0, 0.5),
 };
 const acc = (t, a) => doc.createAccessor().setType(t).setArray(a).setBuffer(buf);
 /** Donde el campo es simétrico el gradiente se anula: ahí se usa la normal media de las caras, o el sombreado daría valores no válidos. */
@@ -49,6 +49,7 @@ function armar({ m, ao, idx }, k, campo, campoFn) {
 }
 /** `cara`: el grabado se proyecta desde arriba o desde abajo en vez de desde un lado; entonces `y` va a lo ancho. */
 function marca(f, d, k, z0) {
+  if (d.cara === 'atras') { const g = marca((x, y, z) => f(-z, y, x), { ...d, cara: null, s: 1 }, k, z0); for (const v of [g.pos, g.nor]) for (let i = 0; i < v.length; i += 3) { const [x, y, z] = v.subarray(i, i + 3); v[i] = -z; v[i + 1] = y; v[i + 2] = x; } return g; }
   if (d.cara) { const s = d.cara === 'arriba' ? 1 : -1, g = marca((x, y, z) => f(x, s * z, -s * y), { ...d, cara: null, s: 1 }, k, z0); for (const v of [g.pos, g.nor]) for (let i = 0; i < v.length; i += 3) { const [, y, z] = v.subarray(i, i + 3); v[i + 1] = s * z; v[i + 2] = -s * y; } return g; }
   const u = unicas.get(d.clave), G = 14, pos = [], nor = [], uv = [], ix = [], a = d.giro ?? 0, ca = Math.cos(a), sa = Math.sin(a);
   for (let j = 0; j <= G; j++) for (let i = 0; i <= G; i++) { const p = (i / G - 0.5) * d.w, q = (j / G - 0.5) * d.h, x = d.x + p * ca - q * sa, y = d.y + p * sa + q * ca; let z = z0; for (let n = 0; n < 90; n++) { const s = f(x, y, z * d.s); if (s < 0.001 || z < -z0) break; z -= s * 0.8; }

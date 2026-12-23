@@ -7,7 +7,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
-const NIVELES = ['aprendiz', 'estandar', 'experto'], ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper', 'glock18', 'glock17g6'];
+const NIVELES = ['aprendiz', 'estandar', 'experto'], ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper', 'glock18', 'glock17g6', 'glock17g5'];
 
 export function validar(r) {
   const n = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
