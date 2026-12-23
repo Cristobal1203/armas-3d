@@ -70,7 +70,7 @@ npm start
 | Mirar dentro del cañón y ver el cartucho de la recámara | Botón «Por el cañón» |
 | Vista original, linterna | `R`, `L` |
 | Modo de tiro | `X`, o clic en el selector |
-| Quitar o poner el cargador; sin él solo dispara el cartucho que quede en la recámara | `V`, o el botón «Quitar cargador» |
+| Quitar o poner el cargador; sin él solo dispara el cartucho que quede en la recámara, y la corredera queda atrás | `V`, o el botón «Quitar cargador» |
 | 19X: quitar o poner el selector; sin él, semiautomático | `Z`, o el botón «Quitar selector» |
 | Disparar (exhibición) | Espacio, el botón «Disparar» o pulsar el gatillo; en automático, mantener |
 

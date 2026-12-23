@@ -43,7 +43,7 @@ export class Cargadores {
     this.encuadrar(); app.ui.refresh();
   }
   encuadrar() {
-    if (this.reto) { const { app, activo: c } = this, alto = 11.4 + c.spec.largo; if (c.spec.tambor) { app.rig.ancho = 1.5; app.rig.setHome([c.spec.curvo && c.spec.cap > 50 ? 3 : 1, SUELO + 15, 0], c.spec.cap > 50 ? (c.spec.curvo ? 100 : 82) : 70, [-0.02, 0.1, 1]); return app.rig.reset(); } app.rig.ancho = 1.35; app.rig.setHome([1.75, SUELO + alto / 2, 0], Math.max(56, 30 + alto * 2), [-0.02, 0.14, 1]); return app.rig.reset(); }
+    if (this.reto) { const { app, activo: c } = this, alto = 11.4 + c.spec.largo; if (c.spec.tambor) { app.rig.ancho = 1.5; app.rig.setHome([c.spec.cap > 50 ? 3 : 1, SUELO + 15, 0], c.spec.cap > 50 ? 100 : 70, [-0.02, 0.1, 1]); return app.rig.reset(); } app.rig.ancho = 1.35; app.rig.setHome([1.75, SUELO + alto / 2, 0], Math.max(56, 30 + alto * 2), [-0.02, 0.14, 1]); return app.rig.reset(); }
     const { app, activo: c, sep } = this, alto = c ? 0.2 + fondo(c.spec) : 20, extra = c ? Math.min(1, sep) * 8 : 0;
     app.rig.ancho = c ? (c.spec.tambor ? (c.spec.cap > 50 ? 1.05 : 0.8) + extra * 0.06 : 0.62 + extra * 0.09) : 1.9 * Math.max(1, this.total / 57);
     if (c?.spec.tambor) { const s = Math.min(1, sep), d = c.spec.cap > 50; app.rig.setHome([s * (d ? 5 : 3), SUELO + alto / 2 + s * 3, 0], (d ? 58 : 52) + s * 18, [-0.1, 0.16, 1]); return app.rig.reset(); }
