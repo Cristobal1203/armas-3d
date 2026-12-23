@@ -15,6 +15,7 @@ COPY pitviper ./pitviper
 COPY glock18 ./glock18
 COPY glock17g6 ./glock17g6
 COPY glock17g5 ./glock17g5
+COPY kimber ./kimber
 RUN npm run build
 
 FROM node:24-alpine

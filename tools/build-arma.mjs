@@ -19,6 +19,14 @@ const alto = Math.min(TAM, 2 ** Math.ceil(Math.log2(ay + fila + 8))), marcas = a
 
 const doc = new Document(), buf = doc.createBuffer(), scene = doc.createScene(id); doc.getRoot().getAsset().copyright = 'Modelo visual no funcional generado por código';
 const T = { marcas }; for (const k of ['polimero', 'metal'].flatMap((m) => ['color', 'orm', 'normal'].map((s) => `${m}_${s}`))) T[k] = await readFile(`${OUT}/texturas/${k}.jpg`);
+/** Acero cepillado a lo largo: vetas finas que se repiten sin costura. Solo se calcula para las armas que lo usan. */
+async function cepillado(N = 1024) {
+  let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), h = new Float32Array(N * N);
+  for (const [alto, tramos, peso] of [[1, 5, 0.5], [3, 3, 0.35], [10, 2, 0.15]]) { const filas = Math.floor(N / alto), v = Array.from({ length: filas }, () => Array.from({ length: tramos }, rnd)); for (let y = 0; y < N; y++) { const l = v[Math.floor(y / alto) % filas]; for (let x = 0; x < N; x++) { const u = (x / N) * tramos, i = Math.floor(u), f = u - i, q = f * f * (3 - 2 * f); h[y * N + x] += peso * (l[i] * (1 - q) + l[(i + 1) % tramos] * q); } } }
+  const pinta = (f) => { const b = Buffer.alloc(N * N * 3); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) f(h[y * N + x], h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x]).forEach((v, c) => { b[(y * N + x) * 3 + c] = Math.max(0, Math.min(255, Math.round(v))); }); return sharp(b, { raw: { width: N, height: N, channels: 3 } }).jpeg({ quality: 90 }).toBuffer(); };
+  return { cepillado_color: await pinta((v) => Array(3).fill(208 + v * 47)), cepillado_orm: await pinta((v) => [255, 255 - v * 90, 255]), cepillado_normal: await pinta((v, d) => { const l = Math.hypot(d * 0.7, 1); return [127.5, 127.5 + (127.5 * d * 0.7) / l, 127.5 + 127.5 / l]; }) };
+}
+Object.assign(T, PARTS.some((p) => p.mat === 'bronce_k') ? await cepillado() : { cepillado_color: T.metal_color, cepillado_orm: T.metal_orm, cepillado_normal: T.metal_normal });
 const tex = {}, getTex = (n) => (tex[n] ??= doc.createTexture(n).setImage(T[n]).setMimeType(n === 'marcas' ? 'image/png' : 'image/jpeg'));
 const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 const mat = (n, hex, metal, rough, set, normal = 1) => { const m = doc.createMaterial(n).setBaseColorFactor([...lin(hex), 1]).setMetallicFactor(metal).setRoughnessFactor(rough); if (set) m.setBaseColorTexture(getTex(`${set}_color`)).setMetallicRoughnessTexture(getTex(`${set}_orm`)).setNormalTexture(getTex(`${set}_normal`)).setNormalScale(normal); return m; };
@@ -31,6 +39,9 @@ const M = {
   // Pit Viper: negro pulido, cañón y martillo cobrizos, fibra verde y grabados claros
   dlc: mat('dlc', 0x3b3e44, 0.82, 0.4, 'metal', 0.35), dlc_pulido: mat('dlc_pulido', 0x5d6066, 0.72, 0.33, 'metal', 0.3), polimero_pv: mat('polimero_pv', 0x1b1e23, 0, 0.62, 'polimero', 0.5), polimero_punteado: mat('polimero_punteado', 0x181b20, 0, 0.74, 'polimero', 0.6), inox: mat('inox', 0xc6c8cc, 0.72, 0.26, 'metal', 0.3), cobre_dlc: mat('cobre_dlc', 0xc98262, 1, 0.27, 'metal', 0.25), fibra_verde: mat('fibra_verde', 0xb4e63a, 0, 0.25).setEmissiveFactor([0.28, 0.5, 0.04]), grabado_claro: tinta('grabado_claro', 0xc9cacc, 0.9, 0.3, 0.45),
   tenifer: mat('tenifer', 0x2a2a2c, 0.55, 0.47, 'metal', 0.45), // corredera de la Glock 18C
+  // Kimber 2K11: coyote cepillado y mate, embudo, gatillo y tornillos en su tono, y los tres negros
+  bronce_k: mat('bronce_k', 0xc49674, 0.8, 0.44, 'cepillado', 0.6), bronce_mate: mat('bronce_mate', 0x8b694c, 0.45, 0.6, 'metal', 0.5), bronce_embudo: mat('bronce_embudo', 0xa87a58, 0.6, 0.44, 'cepillado', 0.35), bronce_gatillo: mat('bronce_gatillo', 0x5b4139, 0.3, 0.5, 'metal', 0.4), bronce_tornillo: mat('bronce_tornillo', 0xb58a45, 0.75, 0.34, 'metal', 0.3),
+  negro_k: mat('negro_k', 0x3c3d40, 0.5, 0.47, 'metal', 0.4), negro_modulo: mat('negro_modulo', 0x343538, 0.35, 0.52, 'metal', 0.45), negro_cuadro: mat('negro_cuadro', 0x292a2c, 0.2, 0.6, 'metal', 0.4), polimero_tope: mat('polimero_tope', 0x202123, 0, 0.5, 'polimero', 0.16), fibra_roja: mat('fibra_roja', 0xe0244e, 0, 0.3).setEmissiveFactor([0.35, 0.02, 0.06]),
   goma: mat('goma', 0x1b1c1d, 0, 0.88, 'polimero', 0.9), lente_azul: claro('lente_azul', 0x3f5f9e, 0.42, 0.03), tinta_oscura: tinta('tinta_oscura', 0x4a3926, 0.85, 0, 0.7),
   naranja: mat('naranja', 0xf0560f, 0, 0.5), humo: claro('humo', 0x3a3732, 0.42, 0.2), vidrio: claro('vidrio', 0x5d86a8, 0.16, 0.04), lente: claro('lente', 0xdfe8f2, 0.2, 0.03), led: mat('led', 0xe8d27a, 0, 0.4), reticula: mat('reticula', 0xff2a1a, 0, 0.4).setEmissiveFactor([1, 0.05, 0.02]),
   pintura: tinta('pintura', 0xe9e9e4, 0.95, 0, 0.5), grabado_fino: tinta('grabado_fino', 0x606267, 0.8, 0.4, 0.62), grabado: tinta('grabado', 0x74767b, 0.75, 0.4, 0.6), rojo: tinta('rojo', 0xd23a2c, 0.95, 0, 0.5),

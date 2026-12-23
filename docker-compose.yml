@@ -19,6 +19,7 @@ services:
       - ./glock18/recursos:/app/dist/glock18/recursos:ro
       - ./glock17g6/recursos:/app/dist/glock17g6/recursos:ro
       - ./glock17g5/recursos:/app/dist/glock17g5/recursos:ro
+      - ./kimber/recursos:/app/dist/kimber/recursos:ro
     restart: unless-stopped
 volumes:
   datos:

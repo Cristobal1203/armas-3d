@@ -51,6 +51,9 @@ const ARMAS = {
     disparo_50bmg: [[['c50', 0, 0.5, 1]]], disparo_416: [[['c50', 0, 0.5, 1], ['m45a', 2.24, 0.15, 0.3]]],
   },
 };
+// La Kimber es de la misma familia que la Pit Viper: mismo manejo de 1911 y un disparo propio
+const { disparo_9mm: _, ...M1911 } = ARMAS.pitviper;
+ARMAS.kimber = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 1], ['c45a', 1.53, 0.085, 0.4], ['s1911', 384.18, 0.2, 0.18, 0.03]]] };
 /** Un trozo que empieza 2 ms antes del primer golpe, sin graves de manipulación y con final suave. */
 function trozo([n, t, dur], disparo) {
   const x = graba(n), a = Math.max(0, Math.round(t * SR)), len = Math.round((dur + 0.03) * SR), s = new Float32Array(len), k = Math.exp((-2 * Math.PI * (disparo ? 35 : 110)) / SR); let y = 0, u = x[a] ?? 0, p = 0;

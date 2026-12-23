@@ -12,7 +12,7 @@ function conBorde(mat, uni) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uRim = uni;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fr = 1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal)));\ntotalEmissiveRadiance += uRim * (0.05 + 1.5 * pow(fr, 2.6));');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fr = max(0.0, 1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal)))); diffuseColor.rgb = max(diffuseColor.rgb, 0.0);\ntotalEmissiveRadiance += uRim * (0.05 + 1.5 * pow(fr, 2.6));');
   };
   m.customProgramCacheKey = () => 'borde';
   return m;

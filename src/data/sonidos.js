@@ -101,5 +101,21 @@ export const SONIDOS = {
     "cargar": 1,
     "disparo_50bmg": 1,
     "disparo_416": 1
+  },
+  "kimber": {
+    "boton": 2,
+    "sacar": 3,
+    "meter": 3,
+    "atras": 3,
+    "riel": 5,
+    "tope": 2,
+    "adelante": 4,
+    "martillo": 2,
+    "vacio": 4,
+    "rearme": 1,
+    "selector": 2,
+    "reten": 1,
+    "traba": 1,
+    "disparo_9mm": 1
   }
 };
