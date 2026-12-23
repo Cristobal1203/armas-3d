@@ -5,4 +5,5 @@ export const ARMAS = [
   { id: 'scorpion', nombre: 'Scorpion', marca: 'CZ', tipo: 'Subfusil', calibres: ['9×19 mm', '.22 LR'], modos: ['Seguro', 'Semi', 'Ráfaga de 3', 'Automático'], cargadores: 8, nota: 'La EVO 3, con culata plegable y cargadores de 10 a 100.' },
   { id: 'fiveseven', nombre: 'Five-seveN', marca: 'FN Herstal', tipo: 'Pistola', calibres: ['5,7×28 mm'], modos: ['Seguro', 'Semi'], cargadores: 3, nota: 'La Mk3 en coyote, con visor y seguro a los dos lados.' },
   { id: 'm82', nombre: 'M82', marca: 'Barrett', tipo: 'Fusil', calibres: ['.50 BMG', '.416 Barrett'], modos: ['Seguro', 'Semi'], cargadores: 2, nota: 'Metro y medio de largo, con mira telescópica y bípode.' },
+  { id: 'pitviper', nombre: 'Pit Viper', marca: 'Taran Tactical', tipo: 'Pistola', calibres: ['9×19 mm'], modos: ['Seguro', 'Semi'], cargadores: 3, nota: 'La de John Wick 4, con compensador y cañón cobrizo.' },
 ];

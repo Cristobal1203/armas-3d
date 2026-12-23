@@ -25,13 +25,15 @@ const listo = () => {
 };
 /** Cuatro versiones de cada sonido, para que repetirlo no suene a máquina. */
 function versiones(k, crea) { const id = `${k}|${ctx.sampleRate}`; if (!banco.has(id)) banco.set(id, Array.from({ length: 4 }, () => { const m = crea(ctx.sampleRate), b = ctx.createBuffer(1, m.length, ctx.sampleRate); b.getChannelData(0).set(m); return b; })); return banco.get(id)[Math.floor(Math.random() * 4)]; }
-function suena(buf, vol, tono = 1, { corte, eco = 0.15, t = 0, lado = 0 } = {}) {
-  const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = buf; f.playbackRate.value = tono * (0.975 + Math.random() * 0.05); g.gain.value = vol; let s = f;
+function suena(buf, vol, tono = 1, { corte, eco = 0.15, t = 0, lado = 0, desde = 0, varia = 0.025 } = {}) {
+  const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = buf; f.playbackRate.value = tono * (1 - varia + Math.random() * 2 * varia); g.gain.value = vol; let s = f;
   if (corte) { const q = ctx.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = corte; q.Q.value = 0.4; s.connect(q); s = q; } if (lado) { const p = ctx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, lado)); s.connect(p); s = p; }
-  s.connect(g).connect(bus); if (eco) { const e = ctx.createGain(); e.gain.value = eco; g.connect(e).connect(sala); } f.start(ctx.currentTime + t); return g;
+  s.connect(g).connect(bus); if (eco) { const e = ctx.createGain(); e.gain.value = eco; g.connect(e).connect(sala); } f.start(ctx.currentTime + t, desde); return g;
 }
+/** Momento del golpe más fuerte de una grabación, para que coincida con el de la animación. */
+const picos = new WeakMap(); function pico(b) { if (!picos.has(b)) { const d = b.getChannelData(0); let m = 0, n = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > m) { m = v; n = i; } } picos.set(b, n / b.sampleRate); } return picos.get(b); }
 let cola = null;
-const pieza = (k, vol = 0.5, tono = 1, o) => { if (!activo) return; listo(); const b = toma(k); if (b) return suena(b, vol * 0.8, tono, o); if (!RECETAS[k]) return; suena(versiones(k, (sr) => foley(k, sr)), vol, tono, o); };
+const pieza = (k, vol = 0.5, tono = 1, o) => { if (!activo) return; listo(); const b = toma(k); if (b) { if (o?.golpe !== undefined) { const d = o.golpe - pico(b) / tono; o = { ...o, t: Math.max(0, d), desde: Math.max(0, -d) * tono }; } return suena(b, vol * 0.8, tono, o); } if (!RECETAS[k]) return; suena(versiones(k, (sr) => foley(k, sr)), vol, tono, o); };
 function nota(f, dur, vol, tipo = 'sine', f2 = f, t = 0) {
   if (!activo) return; listo();
   const o = ctx.createOscillator(), g = ctx.createGain(), n = ctx.currentTime + t; o.type = tipo;
@@ -52,12 +54,13 @@ export const sonido = {
     if (r) tono = 1; // la grabación ya es del calibre
     // En ráfaga, cada tiro tapa la cola del anterior, como al oído
     if (cola) { const n = ctx.currentTime + t; cola.gain.setTargetAtTime(cola.gain.value * 0.3, n, 0.03); }
-    if (silenciado) { suena(b, 0.3 * vol, tono * 0.86, { corte: 950, eco: 0.35, t }); pieza('adelante', 0.3, 1.15, { t: t + 0.012 }); } else cola = suena(b, (r ? 0.75 : 0.6) * vol, tono, { eco: r ? 0.45 : 1, t });
+    if (silenciado) { suena(b, 0.3 * vol, tono * 0.86, { corte: 950, eco: 0.35, t, varia: 0.006 }); pieza('adelante', 0.3, 1.15, { t: t + 0.012 }); } else cola = suena(b, (r ? 0.75 : 0.6) * vol, tono, { eco: r ? 0.45 : 1, t, varia: 0.006 });
   },
   gatillo: () => pieza('gatillo', 0.4), rearme: () => pieza('rearme', 0.4), vacio: () => pieza(real.has('vacio') ? 'vacio' : 'percutor', 0.6), /** Cartuchos entrando uno a uno en el cargador: el latón resbala y el labio lo sujeta. */
   cargar: (n = 1) => { if (real.has('cargar')) { for (let i = 0; i < n; i++) pieza('cargar', 0.6, 0.94 + Math.random() * 0.12, { t: i * 0.16 }); return; } for (let i = 0; i < n; i++) { const t = i * 0.13 + Math.random() * 0.02, k = 0.9 + Math.random() * 0.2; pieza(real.has('casquillo_c') ? 'casquillo_c' : 'cartucho', 0.12, 0.7 * k, { t, corte: 6000 }); pieza(real.has('traba') ? 'traba' : 'tope', 0.4, 1.15 * k, { t: t + 0.045 }); } },
-  traba: (v = 0.6) => pieza(real.has('traba') ? 'traba' : 'tope', v), boton: () => pieza('boton', 0.55), reten: (t = 0) => pieza('reten', 0.6, 1, { t }), selector: () => pieza('selector', 0.6), pliegue: () => pieza('pliegue', 0.6), roce: () => pieza('roce', 0.5),
-  sacar: () => pieza('sacar', 0.6), meter: () => pieza('meter', 0.75, 1, { eco: 0.3 }), atras: (k = 1) => pieza('atras', 0.55 * k), tope: () => pieza('tope', 0.55), adelante: (k = 1) => pieza('adelante', 0.7 * k, 1, { eco: 0.3 }),
+  traba: (v = 0.6) => pieza(real.has('traba') ? 'traba' : 'tope', v), boton: () => pieza('boton', 0.55), reten: (t = 0, v = 0.6) => pieza('reten', v, 1, { t }), selector: () => pieza('selector', 0.6), pliegue: () => pieza('pliegue', 0.6), roce: () => pieza('roce', 0.5),
+  sacar: () => pieza('sacar', 0.6), meter: () => pieza('meter', 0.75, 1, { eco: 0.3 }), atras: (k = 1) => pieza('atras', 0.55 * k), tope: () => pieza('tope', 0.55), /** `golpe`: segundos hasta que cierra. */
+  adelante: (k = 1, golpe) => pieza('adelante', 0.7 * k, 1, { eco: 0.3, golpe }),
   cae: (k = 1, lado = 0) => pieza('cae', 0.7 * k, 0.95 + Math.random() * 0.1, { lado }), cartucho: (k = 1, lado = 0) => pieza(real.has('casquillo_b') ? 'casquillo_b' : 'cartucho', 0.4 * k, 0.72, { lado, corte: 5000 }),
   /** Cada bote suena distinto: el primero, lleno; los siguientes, más cortos; al final rueda. `blando`: sobre el tapete. */
   casquillo: (k = 1, lado = 0, tono = 1, bote = 0, blando = false) => {

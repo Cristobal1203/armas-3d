@@ -15,6 +15,7 @@ services:
       - ./scorpion/recursos:/app/dist/scorpion/recursos:ro
       - ./fiveseven/recursos:/app/dist/fiveseven/recursos:ro
       - ./m82/recursos:/app/dist/m82/recursos:ro
+      - ./pitviper/recursos:/app/dist/pitviper/recursos:ro
     restart: unless-stopped
 volumes:
   datos:

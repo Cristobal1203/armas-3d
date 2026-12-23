@@ -1,0 +1,54 @@
+// TTI Pit Viper, la pistola de «John Wick 4»: piezas, cargadores, munición, modos y accesorios. Datos publicados por Taran Tactical, prensa y distribuidores.
+const LOGO = '<path fill="#fff" d="M0 0H100L89 22H70L73 14H84L88 7H12L16 14H33L50 72 57 50H66L50 100 25 22H11Z"/><path fill="#fff" d="M57 22H80L76 30H66L64 36H75L71 44H62L59 53H52Z"/>';
+import { pieza, mag, piezasCurvo, subeCurvo, fondo, F } from '../../src/data/comun.js';
+const T = F('tarantacticalinnovations.com'), R = F('recoilweb.com'), H = F('heldef.ch'), FO = F('Fotos de referencia'), D = 'DLC negro', AL = 'Negro mate', AC = 'Acero negro', PO = 'Polímero negro', CO = 'DLC cobrizo';
+const E = 1;
+/** Inclinación de la empuñadura y punto donde empiezan los labios del cargador. */
+export const INCL = 0.28, ORIGEN = [4.5, -0.95];
+const M = { cal: '9mm', R: 4000, e: 'pv', mat: 'acero_negro', acabado: 'Acero negro', claro: false, base: 'base_pv', matBase: 'aluminio_negro', placa: 'placa_9mm', elevador: 'elevador_pv', debajo: [{ t: '', x: -0.15, y: 0, w: 1.5, h: 1.5, s: 1, m: 'grabado_claro', cara: 'abajo', giro: Math.PI / 2, svg: LOGO, vb: [0, 0, 100, 100] }], sobre: [{ t: 'TTI 9MM', x: -0.1, y: 0.05, w: 1.6, h: 0.3, s: 1, m: 'pintura', cara: 'arriba' }],
+  piezas: { cuerpo: { texto: 'Tubo de acero estampado: canal central, hombro en el cuello, muesca delantera y testigos en el dorso.', funcion: 'Aloja los cartuchos en dos columnas que se juntan en una arriba. Por los agujeros del dorso se ven los que quedan.' }, elevador: { texto: 'Plataforma de polímero de baja fricción.' }, base: { acabado: 'Aluminio negro', texto: 'Base mecanizada con labio delantero, logotipo grabado debajo y pasador de cierre.', datos: [['Nombre en inglés', 'Base pad'], ['Material', 'Aluminio'], F('tarantacticalinnovations.com')] } } }, dato = (n, l, f) => [['Capacidad', String(n)], ['Calibre', '9×19 mm'], ['Largo del tubo', `${l} mm`], ['Columnas', '2, alternas'], F(f)];
+export const CARGADORES = [
+  mag({ ...M, id: 'pv21', nombre: 'De 21, el de la película', cap: 21, L: 13.5, cuerpo: 'v_cuerpo_21', marcas: [['9MM', 11.7, 0.8, 0.24], ['21', 11.2, 0.4, 0.26]], texto: 'El que describe el Rey del Bowery en la película. Asoma un poco bajo el brocal.', datos: [['Capacidad', '21'], ['Calibre', '9×19 mm'], ['Largo', 'Tipo 140 mm, deducido de las fotos'], ['Columnas', '2, alternas'], R] }),
+  mag({ ...M, mat: 'inox', acabado: 'Acero inoxidable pulido', id: 'pv17', nombre: 'De 17, corto', cap: 17, L: 12.2, cuerpo: 'v_cuerpo_17', marcas: [['9MM', 10.4, 0.8, 0.24], ['17', 9.9, 0.4, 0.26]], texto: 'El que se entrega con la pistola. Queda casi a ras del brocal.', datos: dato(17, 126, 'heldef.ch') }),
+  mag({ ...M, mat: 'inox', acabado: 'Acero inoxidable pulido', id: 'pv26', nombre: 'De 26, largo', cap: 26, L: 16.5, cuerpo: 'v_cuerpo_26', marcas: [['9MM', 14.7, 0.8, 0.24], ['26', 14.2, 0.4, 0.26]], texto: 'Cargador largo de competición para pistolas del tipo 2011.', datos: [['Marca', 'Staccato 2011'], ...dato(26, 170, 'midwestgunworks.com')] }),
+];
+const PIEZAS = [
+  pieza('armazon', 'Armazón', 'Exterior', AL, 'Bloque metálico que llega hasta la boca, con una acanaladura larga y el morro en cuña.', 'Guía la corredera y sujeta la empuñadura y los mandos.', [['Nombre en inglés', 'Frame'], ['Tipo', '2011, de doble columna'], ['Largo total', '241 mm'], ['Alto', '165 mm'], ['Peso vacía', '≈ 1,08 kg'], H], [2, -1.8, 0]),
+  pieza('empunadura', 'Empuñadura', 'Exterior', PO, 'Cuerpo con punteado grueso en toda la mano y el guardamonte unido.', 'Es por donde se sujeta la pistola; dentro va el cargador.', [['Nombre en inglés', 'Grip module'], ['Modelo', 'TTI Phantom'], ['Textura', 'Punteado a mano'], T, R], [0, -4.8, 0]),
+  pieza('dorso', 'Dorso cuadriculado', 'Exterior', AC, 'Pieza trasera cubierta de pequeñas pirámides.', 'Se apoya en la palma y evita que la pistola resbale.', [['Nombre en inglés', 'Mainspring housing'], ['Material', 'Acero con DLC'], T], [-5.4, -4.4, 0]),
+  pieza('brocal', 'Brocal', 'Exterior', AL, 'Embudo ancho en la base de la empuñadura.', 'Guía el cargador hacia dentro y acelera la recarga.', [['Nombre en inglés', 'Magwell'], ['Modelo', 'TTI Carry'], T], [-0.6, -7.4, 0]),
+  pieza('cola', 'Cola de castor', 'Exterior', AC, 'Lengüeta curva que sube sobre la mano.', 'Protege la mano de la corredera. En la pistola real es también el seguro de empuñadura.', [['Nombre en inglés', 'Beavertail grip safety'], T], [-5.6, -0.4, 0]),
+  pieza('corredera', 'Corredera', 'Exterior', D, 'Costados con estrías inclinadas, panel grabado y dos ventanas que dejan ver el cañón. Arrástrala hacia atrás en exhibición.', 'Va y vuelve con cada disparo: deja salir la vaina y recoge el siguiente cartucho.', [['Nombre en inglés', 'Slide'], ['Acabado', 'Muy pulida'], T], [-0.6, 4.4, 0]),
+  pieza('compensador', 'Compensador', 'Exterior', D, 'Bloque de la boca con una salida grande arriba. No retrocede con la corredera.', 'Dirige parte de los gases hacia arriba y así la boca apenas se levanta.', [['Nombre en inglés', 'Single port compensator'], ['Salidas', '1, grande'], T, R], [7.4, 1.4, 0]),
+  pieza('canon', 'Cañón', 'Interior simplificado', CO, 'Volumen decorativo cobrizo, a la vista por las ventanas.', 'Guía la bala y le da giro para estabilizarla.', [['Largo', '5 pulgadas (127 mm)'], ['Calidad', 'De competición, con DLC'], T, H], [5.6, 2.2, 0], { sym: 'ejeX' }),
+  pieza('muelle', 'Guía con muelle', 'Interior simplificado', 'Acero claro', 'Hélice decorativa bajo el cañón.', 'Devuelve la corredera a su posición delantera.', [['Nombre en inglés', 'Recoil spring'], ['Guía', 'Acero inoxidable'], T], [6.6, -0.2, 0], { sym: 'ejeX' }),
+  pieza('nucleo', 'Núcleo visual', 'Interior simplificado', PO, 'Bloque abstracto que rellena el interior.', 'Relleno del juego: ocupa un lugar sin reproducir ningún mecanismo.', [['En el arma real', 'No existe como pieza']], [-3, 1.4, 0], { sym: ['y'] }),
+  pieza('gatillo', 'Gatillo', 'Controles', D, 'Zapata curva con tres ventanas. Púlsalo en exhibición para disparar.', 'Es el mando con el que se dispara. Se desliza recto hacia atrás.', [['Peso', '1,75 a 2,25 libras (0,8 a 1 kg)'], ['Tipo', 'Acción simple'], T], [1.8, -2.4, 4.2]),
+  pieza('selector', 'Seguro manual', 'Controles', AC, 'Palanca con apoyo para el pulgar a los dos lados. Púlsala para cambiar de posición.', 'Subida, bloquea el disparo; bajada, la pistola está lista.', [['Nombre en inglés', 'Ambidextrous safety'], ['Lados', 'Los dos'], T], [-1.8, 0.4, 4.6]),
+  pieza('reten', 'Retén de la corredera', 'Controles', AC, 'Palanca alargada en el lado izquierdo, con apoyo estriado.', 'Mantiene atrás la corredera al vaciarse el cargador y la suelta después.', [['Nombre en inglés', 'Extended slide release'], T], [2.6, 0.6, -5]),
+  pieza('boton', 'Botón del cargador', 'Controles', AC, 'Pulsador redondo, grande y cuadriculado.', 'Suelta el cargador.', [['Nombre en inglés', 'Extended mag release'], ['Superficie', 'Cuadriculada'], ['Lado derecho', 'Tapa con tornillo'], T], [2.2, -4, -4.6]),
+  pieza('martillo', 'Martillo', 'Controles', CO, 'Aro cobrizo tras la corredera. Bascula cuando ella retrocede.', 'En la pistola real golpea la aguja percutora. Aquí solo acompaña el movimiento.', [['Nombre en inglés', 'Hammer'], ['Forma', 'Aro'], FO], [-5.6, 3.4, 0]),
+  pieza('mira_trasera', 'Mira trasera', 'Miras', AC, 'Bloque ajustable con muesca, encajado en la corredera.', 'El ojo centra en su muesca la mira delantera.', [['Tipo', 'Ajustable'], R], [-2, 7.2, 0]),
+  pieza('mira_delantera', 'Mira de fibra verde', 'Miras', AC, 'Varilla verde entre dos soportes, fija sobre el compensador.', 'La fibra recoge luz y se ve como un punto brillante. Al no ir en la corredera, no se mueve al disparar.', [['Nombre en inglés', 'Fiber optic front sight'], R], [6, 6.4, 0]),
+  pieza('tornillos', 'Tornillos', 'Exterior', AC, 'Cabezas hexagonales de la empuñadura y el brocal.', 'Fijan la empuñadura al armazón y el brocal a la empuñadura.', [['Nombre en inglés', 'Grip screws'], FO], [0, -4.6, 6]),
+  pieza('pasadores', 'Pasador del guardamonte', 'Exterior', AC, 'Eje corto delante del gatillo.', 'Une el guardamonte con el armazón.', [['Nombre en inglés', 'Trigger guard pin'], FO], [4, -3, 5]),
+  pieza('cargador', 'Cargador', 'Exterior', AC, 'Tubo de acero con testigos de carga.', 'Guarda los cartuchos y los presenta de uno en uno.', [], [-1.6, -10.4, 0]),
+  pieza('base', 'Base del cargador', 'Exterior', AL, 'Remate macizo del cargador.', 'Cierra el cargador por abajo y ayuda a meterlo de un golpe.', [], [-2.2, -12.4, 0]),
+  pieza('visor', 'Visor Trijicon SRO', 'Accesorios', AL, 'Visor abierto de ventana redonda y muy amplia.', 'Proyecta un punto rojo que indica hacia dónde se apunta.', [['Marca', 'Trijicon'], ['Tipo', 'Punto rojo abierto'], ['En la película', 'No lo lleva'], T], [0, 9.4, 0], { opcional: true }),
+];
+export const PITVIPER = {
+  id: 'pitviper', titulo: 'Pit Viper', marca: 'Taran Tactical', lema: 'La pistola de John Wick en la cuarta película: compensador, cañón cobrizo y gatillo de competición.', modeloGLB: '/pitviper/recursos/pitviper.glb', E, incl: INCL, corre: 'corredera', dentro: 10.6, vainaReal: true,
+  piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'mira_trasera', 'tornillos', 'muelle', 'dorso'],
+  CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'pv21', bajo: -15.2, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [9.3, -5.3, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.95, -5.3), paso: 7.2,
+  calibres: { '9mm': '9×19 mm' },
+  municion: { '9mm': [
+    { id: 'fmj', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 365, texto: 'La habitual para practicar.' },
+    { id: 'match', nombre: '124 gr encamisada', tipo: 'fmj', golpe: 1.05, tono: 0.98, vol: 1.02, gr: 124, vel: 350, texto: 'Muy usada en tiro deportivo.' },
+    { id: 'hp', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.9, tono: 0.94, vol: 0.9, gr: 147, vel: 300, texto: 'Pesada y lenta: no llega a la velocidad del sonido.' },
+  ] },
+  MODOS: { seguro: { nombre: 'Seguro', giro: 0.26 }, semi: { nombre: 'Semi', giro: 0 } }, modo: 'semi',
+  TIRO: { semi: { tiros: 1, cadencia: 0.07, ciclo: 0.06, golpe: 1.9 } }, rpm: null, rpmNota: 'Semiautomática: un tiro por pulsación',
+  moviles: ['corredera', 'mira_trasera', 'visor'], tira: ['corredera', 'mira_trasera', 'visor'], recorrido: 3.7, boca: [21.4, 0, 0], bocaLarga: [21.4, 0, 0], ventana: [9.2, 0.6, 1.1],
+  equipo: [{ id: 'visor', nombre: 'Visor', valor: '', opciones: [['', 'Miras de la película'], ['visor', 'Trijicon SRO']] }],
+  hojas: {}, martillo: 1.12, miras: { y: 1.86, delante: 18, ojo: -24 }, agarre: [3, -7, 0], planas: ['base', 'nucleo', 'mira_delantera', 'mira_trasera', 'visor', 'selector', 'reten', 'boton', 'gatillo', 'pasadores', 'tornillos', 'martillo', 'dorso', 'brocal', 'compensador'],
+};

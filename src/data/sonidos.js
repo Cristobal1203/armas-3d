@@ -17,33 +17,40 @@ export const SONIDOS = {
   },
   "19x": {
     "boton": 2,
-    "atras": 3,
+    "atras": 2,
     "tope": 2,
     "adelante": 3,
-    "disparo_9mm": 3
+    "disparo_9mm": 1
   },
   "kuna": {
     "boton": 1,
     "atras": 1,
     "tope": 1,
     "adelante": 2,
-    "disparo_9mm": 3,
-    "disparo_40sw": 3
+    "disparo_9mm": 1,
+    "disparo_40sw": 1
   },
   "scorpion": {
     "boton": 1,
     "atras": 1,
     "tope": 1,
     "adelante": 1,
-    "disparo_9mm": 3,
-    "disparo_22lr": 2
+    "disparo_9mm": 1,
+    "disparo_22lr": 1
   },
   "fiveseven": {
     "boton": 1,
     "atras": 2,
     "tope": 1,
     "adelante": 2,
-    "disparo_57": 3
+    "disparo_57": 1
+  },
+  "pitviper": {
+    "boton": 1,
+    "atras": 2,
+    "tope": 1,
+    "adelante": 2,
+    "disparo_9mm": 1
   },
   "m82": {
     "boton": 1,
@@ -51,7 +58,7 @@ export const SONIDOS = {
     "tope": 1,
     "adelante": 1,
     "cargar": 1,
-    "disparo_50bmg": 2,
+    "disparo_50bmg": 1,
     "disparo_416": 1
   }
 };

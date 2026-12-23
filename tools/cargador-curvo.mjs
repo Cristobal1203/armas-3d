@@ -13,9 +13,13 @@ function cuerpo(c) {
       d = hunde(d, max(rect(u, s, -1.45, 1.35, 6.6, L - 0.9, 0.2), 0.7 - az), 0.05); d = alza(d, max(abs(u - 1.62) - 0.05, 6.3 - s), 0.05); const m = s - 1.4 * Math.round(s / 1.4); if (s > 6.6) d = alza(d, max(abs(m) - 0.05, abs(u + 1.0) - 0.28), 0.03);
     } else if (e === 'pmag') { const m = s - 0.95 * Math.round(s / 0.95); if (s > 6.8 && s < L - 1) d = hunde(d, max(abs(m) - 0.2, abs(u) - 1.25), 0.08); d = hunde(d, rect(u, s, -0.24, 0.24, 7, L - 1.6, 0.2), 0.12); }
     else if (e === 'fn') { d = hunde(d, max(rect(u, s, -1.5, 1.5, 3.6, L - 0.7, 0.2), 0.7 - az), 0.05); if (z < 0) for (let n = 2; n <= c.cap / 5; n++) d = smax(d, -max(hypot(u - 0.9, s - 1.06 - (n * 5 - 1) * 0.4) - 0.13, 0.8 - az), 0.02); }
+    else if (e === 'pv') { // tubo estampado: canal central con pestaña, hombro del cuello, pliegue delantero y testigos en el dorso
+      const q = rect(u, s, -0.98, 0.72, 3.5, L - 0.75, 0.12); d = hunde(d, max(q, 0.7 - az), 0.06, 0.03); d = alza(d, max(abs(q + 0.02) - 0.035, 0.7 - az), 0.025, 0.02);
+      d = hunde(d, max(abs(u - 0.62 - (3.4 - s) * 0.12) - 0.09, s - 3.4, 1.85 - s, 0.5 - az), 0.05, 0.04); d = hunde(d, max(abs(s - 2.55 + (u + 1.8) * 0.18) - 0.05, u - 0.3, 0.6 - az), 0.035, 0.04);
+      for (let n = 1; n * 5 <= c.cap; n++) d = smax(d, -max(hypot(z, s - 0.76 - (n * 5 - 1) * 0.495) - 0.12, u + HU - 0.35), 0.015); }
     else if (e === 'm82') { if (s > 3.4) { for (const q of [-6.9, -2.3, -0.2, 2.7]) d = alza(d, max(abs(u - q) - 0.28, 2 - az), 0.13, 0.08); d = hunde(d, max(abs(u - 4.3) - 0.9, 2 - az), 0.05, 0.04); d = hunde(d, max(abs(u + 4.6) - 1.7, 1.9 - az), 0.05, 0.04); d = alza(d, max(abs(az - 1.2) - 0.18, 6 - abs(u)), 0.1, 0.06); } }
     const i = medio(cal, s); d = max(d, -max(rect(u, z, -(HU - 0.19), HU - 0.23, -i, i, 0.12), 0.05 - s)); d = smax(d, -max(s - 0.75 * K, HU * 0.3 - u, az - 0.72 * K), 0.03);        // hueco y escote de los labios
-    return smax(d, -max(abs(u - 0.35) - 0.42, abs(s - 3.1) - 0.24, 0.95 - az, 9 * 0), 0.03);                                                     // muesca del retén
+    if (e === 'pv') return smax(d, -max(1.28 - u, abs(s - 3.15) - 0.17), 0.015); return smax(d, -max(abs(u - 0.35) - 0.42, abs(s - 3.1) - 0.24, 0.95 - az, 9 * 0), 0.03);                                                     // muesca del retén
   };
 }
 function labios(c) { const { R, cal } = c, HU = hu(cal), K = kk(c); return (x, y, z) => { const [u, s] = desdoblar(R, x, y), i = medio(cal, s) + 0.07; let d = rect(u, z, -(HU - 0.11), HU - 0.15, -i, i, 0.14); d = max(d, -(d + 0.1), 0.08 - s, s - 2.6 * K); return smax(d, -max(s - 0.8 * K, HU * 0.27 - u, abs(z) - 0.7 * K), 0.03); }; }
@@ -24,7 +28,10 @@ const ZP = profile([[-2.73, -1.4, 0.1], [-0.55, -0.8, 0.2], [0.15, 0.02, 0.2], [
 const zapata = (Z) => (x, y, z) => { const az = abs(z); let d = extrude(ZP(x, y), z, 1.5, 0.16); return hunde(d, max(abs(y + 0.95 - x * 0.42) - 0.03, 1.2 - az), 0.04); };
 /** Chapa inferior del cargador de la M82, inclinada como el cuerpo. */
 const suela = (Z, HU, q) => (x, y, z) => { const Y = y - q * x; let d = extrude(rect(x, Y, -HU - 0.16, HU + 0.16, -0.32, 0.4, 0.1), z, Z + 0.16, 0.08); d = max(d, -max(rect(x, z, -HU - 0.02, HU + 0.02, -Z - 0.02, Z + 0.02, 0.2), -Y)); for (const s of [-4.5, 0, 4.5]) d = hunde(d, max(rect(x, z, s - 1.6, s + 1.6, -1, 1, 0.3), Y + 0.1), 0.08); return hunde(d, max(hypot(x, z) - 0.5, Y + 0.1), 0.2); };
+/** Base de aluminio de la Pit Viper: canto trasero bajo, labio delantero alto y pasador de cierre debajo. */
+const basePV = (Z, HU) => { const P = profile([[-HU - 0.2, 0.26, 0.06], [0.95, 0.26, 0.05], [1.02, 0.0, 0.04], [HU - 0.12, 0.0, 0.04], [HU - 0.02, 0.4, 0.05], [HU + 0.36, 0.4, 0.1], [HU + 0.46, -0.45, 0.12], [HU + 0.12, -1.0, 0.12], [-HU - 0.1, -1.0, 0.1], [-HU - 0.24, -0.8, 0.08]], 0.03, 0.5); return (x, y, z) => { const az = abs(z); let d = smax(extrude(P(x, y), z, Z + 0.2, 0.07), (x + az * 0.9 - 2.95) * 0.74, 0.05); d = smax(d, -max(rect(x, z, -HU - 0.03, HU + 0.03, -Z - 0.03, Z + 0.03, 0.2), -y), 0.015); d = hunde(d, max(abs(y + 0.62) - 0.025, 0), 0.035, 0.01); d = hunde(d, max(rect(x, z, -1.45, 1.2, -0.92, 0.92, 0.2), y + 0.8), 0.04, 0.012); return smax(d, -max(hypot(x - 1.55, z) - 0.11, y + 0.75), 0.01); }; };
 function base(c) {
+  if (c.e === 'pv') return basePV(exterior(c.cal), hu(c.cal));
   const Z = exterior(c.cal), HU = hu(c.cal), k = c.e === 'pmag'; if (c.e === 'fn') return zapata(Z); if (c.e === 'm82') return suela(Z, HU, c.sesgo); return (x, y, z) => { // ejes propios: y = 0 es el final del cuerpo
     const az = abs(z); let d = extrude(rect(x, y, -HU - 0.22, HU + 0.3, -1.05, 0.28, 0.16), z, Z + 0.2, 0.12); d = smax(d, (x + az * 0.9 - 2.85) * 0.74, 0.08); d = smax(d, (y * -1 + x * 0.12 - 0.98), 0.06);
     d = smax(d, -max(rect(x, z, -HU - 0.03, HU + 0.03, -Z - 0.03, Z + 0.03, 0.2), 0.0 - y), 0.02); d = hunde(d, max(abs(y + 0.18) - 0.03, 0), 0.04); if (k) for (const q of [-0.45, -0.65, -0.85]) d = hunde(d, max(abs(y - q) - 0.045, abs(x) - 1.4), 0.05);
@@ -48,11 +55,11 @@ export function modelosDe(lista) {
   const out = new Map(), pon = (id, f) => { if (!out.has(id)) out.set(id, { id, mag: true, ...f() }); };
   for (const c of lista) {
     const H = hu(c.cal), dH = H - 1.85, Q = kk(c), LM = c.matLabios ?? 'acero_negro', Z = exterior(c.cal) + 0.15 + (c.e === 'm82' ? 0.15 : 0), p = [0, 4, 8, 12, 16, c.L].filter((s) => s <= c.L).flatMap((s) => [-H - 0.15, H + 0.15].map((u) => doblar(c.R, s, u))), xs = p.map((q) => q.x), ys = p.map((q) => q.y), b = [min(...xs) - 0.2, max(...xs) + 0.3, min(...ys) - 0.2 - abs(c.sesgo ?? 0) * H, 0.3, -Z, Z];
-    pon(c.cuerpo, () => ({ sdf: cuerpo(c), b, cell: 0.05 * (Q > 1 ? 1.9 : 1), tris: 22000 + c.L * 900, mat: c.mat, extra: [{ sdf: labios(c), b: [-2.1 - dH, 2.2 + dH, -2.8 * Q, 0.2, -Z, Z], cell: 0.035 * (Q > 1 ? 2 : 1), tris: 7000, mat: LM }],
+    pon(c.cuerpo, () => ({ sdf: cuerpo(c), b, cell: c.e === 'pv' ? 0.03 : 0.05 * (Q > 1 ? 1.9 : 1), tris: (c.e === 'pv' ? 34000 : 22000) + c.L * 900, mat: c.mat, extra: [{ sdf: labios(c), b: [-2.1 - dH, 2.2 + dH, -2.8 * Q, 0.2, -Z, Z], cell: 0.035 * (Q > 1 ? 2 : 1), tris: 7000, mat: LM }],
       decals: [-1, 1].flatMap((s) => (c.marcas ?? []).map(([t, S, w, h]) => { const q = doblar(c.R, S, 0); return rot(t, q.x, q.y, w, h, s, 'pintura', { giro: q.a }); })) }));
-    pon(c.elevador, () => ({ sdf: elevador(c), b: [-1.8 - dH, 1.8 + dH, -1.5 * Q, 0.5, -Z, Z], cell: 0.03 * Q, tris: 5000, mat: c.colorElevador }));
+    pon(c.elevador, () => ({ sdf: elevador(c), b: [-1.8 - dH, 1.8 + dH, -1.5 * Q, 0.5, -Z, Z], cell: 0.03 * Q, tris: 5000, mat: c.colorElevador, decals: c.sobre }));
     pon(c.placa, () => (c.zs ? { sdf: tapa(c.zs), b: [-3.1, -1.9, -5.3, 5.3, c.zs[0] - 5.3, c.zs.at(-1) + 5.3], cell: 0.05, tris: 20000, mat: 'polimero_negro' } : { sdf: placa(c), b: [-1.8 - dH, 1.8 + dH, -0.5, 0.4, -Z, Z], cell: 0.03 * Q, tris: 3000, mat: 'polimero_negro' }));
-    pon(c.base, () => (c.zs ? { sdf: tambor(c.zs), b: [-2.4, 2.5, -5.3, 7.4, c.zs[0] - 5.3, c.zs.at(-1) + 5.3], cell: 0.065, tris: 46000, mat: 'polimero_negro' } : { sdf: base(c), b: c.e === 'fn' ? [-2.9, 3.4, -1.95, 1, -1.6, 1.6] : c.e === 'm82' ? [-8.2, 8.2, -1.8, 1.9, -Z - 0.2, Z + 0.2] : [-2.3, 2.5, -1.3, 0.5, -Z - 0.2, Z + 0.2], cell: Q > 1 ? 0.065 : 0.032, tris: 9000, mat: c.matBase ?? 'polimero_negro' }));
+    pon(c.base, () => (c.zs ? { sdf: tambor(c.zs), b: [-2.4, 2.5, -5.3, 7.4, c.zs[0] - 5.3, c.zs.at(-1) + 5.3], cell: 0.065, tris: 46000, mat: 'polimero_negro' } : { sdf: base(c), b: c.e === 'fn' ? [-2.9, 3.4, -1.95, 1, -1.6, 1.6] : c.e === 'm82' ? [-8.2, 8.2, -1.8, 1.9, -Z - 0.2, Z + 0.2] : [-2.3, 2.5, -1.3, 0.5, -Z - 0.2, Z + 0.2], cell: Q > 1 ? 0.065 : 0.032, tris: c.e === 'pv' ? 14000 : 9000, mat: c.matBase ?? 'polimero_negro', decals: c.debajo }));
   }
   return [...out.values()];
 }

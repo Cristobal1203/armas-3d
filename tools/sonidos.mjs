@@ -1,4 +1,5 @@
 // Recorta las grabaciones reales y las guarda como WAV: node tools/sonidos.mjs <carpeta con las grabaciones en .f32, mono, 48 kHz>
+// Disparos: una sola toma por arma y calibre, para que todos los tiros suenen igual, y de un tiro suelto (nunca un trozo de ráfaga).
 // Los originales y sus licencias están en CREDITOS.md. Cada recorte: [grabación, segundo, duración]; el inicio se ajusta solo al golpe.
 import { readFileSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 const D = process.argv[2], SR = 48000, G = new Map(), graba = (n) => { if (!G.has(n)) { const b = readFileSync(`${D}/${n}.f32`); G.set(n, new Float32Array(b.buffer, b.byteOffset, b.length >> 2)); } return G.get(n); };
@@ -12,24 +13,28 @@ const COMUN = {
 };
 const ARMAS = {
   '19x': {
-    boton: [['g17', 0, 0.075], ['g19', 26.94, 0.1]], atras: [['g19', 5.73, 0.13], ['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 20.95, 0.12], ['g19', 22.81, 0.14]], adelante: [['g19', 15.67, 0.3], ['g19', 24.83, 0.3], ['g19', 21.11, 0.3]],
-    disparo_9mm: [[['g19x', 0, 1.05, 0.55], ['ppqa', 1.07, 0.5, 0.95]], [['g19x', 0, 1.05, 0.5], ['ppqa', 5.23, 0.5, 0.95]], [['g19x', 0, 1.05, 0.55], ['ppqb', 6.43, 0.3, 0.9]]],
+    boton: [['g17', 0, 0.075], ['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 20.95, 0.12], ['g19', 22.81, 0.14]], adelante: [['g19', 15.67, 0.3], ['g19', 24.83, 0.3], ['g19', 21.11, 0.3]],
+    disparo_9mm: [[['g19x', 0, 1.05, 0.55], ['ppqa', 1.07, 0.5, 0.95]]],
   },
   kuna: {
     boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24], ['mp9', 47.35, 0.34]],
-    disparo_9mm: [[['m45b', 0.26, 0.9, 1]], [['m45b', 3.9, 0.9, 1]], [['m45a', 2.24, 0.8, 1]]], disparo_40sw: [[['c45a', 1.53, 1.1, 1]], [['c45a', 6.65, 1.1, 1]], [['c45b', 0.93, 0.7, 1]]],
+    disparo_9mm: [[['m45a', 2.24, 0.15, 1], ['ppqb', 6.43, 0.5, 0.7]]], disparo_40sw: [[['c45b', 0.93, 0.7, 1]]],
   },
   scorpion: {
     boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]],
-    disparo_9mm: [[['evo', 9.28, 1.1, 0.8], ['m45b', 0.26, 0.3, 0.6]], [['evo', 11.37, 1.1, 0.8], ['m45b', 3.9, 0.3, 0.6]], [['evo', 84.84, 1.1, 0.8], ['m45a', 2.24, 0.3, 0.6]]], disparo_22lr: [[['r22', 0.47, 0.8, 1]], [['r22', 4.47, 0.8, 1]]],
+    disparo_9mm: [[['evo', 9.28, 1.1, 0.8], ['m45a', 2.24, 0.15, 0.6]]], disparo_22lr: [[['r22', 0.47, 0.8, 1]]],
   },
   fiveseven: {
-    boton: [['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 5.73, 0.13]], tope: [['g19', 22.81, 0.14]], adelante: [['g19', 24.83, 0.3], ['g19', 15.67, 0.3]],
-    disparo_57: [[['fn57', 0, 0.28, 1], ['ppqa', 1.07, 0.6, 0.4]], [['fn57', 0, 0.28, 1], ['ppqa', 5.23, 0.6, 0.4]], [['fn57', 0, 0.28, 0.95], ['ppqb', 6.43, 0.4, 0.45]]],
+    boton: [['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 22.81, 0.14]], adelante: [['g19', 24.83, 0.3], ['g19', 15.67, 0.3]],
+    disparo_57: [[['fn57', 0, 0.28, 1], ['ppqa', 1.07, 0.6, 0.4]]],
+  },
+  pitviper: {
+    boton: [['g19', 26.94, 0.1]], atras: [['mp9', 46.9, 0.2], ['g19', 2.24, 0.13]], tope: [['g19', 20.95, 0.12]], adelante: [['mp9', 47.35, 0.34], ['g19', 24.83, 0.3]],
+    disparo_9mm: [[['ppqb', 6.43, 0.9, 1], ['ppqa', 1.07, 0.5, 0.4]]],
   },
   m82: {
     boton: [['g19', 26.94, 0.1]], atras: [['barm', 0.06, 0.12]], tope: [['barm', 0.18, 0.14]], adelante: [['barm', 0.45, 0.34]], cargar: [['bmgm', 0, 0.3]],
-    disparo_50bmg: [[['c50', 0, 0.72, 1]], [['c50', 0, 0.72, 1], ['m45a', 2.24, 0.8, 0.22]]], disparo_416: [[['c50', 0, 0.6, 1], ['m45b', 0.26, 0.9, 0.3]]],
+    disparo_50bmg: [[['c50', 0, 0.5, 1]]], disparo_416: [[['c50', 0, 0.5, 1], ['m45a', 2.24, 0.15, 0.3]]],
   },
 };
 /** Un trozo que empieza 2 ms antes del primer golpe, sin graves de manipulación y con final suave. */

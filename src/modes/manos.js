@@ -21,20 +21,20 @@ export class Manos {
     this.tiron = { p, o: punto.clone(), dir: this.#mundo(new THREE.Vector3(-1, 0, 0)), d: x0, x0, abierta: !!D.abierta, movida: false, topo: !!D.abierta, max: x0, v: 0, t: performance.now() }; const a = this.#enEje(ndc, punto, this.tiron.dir); this.tiron.a0 = a ?? 0; return true;
   }
   tirar(ndc) {
-    const T = this.tiron, a = this.#enEje(ndc, T.o, T.dir); if (a === null) return; const R = W.recorrido, d = Math.min(R, Math.max(0, T.x0 + a - T.a0)), n = performance.now(); if (!T.movida) { if (Math.abs(d - T.x0) < 0.12) return; T.movida = true; const { app } = this; app.select(null); app.auto = false; for (const q of app.disparo.tira) cancel(`p:${q.id}`); }
-    if (T.d < R * 0.08 && d >= R * 0.08) sonido.atras(); if (T.d < R - 0.02 && d >= R - 0.02) { sonido.tope(); T.topo = true; this.#abrir(T); } if (d < R * 0.15) { T.expulso = false; T.abierta = false; } T.max = Math.max(T.max, d); T.v = (d - T.d) / Math.max(1, n - T.t); T.t = n; T.d = d; this.app.disparo.correr(d, true);
+    const T = this.tiron, a = this.#enEje(ndc, T.o, T.dir); if (a === null) return; const R = W.recorrido, d = Math.min(R, Math.max(0, T.x0 + a - T.a0)), n = performance.now(); if (!T.movida) { if (Math.abs(d - T.x0) < (T.abierta ? 0.04 : 0.12)) return; T.movida = true; if (T.abierta) this.app.disparo.subir(); const { app } = this; app.select(null); app.auto = false; for (const q of app.disparo.tira) cancel(`p:${q.id}`); }
+    if (T.d < R * 0.08 && d >= R * 0.08) sonido.atras(); if (T.d < R - 0.02 && d >= R - 0.02) { sonido.tope(); T.topo = true; this.#abrir(T); this.app.disparo.subir(); } if (d < R * 0.15) { T.expulso = false; T.abierta = false; } T.max = Math.max(T.max, d); T.v = (d - T.d) / Math.max(1, n - T.t); T.t = n; T.d = d; this.app.disparo.correr(d, true);
   }
   /** Al llegar atrás sale el cartucho que hubiera, como al vaciar la recámara a mano. */
-  #abrir(T) { const { app } = this; if (app.disparo.fallo) { T.expulso = true; app.disparo.despejar(); return; } if (T.abierta || T.expulso || !app.conCargador || !app.balas) return; T.expulso = true; app.disparo.expulsar(true); app.gastar(); }
+  #abrir(T) { const { app } = this; if (app.disparo.fallo) { T.expulso = true; app.disparo.despejar(); return; } if (T.abierta || T.expulso || !app.recamara) return; T.expulso = true; app.disparo.expulsar(true); app.gastar(); }
   soltarCorredera() {
     const { app } = this, T = this.tiron, D = app.disparo; this.tiron = null; if (!T.movida) return false; if (D.fallo) { const a = T.d, b = W.recorrido * D.fallo.d; if (Math.abs(a - b) > 0.1) sonido.traba(); tween(0.07, (t) => D.correr(a + (b - a) * t, true), { key: 'cierre', onDone: () => { D.correr(0, true); D.correr(b); } }); return true; } const vacio = app.conCargador && !app.balas; if (vacio && T.topo) { D.quedar(); if (D.resuelto) D.resuelto = false; else app.ui.aviso('Se queda abierta: el cargador está vacío.'); return true; }
-    if (T.abierta || D.abierta) this.reten(0); D.abierta = false; const d0 = T.d, k = d0 / W.recorrido; if (k > 0.03) sonido.adelante(0.35 + 0.65 * k); tween(0.03 + 0.045 * k, (t) => D.correr(d0 * (1 - t), true), { key: 'cierre', easing: (t) => t * t, onDone: () => { D.correr(0, true); D.giro.v -= 0.7 * k; app.montaje.vivo.sacudir(5 * k); } });
-    if (D.resuelto) D.resuelto = false; else if (T.expulso) app.ui.aviso('Has sacado un cartucho y ha subido el siguiente.'); app.ui.refresh(); return true;
+    if (T.abierta || D.abierta) this.reten(0); D.abierta = false; if (T.topo || T.abierta) D.subir(); const d0 = T.d, k = d0 / W.recorrido, dur = 0.03 + 0.06 * k; if (k > 0.03) sonido.adelante(0.35 + 0.65 * k, dur); tween(dur, (t) => D.correr(d0 * (1 - t), true), { key: 'cierre', easing: (t) => t * t, onDone: () => { D.correr(0, true); D.giro.v -= 0.7 * k; app.montaje.vivo.sacudir(5 * k); } });
+    if (D.resuelto) D.resuelto = false; else if (T.expulso) app.ui.aviso(app.recamara ? 'Has sacado un cartucho y ha subido el siguiente.' : 'Has sacado el cartucho de la recámara: ha quedado vacía.'); app.ui.refresh(); return true;
   }
   /** Con el teclado: suelta la corredera si está abierta; si no, tira de ella y la deja volver. */
   montar() {
-    const { app } = this, D = app.disparo; if (!app.tirando || this.ocupado || D.activo || isActive('cierre')) return; if (D.abierta) { if (app.conCargador && !app.balas) { sonido.reten(); return app.ui.aviso('El cargador está vacío: recarga con la tecla C.'); } return D.cerrar(); } app.select(null);
-    const R = W.recorrido, x0 = D.fallo ? R * D.fallo.d : 0, T = (this.tiron = { d: x0, max: 0, movida: true, abierta: false }); for (const q of D.tira) cancel(`p:${q.id}`); sonido.atras(); tween(0.2, (k) => { T.d = x0 + (R - x0) * k; D.correr(T.d, true); }, { key: 'tiron', easing: ease.inOut, onDone: () => { sonido.tope(); T.topo = true; this.#abrir(T); tween(0.07, () => {}, { key: 'tiron', onDone: () => { this.tiron = T; this.soltarCorredera(); } }); } });
+    const { app } = this, D = app.disparo; if (!app.tirando || this.ocupado || D.activo || isActive('cierre')) return; if (D.abierta) { D.cerrar(); if (!app.balas) app.ui.aviso('Cerrada con la recámara vacía. Recarga con la tecla C.'); return app.ui.refresh(); } app.select(null);
+    const R = W.recorrido, x0 = D.fallo ? R * D.fallo.d : 0, T = (this.tiron = { d: x0, max: 0, movida: true, abierta: false }); for (const q of D.tira) cancel(`p:${q.id}`); sonido.atras(); tween(0.2, (k) => { T.d = x0 + (R - x0) * k; D.correr(T.d, true); }, { key: 'tiron', easing: ease.inOut, onDone: () => { sonido.tope(); T.topo = true; this.#abrir(T); D.subir(); tween(0.07, () => {}, { key: 'tiron', onDone: () => { this.tiron = T; this.soltarCorredera(); } }); } });
   }
 
   // ---- Cargador ----
@@ -59,9 +59,9 @@ export class Manos {
     }
     const c0 = this.#centro(), boca = c0.clone().addScaledVector(M.dir, DENTRO), h = this.#plano(ndc, boca, M.n); if (!h) return; const antes = M.pos?.clone(), pos = h; if (M.ag) pos.add(M.ag);
     // Cerca de la entrada, el cargador se alinea con ella y pasa a deslizar por el eje
-    const s = (v) => { const q = v.clone().project(app.stage.camera); return new THREE.Vector2(q.x * innerWidth, q.y * innerHeight).multiplyScalar(0.5); }, px = s(pos), e = s(boca), rel = pos.clone().sub(c0), eje = rel.dot(M.dir), fuera = rel.addScaledVector(M.dir, -eje).length();
+    const s = (v) => { const q = v.clone().project(app.stage.camera); return new THREE.Vector2(q.x * innerWidth, q.y * innerHeight).multiplyScalar(0.5); }, px = s(pos), e = s(boca), llano = (v) => v.addScaledVector(M.n, -v.dot(M.n)), rel = llano(pos.clone().sub(c0)), d = llano(M.dir.clone()), eje = rel.dot(d) / d.lengthSq(), fuera = rel.addScaledVector(d, -eje).length(); // se mide como se ve en pantalla
     if (eje > DENTRO * 1.4 || fuera > 3) M.lejos = true; // recién sacado no vuelve a engancharse solo
-    if (M.lejos && (px.distanceTo(e) < 46 || (fuera < 1.6 && eje > DENTRO * 0.55 && eje < DENTRO * 1.25)) && eje < DENTRO * 1.3) { M.libre = false; M.k = Math.min(DENTRO - 0.05, eje); M.o = pos.clone(); M.a0 = (this.#enEje(ndc, M.o, M.dir) ?? 0) - M.k; M.sonado = true; M.guiado = true; app.conCargador = true; sonido.roce(); this.#ponMag(M.k); return app.ui.refresh(); }
+    if (M.lejos && (px.distanceTo(e) < 46 || (fuera < 1.6 && eje > DENTRO * 0.42 && eje < DENTRO * 1.25)) && eje < DENTRO * 1.3) { M.libre = false; M.k = Math.min(DENTRO - 0.05, eje); M.o = pos.clone(); M.a0 = (this.#enEje(ndc, M.o, M.dir) ?? 0) - M.k; M.sonado = true; M.guiado = true; app.conCargador = true; sonido.roce(); this.#ponMag(M.k); return app.ui.refresh(); }
     pos.y = Math.max(pos.y, this.#suelo()); M.pos = pos; if (antes) { const dt = Math.max(8, n - M.t) / 1000; M.v.lerp(pos.clone().sub(antes).divideScalar(dt), 0.4); } M.t = n; app.group.updateMatrixWorld(); const l = app.group.worldToLocal(pos.clone()).sub(this.P[0].home); this.#ponMag(0, l);
   }
   /** Altura mínima del centro del cargador para que su base no atraviese la mesa. */
@@ -69,10 +69,12 @@ export class Manos {
   #plano(ndc, punto, n) { return this.#rayo(ndc).intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, punto), new THREE.Vector3()); }
   soltarCargador() {
     const { app } = this, M = this.mag; this.mag = null; if (!M.movida) return false;
-    if (!M.libre && (M.guiado || M.k < DENTRO * 0.5)) { app.conCargador = true; const k0 = M.k; if (k0 > 0.12) sonido.meter(); tween(0.05 + k0 * 0.018, (t) => this.#ponMag(k0 * (1 - t)), { key: 'p:cargador', easing: (t) => t * t, onDone: () => this.#metido() }); app.bandeja(false); app.ui.aviso(`${app.montaje.spec.nombre}: puesto, con ${app.balas} cartuchos.`); }
+    if (!M.libre && (M.guiado || M.k < DENTRO * 0.5)) { app.conCargador = true; const k0 = M.k; if (k0 > 0.12) sonido.meter(); tween(0.05 + k0 * 0.018, (t) => this.#ponMag(k0 * (1 - t)), { key: 'p:cargador', easing: (t) => t * t, onDone: () => this.#metido() }); app.bandeja(false); app.ui.aviso(`${app.montaje.spec.nombre}: puesto, con ${app.montaje.n} cartuchos.${this.#recamara()}`); }
     else { this.#ponMag(M.libre ? 0 : M.k, M.libre ? app.group.worldToLocal(M.pos.clone()).sub(this.P[0].home) : null); this.#caer(M.v.clone().clampLength(0, 60), 0.4); app.guardarResto(); app.conCargador = false; if (app.disparo.fallo) app.disparo.fallo.libre = true; for (const p of this.P) p.root.visible = false; this.#ponMag(0); app.bandeja(true); app.ui.aviso('Coge otro cargador de la mesa y súbelo hasta el arma.'); }
     app.ui.refresh(); return true;
   }
+  /** Qué falta para disparar tras meter un cargador a mano. */
+  #recamara() { const { app } = this, c = W.corre === 'cerrojo'; return app.recamara ? ' Queda uno más en la recámara.' : !app.montaje.n ? '' : app.disparo.abierta ? ` Suelta ${c ? 'el cerrojo' : 'la corredera'}: pulsa el retén, tira hacia atrás o usa la tecla B.` : ` Tira ${c ? 'del cerrojo' : 'de la corredera'} para cargar (tecla B).`; }
   #metido() { this.#ponMag(0); for (const p of this.P) p.flash(LATON, 0.5); const D = this.app.disparo; D.giro.v += 1.3; D.lado.v += 0.5; this.app.montaje.vivo.sacudir(9); }
 
   /** Deja una copia del cargador en el aire: cae, bota, rueda y desaparece. */
@@ -84,10 +86,10 @@ export class Manos {
   /** Pulsa el botón de extracción: el cargador resbala por su peso, sale y cae a la mesa. */
   expulsar() {
     const { app } = this, D = app.disparo; if (this.ocupado || D.activo) return; if (isActive('p:cargador')) { cancel('p:cargador'); cancel('p:base'); this.#ponMag(0); } this.pulsar('boton'); sonido.boton(); if (!app.conCargador) return app.ui.aviso('No hay cargador puesto. Pulsa «Poner cargador» o la tecla V.'); app.select(null); app.auto = false; this.recarga = { id: app.cargador };
-    tween(0.24, (k) => this.#ponMag(DENTRO * 0.96 * k), { key: 'p:cargador', delay: 0.05, easing: (t) => 0.25 * t + 0.75 * t * t, onDone: () => { sonido.sacar(); D.giro.v += 0.35; this.#caer(this.#mundo(EJE).multiplyScalar(30).add(V.set(0, 0, (Math.random() - 0.5) * 3)), 0.16, 4); app.guardarResto(); app.conCargador = false; for (const p of this.P) p.root.visible = false; this.#ponMag(0); this.recarga = null; if (D.fallo) D.fallo.libre = true; app.bandeja(true); app.ui.aviso(app.balas ? `Cargador fuera, con ${app.balas} cartuchos.` : 'Cargador vacío fuera.'); app.ui.refresh(); } });
+    tween(0.24, (k) => this.#ponMag(DENTRO * 0.96 * k), { key: 'p:cargador', delay: 0.05, easing: (t) => 0.25 * t + 0.75 * t * t, onDone: () => { sonido.sacar(); D.giro.v += 0.35; this.#caer(this.#mundo(EJE).multiplyScalar(30).add(V.set(0, 0, (Math.random() - 0.5) * 3)), 0.16, 4); app.guardarResto(); app.conCargador = false; for (const p of this.P) p.root.visible = false; this.#ponMag(0); this.recarga = null; if (D.fallo) D.fallo.libre = true; app.bandeja(true); app.ui.aviso(`${app.montaje.n ? `Cargador fuera, con ${app.montaje.n} cartuchos.` : 'Cargador vacío fuera.'}${app.recamara ? ' Queda uno en la recámara.' : ''}`); app.ui.refresh(); } });
   }
   /** Recarga completa, por fases: inclina el arma, suelta el usado, trae el nuevo hasta la boca, lo encara y lo clava de un golpe.
-   *  Si estaba abierta, suelta el retén; si estaba atascada, la despeja. `n`: cartuchos del nuevo. */
+   *  Con la recámara vacía no se carga sola: hay que soltar la corredera o tirar de ella. `n`: cartuchos del nuevo. */
   recargar(id, n) {
     const { app } = this, D = app.disparo; if (this.ocupado) return; if (isActive('p:cargador')) { cancel('p:cargador'); cancel('p:base'); this.#ponMag(0); } const dentro = app.conCargador, fp = app.mode === 'mira'; D.pulsado = false; D.pendientes = 0; app.bandeja(false); this.recarga = { id };
     const cam = app.stage.camera.position.clone().sub(app.group.position).applyAxisAngle(Y, -app.group.rotation.y).z >= 0 ? 1 : -1, s = fp ? -1 : cam, pose = D.pose, inc = fp ? { rx: 0.5, rz: 0.22, y: -0.6, x: -1.5, z: 0 } : { rx: -0.3 * s, rz: 0.2, y: 0, x: -0.8, z: 0.3 * s }, de = { ...pose }, posar = (k, desde = 0) => { for (const q in inc) pose[q] = desde ? inc[q] * k : de[q] + (inc[q] - de[q]) * k; };
@@ -101,7 +103,7 @@ export class Manos {
         sonido.roce(); // roza la boca, resbala casi hasta dentro y el golpe de palma lo clava
         tween(0.13, (k) => this.#ponMag(DENTRO * (1.02 - 0.84 * k)), { key: 'p:cargador', easing: (t) => t * (2 - t), onDone: () => tween(0.055, (k) => this.#ponMag(DENTRO * 0.18 * (1 - k)), { key: 'p:cargador', delay: 0.05, easing: (t) => t * t, onDone: () => {
           sonido.meter(); this.#metido(); tween(0.12, () => {}, { key: 'cierra', onDone: () => {
-            this.recarga = null; if (D.abierta && app.balas) D.cerrar(); else if (D.fallo) this.montar(); tween(0.3, (k) => posar(1 - k, 1), { key: 'pose', delay: 0.06, easing: ease.inOut }); app.medir(); app.encuadreSuave(true); app.ui.refresh(); } });
+            this.recarga = null; if (D.fallo) app.ui.aviso(`Cargador puesto. Tira ${W.corre === 'cerrojo' ? 'del cerrojo' : 'de la corredera'} hacia atrás para despejarla (tecla B).`, 5000); else if (!app.recamara && app.montaje.n) app.ui.aviso(`${app.montaje.spec.nombre}: puesto.${this.#recamara()}`, 5000); tween(0.3, (k) => posar(1 - k, 1), { key: 'pose', delay: 0.06, easing: ease.inOut }); app.medir(); app.encuadreSuave(true); app.ui.refresh(); } });
         } }) });
       } });
     };

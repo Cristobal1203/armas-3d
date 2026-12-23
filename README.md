@@ -1,10 +1,10 @@
 # Proyecto armas 3D
 
-Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN y Barrett M82A1. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
+Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN, Barrett M82A1 y TTI Pit Viper. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
 
 | Carpeta | Contenido |
 | --- | --- |
-| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
+| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82`, `pitviper` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
 | `src`, `server`, `tools`, `tests`, `public` | Lo que comparten todas |
 
 Es una representación **visual y no funcional**. Las piezas internas son volúmenes macizos y decorativos, y las zonas de encaje son abstractas: las piezas se colocan en cualquier orden, sin relación con un montaje real. Las marcas que aparecen pertenecen a sus propietarios; se reproducen solo como referencia visual para uso personal.
@@ -57,6 +57,7 @@ npm start
 | Cambiar el cargador a mano | Tirar de él hacia abajo, coger otro de la mesa y subirlo hasta que encaje |
 | Primera persona | `G`. Clic izquierdo dispara, clic derecho apunta o baja el arma, `Esc` sale |
 | Recargar | `C`, o el botón «Recargar» |
+| Soltar la corredera o el cerrojo cuando queda atrás | Clic en el retén del arma, `B`, o tirar con el ratón |
 | Soltar el cargador | Clic en el botón de extracción del arma, o `V` |
 | Visor: abrir o cerrar las tapas (Kuna y M82) | `M`, el botón, o clic en cada tapa |
 | Visor: encender el punto, bajar y subir el brillo | `N`, `,` y `.`, o clic en los botones del visor |
@@ -72,7 +73,9 @@ npm start
 | 19X: quitar o poner el selector; sin él, semiautomático | `Z`, o el botón «Quitar selector» |
 | Disparar (exhibición) | Espacio, el botón «Disparar» o pulsar el gatillo; en automático, mantener |
 
-El sonido usa grabaciones reales (ver [CREDITOS.md](CREDITOS.md)); lo que no tiene grabación se genera por código en `src/core/foley.js`. El disparo es un efecto del juego: sigue el modo y la cadencia publicada de cada arma y gasta los cartuchos del cargador puesto. Con el último, queda abierta hasta recargar. El destello se puede desactivar en Ajustes. «Accesorios» cambia lo que admite cada arma: visor, boca, linterna, apoyo, bípode, acabado y cartucho. El calibre depende del cargador.
+El sonido usa grabaciones reales (ver [CREDITOS.md](CREDITOS.md)); lo que no tiene grabación se genera por código en `src/core/foley.js`. El disparo es un efecto del juego: sigue el modo y la cadencia publicada de cada arma y gasta los cartuchos del cargador puesto. Con el último, queda abierta hasta recargar.
+
+El tiro de la recámara se queda en el arma al cambiar de cargador: con el de 17 puesto y uno dentro, tienes 18. Con la recámara vacía el arma no se carga sola: tras poner el cargador, suelta la corredera (retén, `B` o tirando hacia atrás) o, si está cerrada, tira de ella. El primer cartucho sale del cargador y quedan 17. El destello se puede desactivar en Ajustes. «Accesorios» cambia lo que admite cada arma: visor, boca, linterna, apoyo, bípode, acabado y cartucho. El calibre depende del cargador.
 
 ### Munición
 
@@ -89,13 +92,13 @@ De vez en cuando un tiro falla. En Ajustes eliges si pasa nunca, pocas veces o a
 | Cartucho fallido | Suena el golpe, pero no dispara | Tirar hacia atrás (`B`) |
 | Vaina atravesada | Un casquillo asoma por la ventana | Tirar hacia atrás (`B`) |
 | Mala alimentación | Un cartucho a medio entrar | Tirar hacia atrás (`B`) |
-| Doble alimentación | Dos cartuchos a la vez | Sacar el cargador (`V`) y tirar hacia atrás (`B`) |
+| Doble alimentación | Dos cartuchos a la vez | Sacar o cambiar el cargador (`V` o `C`) y tirar hacia atrás (`B`) |
 
-Recargar (`C`) los resuelve todos.
+Recargar (`C`) cambia el cargador, pero no despeja el fallo: después hay que tirar hacia atrás.
 
 ## Cargadores
 
-La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres y la M82 dos; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En Reconstrucción siempre se usa el de serie.
+La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres, la M82 dos y la Pit Viper tres; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En Reconstrucción siempre se usa el de serie.
 
 Al elegir una pieza, la ficha explica su función y sus datos. Los textos están en la carpeta `datos` de cada arma.
 
@@ -117,7 +120,7 @@ Hasta 4000 puntos por colocar las piezas, 4000 por precisión y 2000 por tiempo;
 - `server`: servidor web y API de récords
 - `tests`: pruebas automáticas (`npm test`) y guiones de navegador; `node tools/foto.mjs` los ejecuta en un Edge sin ventana
 
-Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven` y `recursos:m82`, solo una.
+Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven`, `recursos:m82` y `recursos:pitviper`, solo una.
 
 ## Rendimiento
 

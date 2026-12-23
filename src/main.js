@@ -36,13 +36,13 @@ class App {
     this.group = m.group; this.group.rotation.order = 'YZX'; this.parts = m.parts; this.piezas = [...m.parts.values()].filter((p) => !p.opcional); this.stage.scene.add(this.group); this.group.position.y = 11;
     for (const p of this.parts.values()) for (const o of p.meshes) if (o.name !== 'resorte') o.geometry.boundsTree ?? o.geometry.computeBoundsTree();
     // Cargador puesto en el arma: cada modelo se monta la primera vez que se usa
-    this.modelo = m.modelo; this.montajes = new Map([[primero, m.serie]]); m.serie.arma = { cargador: this.parts.get('cargador').nodo, base: this.parts.get('base').nodo }; this.cargador = primero; this.balas = m.serie.spec.cap; this.#fichaCargador(m.serie.spec); this.equipo = new Equipo(this); this.visor = new Visor(this); this.equipo.calibrar(m.serie.spec);
+    this.modelo = m.modelo; this.montajes = new Map([[primero, m.serie]]); m.serie.arma = { cargador: this.parts.get('cargador').nodo, base: this.parts.get('base').nodo }; this.cargador = primero; this.recamara = 1; this.#fichaCargador(m.serie.spec); this.equipo = new Equipo(this); this.visor = new Visor(this); this.equipo.calibrar(m.serie.spec);
     this.physics = await Physics.create(new Map(this.piezas.map((p) => [p.id, p]))); this.puzzle = new Puzzle(this); this.labels = new Labels(this, document.getElementById('etiquetas'));
     // Haz de la linterna, unido a la pieza para que la siga en todos los modos
     const L = this.parts.get('linterna') ?? { half: { x: 0 }, root: this.group }, haz = (this.haz = new THREE.SpotLight(0xfff4dc, 0, 0, 0.42, 0.7, 0)); haz.position.set(L.half.x - 0.1, W.curva ? 0 : -0.55, 0); haz.target.position.set(30, -9, 0); L.root.add(haz, haz.target);
     // Pasador del selector: se desliza de lado a lado, en cualquier modo
     if (W.quitaSelector) { const S = this.parts.get('selector'); this.pasador = new THREE.Group(); S.root.children[0].add(this.pasador); this.pasador.add(S.root.getObjectByName('selector_pasador')); this.pasador.position.z = MODOS[this.modo].lado; } else this.equipo.girar(this.modo);
-    m.serie.poner(this.balas); this.disparo = new Disparo(this); this.manos = new Manos(this); this.mira = new Mira(this); this.coleccion = new Cargadores(this, m.modelo); this.centro = { x: 0, y: 0, z: 0 }; this.equipo.aplicar(0); this.medir();
+    m.serie.poner(m.serie.spec.cap - 1); this.disparo = new Disparo(this); this.manos = new Manos(this); this.mira = new Mira(this); this.coleccion = new Cargadores(this, m.modelo); this.centro = { x: 0, y: 0, z: 0 }; this.equipo.aplicar(0); this.medir();
     this.ui = new UI(this); this.disparo.vestir(); setSound(this.cfg.sonido); this.sonidos = cargarSonidos(); if (this.cfg.luz) this.stage.aplicarLuz(this.cfg.luz); this.applyQuality(); this.#input();
     this.menu(true); this.stage.renderer.compile(this.stage.scene, this.stage.camera); bar.style.width = '100%';
     this.last = performance.now(); this.stage.renderer.setAnimationLoop(() => this.frame()); setTimeout(() => document.getElementById('carga').classList.add('fuera'), 250);
@@ -68,7 +68,7 @@ class App {
   encuadreSuave(soloSiCambia) { if (this.mode !== 'exhibicion' && this.mode !== 'despiece') return; const b = this.alto, a = this.group.position.y; if (soloSiCambia && Math.abs(a - b) < 0.05 && !this.fueraDeSitio && Math.abs((this.pieVisto ?? this.pie) - this.pie) < 0.4) return; this.fueraDeSitio = false; this.#encuadre(); this.rig.reset(); tween(0.6, (k) => (this.group.position.y = a + (b - a) * k), { key: 'grupo' }); }
   /** Muestra los demás cargadores sobre la mesa para cambiarlos a mano. */
   bandeja(v) { if (this.mode !== 'exhibicion' || !!this.coleccion.puesta === v) return; this.coleccion.bandeja(v); this.fueraDeSitio = true; if (v) { this.auto = false; const s = this.stage.camera.position.z >= 0 ? 1 : -1; this.rig.ancho = 1.95 * Math.max(1, this.coleccion.total * (W.curva ? W.E : 0.72) / 58); const g = this.group, r0 = Math.atan2(Math.sin(g.rotation.y), Math.cos(g.rotation.y)); tween(0.7, (k) => (g.rotation.y = r0 * (1 - k)), { key: 'grupo' }); const t = this.alto + this.caj.max.y; this.rig.fly(new THREE.Vector3(0, t * 0.4, s * 4), [0, 0.42, s], Math.max(82, t * 2.95), 0.8); } }
-  guardarResto() { this.balas > 0 && this.balas < this.montaje.spec.cap ? this.restos.set(this.cargador, this.balas) : this.restos.delete(this.cargador); }
+  guardarResto() { const n = this.montaje.n; n > 0 && n < this.montaje.spec.cap ? this.restos.set(this.cargador, n) : this.restos.delete(this.cargador); }
 
   // ---- Modos ----
   /** Lleva todas las piezas a su sitio y la maqueta a su altura. */
@@ -120,16 +120,18 @@ class App {
     }
     if (this.mode === 'exhibicion') { this.auto = false; const r0 = Math.atan2(Math.sin(this.group.rotation.y), Math.cos(this.group.rotation.y)); tween(0.9, (k) => (this.group.rotation.y = r0 * (1 - k)), { key: 'grupo' }); } this.rig.view(id); this.ui.refresh(); }
   // ---- Cargador y munición del juego ----
+  /** Tiros disponibles: los del cargador puesto más el de la recámara, que se queda en el arma al cambiar de cargador. */
+  get balas() { return (this.conCargador ? this.montaje.n : 0) + this.recamara; }
   montar(id, n) {
     const spec = CARGADORES.find((c) => c.id === id); if (!this.montajes.has(id)) { const m = montaje(spec, this.modelo), { base, ...resto } = m.piezas; m.arma = { cargador: enArma(...Object.values(resto)), base: enArma(base) }; this.montajes.set(id, m); }
     const m = this.montajes.get(id); for (const k of ['cargador', 'base']) { const p = this.parts.get(k); p.montar(m.arma[k]); for (const o of p.meshes) if (o.material.transparent) this.stage.noAO.add(o); p.loc = this.medida(p); }
-    const cal = this.equipo.calibre; this.cargador = id; this.balas = n ?? spec.cap; m.poner(this.balas); this.#fichaCargador(spec); this.equipo.calibrar(spec); m.tipo?.(this.equipo.municion.tipo); this.medir(); const lim = W.limites?.[spec.cal]; if (lim && !lim.includes(this.modo)) this.setModo('semi'); if (this.ui && cal !== this.equipo.calibre) this.ui.aviso(`Calibre: ${W.calibres[spec.cal]}.`); if (this.ui) { this.ui.dato = null; this.ui.refresh(); }
+    const cal = this.equipo.calibre; this.cargador = id; m.poner(n ?? spec.cap); this.#fichaCargador(spec); this.equipo.calibrar(spec); if (cal !== this.equipo.calibre) this.recamara = 0; /* otro calibre: el cartucho anterior no sirve */ m.tipo?.(this.equipo.municion.tipo); this.medir(); const lim = W.limites?.[spec.cal]; if (lim && !lim.includes(this.modo)) this.setModo('semi'); if (this.ui && cal !== this.equipo.calibre) this.ui.aviso(`Calibre: ${W.calibres[spec.cal]}.`); if (this.ui) { this.ui.dato = null; this.ui.refresh(); }
   }
   /** La ficha de la pieza «Cargador» describe el modelo puesto. */
   #fichaCargador(s) { Object.assign(this.parts.get('cargador'), { acabado: s.acabado, texto: s.texto, datos: [['Modelo puesto', s.nombre], ...s.datos] }); const b = piezasDe(s).find((p) => p.id === 'base'); Object.assign(this.parts.get('base'), { acabado: b.acabado ?? s.acabado, texto: b.texto, funcion: b.funcion, datos: b.datos }); }
   /** Saca el cargador del arma, con los cartuchos que le queden, o lo vuelve a meter. */
   setCargador(v) {
-    if (!['exhibicion', 'despiece', 'mira'].includes(this.mode) || v === this.conCargador || this.manos.ocupado) return; if (this.tirando) return v ? this.manos.recargar(this.cargador, this.balas) : this.manos.expulsar(); this.bandeja(false); this.disparo.soltar(); cancel('p:cargador'); cancel('p:base'); if (['cargador', 'base'].includes(this.sel?.id)) this.select(null); this.conCargador = v;
+    if (!['exhibicion', 'despiece', 'mira'].includes(this.mode) || v === this.conCargador || this.manos.ocupado) return; if (this.tirando) return v ? this.manos.recargar(this.cargador, this.montaje.n) : this.manos.expulsar(); this.bandeja(false); this.disparo.soltar(); cancel('p:cargador'); cancel('p:base'); if (['cargador', 'base'].includes(this.sel?.id)) this.select(null); this.conCargador = v;
     const P = ['cargador', 'base'].map((k) => this.parts.get(k)), d = new THREE.Vector3(-Math.sin(INCL), -Math.cos(INCL), 0), en = P.map((p) => p.home.clone().addScaledVector(new THREE.Vector3(...p.explode), this.sepNow)), pon = (k) => P.forEach((p, i) => p.root.position.copy(en[i]).addScaledVector(d, k * 7)); for (const p of P) p.root.visible = true; if (v) pon(1); else { sonido.boton(); sonido.sacar(); }
     tween(0.4, (k) => pon(v ? 1 - k : k), { key: 'p:cargador', easing: v ? ease.out : ease.inOut, onDone: () => { pon(0); if (v) { sonido.meter(); this.montaje.vivo.sacudir(8); for (const p of P) p.flash(LATON, 0.5); } else for (const p of P) p.root.visible = false; } }); this.ui.refresh(); this.ui.aviso(v ? 'Cargador puesto.' : 'Cargador fuera: sin él no dispara.');
   }
@@ -138,7 +140,12 @@ class App {
     if (!CARGADORES.some((c) => c.id === id)) return; if (this.mode === 'cargadores') { this.conCargador = true; return this.montar(id); } if (id === this.cargador && this.conCargador) return; this.select(null);
     if (this.tirando) return this.manos.recargar(id); this.montar(id); if (!this.conCargador) this.setCargador(true); this.encuadreSuave();
   }
-  gastar() { this.balas--; this.montaje.gastar(); this.ui.balas(); }
+  /** Sale el cartucho de la recámara, disparado o a mano. */
+  gastar() { this.recamara = 0; this.ui.balas(); }
+  /** Al cerrarse, sube a la recámara el siguiente cartucho del cargador. */
+  alimentar() { if (this.recamara || !this.conCargador || this.montaje.n < 1) return false; this.montaje.gastar(); this.recamara = 1; this.ui.balas(); return true; }
+  /** Un cartucho del cargador que se pierde sin llegar a la recámara. */
+  perder() { this.montaje.gastar(); this.ui.balas(); }
   /** Acerca (f < 1) o aleja (f > 1) hacia el centro de la vista. */
   acercar(f) { const h = f < 1 && this.alcance(null); if (h) this.rig.apoyar(h.point); this.rig.escalar(f, h ? 0.9 : 0.35); }
 
@@ -180,6 +187,7 @@ class App {
         else if (p && W.tira.includes(p.id)) si = this.manos.cogerCorredera(p, ndc.clone(), h.point); else if (p && ['cargador', 'base'].includes(p.id) && this.conCargador) si = this.manos.cogerCargador(ndc.clone(), h.point);
         if (si) { this.rig.c.enabled = false; try { el.setPointerCapture(e.pointerId); } catch { /* puntero ya liberado */ } el.classList.add('agarrando'); return; }
       }
+      if (e.button === 0 && this.mode === 'exhibicion' && this.disparo.abierta && /^reten/.test(pick(e)?.id)) { down = null; this.select(null); this.manos.montar(); return; }
       if (e.button === 0 && this.mode === 'exhibicion' && !this.sel && pick(e)?.id === 'boton') { down = null; this.manos.expulsar(); return; }
       if (e.button === 0 && this.mode === 'exhibicion' && !this.sel && pick(e)?.id === 'gatillo') { this.rig.c.enabled = false; this.dedo = true; down = null; this.disparo.apretar(); return; }
       if (e.button !== 0 || this.mode !== 'reconstruccion' || (this.puzzle.tc.object && this.puzzle.tc.axis)) return;

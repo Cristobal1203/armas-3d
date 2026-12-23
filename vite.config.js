@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { cp, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-const ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82'];
+const ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper'];
 /** Los modelos viven en la carpeta de cada arma: al compilar se copian junto a la web, con la misma dirección. Para la web pública van comprimidos. */
 const recursos = (web) => {
   let salida;

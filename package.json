@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Catálogo de armas en 3D, visual y no funcional, con exhibición, despiece y rompecabezas",
   "scripts": {
-    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82",
+    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper",
     "dev": "vite",
     "build": "vite build",
     "build:web": "vite build --mode web --outDir dist-web --emptyOutDir",
@@ -15,7 +15,8 @@
     "recursos:kuna": "node tools/build-arma.mjs kuna",
     "recursos:scorpion": "node tools/build-arma.mjs scorpion",
     "recursos:fiveseven": "node tools/build-arma.mjs fiveseven",
-    "recursos:m82": "node tools/build-arma.mjs m82"
+    "recursos:m82": "node tools/build-arma.mjs m82",
+    "recursos:pitviper": "node tools/build-arma.mjs pitviper"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

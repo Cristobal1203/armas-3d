@@ -18,4 +18,6 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 
 No hay grabación libre de un disparo de .416 Barrett: suena con la de .50 mezclada con otra arma. La corredera de la Five-seveN suena con la de una Glock 19.
 
+Tampoco la hay de la Pit Viper: dispara con la Walther PPQ, también de 9 mm, y su corredera y sus mandos suenan con la S&W M&P9 y la Glock 19.
+
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.

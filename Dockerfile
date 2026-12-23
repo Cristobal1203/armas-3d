@@ -11,6 +11,7 @@ COPY kuna ./kuna
 COPY scorpion ./scorpion
 COPY fiveseven ./fiveseven
 COPY m82 ./m82
+COPY pitviper ./pitviper
 RUN npm run build
 
 FROM node:24-alpine

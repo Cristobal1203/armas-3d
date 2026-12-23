@@ -14,7 +14,7 @@ export const FALLOS = {
   percusion: { nombre: 'Cartucho fallido', d: 0, peso: 0.36, aviso: 'Cartucho fallido: ha sonado el golpe, pero no dispara. Tira hacia atrás para sacarlo (tecla B).' },
   chimenea: { nombre: 'Vaina atravesada', d: 0.42, peso: 0.28, aviso: 'Vaina atravesada en la ventana. Tira hacia atrás para que caiga (tecla B).' },
   alimentacion: { nombre: 'Mala alimentación', d: 0.55, peso: 0.24, aviso: 'Mala alimentación: el cartucho se ha quedado a medio entrar. Tira hacia atrás para sacarlo (tecla B).' },
-  doble: { nombre: 'Doble alimentación', d: 0.68, peso: 0.12, aviso: 'Doble alimentación: dos cartuchos a la vez. Saca el cargador (tecla V) y luego tira hacia atrás (tecla B), o recarga (tecla C).' },
+  doble: { nombre: 'Doble alimentación', d: 0.68, peso: 0.12, aviso: 'Doble alimentación: dos cartuchos a la vez. Saca o cambia el cargador (tecla V o C) y luego tira hacia atrás (tecla B).' },
 };
 const FRECUENCIA = { nunca: 0, pocas: 1 / 90, muchas: 1 / 9 };
 const BOCA = new THREE.Vector3(...W.boca), LARGA = new THREE.Vector3(...(W.bocaLarga ?? W.boca)), VENTANA = new THREE.Vector3(...W.ventana), CAPSULAS = 110, HUMOS = 26, SONAR = 8, CAL = W.vainaReal ? {} : { '40sw': 1.12, '22lr': 0.66 }, CERROJO = W.corre === 'cerrojo';
@@ -50,13 +50,17 @@ export class Disparo {
     this.balas = malla([[0.4, 0.86], [0.4, 1.15], [0.36, 1.5], [0.22, 1.82], [0, 1.92]], metal(0xb4683c, 0.3), CAPSULAS); // punta de los cartuchos expulsados a mano
     // Vaina o cartuchos atascados en la ventana
     this.trabados = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; });
+    if (W.martillo) this.martillo = app.parts.get('martillo').root.getObjectByName('martillo_eje');
+    // Cartucho que sube del cargador a la recámara, y la boca de la recámara, oscura, al final del cañón
+    { const g = (this.sube = new THREE.Group()); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); }
+    const C = app.parts.get('canon'), M = app.parts.get('cargador'), cola = app.medida(C).min.x; this.recamaraX = C.home.x + cola; this.labio = M.home.y + app.medida(M).max.y; this.boquilla = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.9 })); this.boquilla.position.set(cola - 0.012, BOCA.y - C.home.y, 0); C.root.add(this.boquilla);
     this.capsulas = Array.from({ length: CAPSULAS }, () => ({ vida: 0, entera: false, p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), eje: new THREE.Vector3(1, 0, 0), w: 0, botes: 0 })); this.iVaina = 0;
   }
   /** Vainas y cartuchos sueltos con la forma del calibre puesto. */
   vestir() {
     const { calibre: c, municion } = this.app.equipo, k = `${c}|${municion.tipo}`; if (!W.vainaReal || k === this.traje) return; this.traje = k; const p = perfiles(c, municion.tipo), v = p.vaina, sube = -(v[0][1] + v.at(-1)[1]) / 2, [q, b] = v.at(-1), viejas = [this.vainas.geometry, this.balas.geometry];
-    const torno = (l) => new THREE.LatheGeometry(l.map(([r, y]) => new THREE.Vector2(r, y + sube)), 24); this.vainas.geometry = torno([...v, [q, b - 0.05], [q, v[0][1] + 0.6 * W.CULOTE], [0, v[0][1] + 0.6 * W.CULOTE]]); this.balas.geometry = torno(p.bala); for (const g of viejas) g.dispose();
-    for (const g of this.trabados) { g.children[0].geometry = this.vainas.geometry; g.children[1].geometry = this.balas.geometry; } this.alza = Math.max(0, CARTUCHOS[c].r * W.E - 0.37);
+    const torno = (l) => new THREE.LatheGeometry(l.map(([r, y]) => new THREE.Vector2(r, y + sube)), 24); this.boquilla.scale.setScalar(CARTUCHOS[c].r * W.E * 1.12); this.vainas.geometry = torno([...v, [q, b - 0.05], [q, v[0][1] + 0.6 * W.CULOTE], [0, v[0][1] + 0.6 * W.CULOTE]]); this.balas.geometry = torno(p.bala); for (const g of viejas) g.dispose();
+    for (const g of [...this.trabados, this.sube]) { g.children[0].geometry = this.vainas.geometry; g.children[1].geometry = this.balas.geometry; } this.alza = Math.max(0, CARTUCHOS[c].r * W.E - 0.37);
   }
   get activo() { return this.pulsado || this.pendientes > 0 || this.t >= 0; }
   get boca() { return this.app.equipo.silenciado ? LARGA : BOCA; }
@@ -68,7 +72,8 @@ export class Disparo {
     const nada = (t) => { this.pendientes = 0; sonido.vacio(); a.ui.aviso(t); };
     if (!a.conCargador) return nada('Sin cargador no dispara. Pulsa «Poner cargador» o la tecla V.');
     if (a.balas <= 0) return nada('Cargador vacío. Pulsa «Recargar» o la tecla C.');
-    if (this.abierta) return nada(`Está abierta. Suelta ${CERROJO ? 'el cerrojo' : 'la corredera'} con la tecla B o tirando con el ratón.`);
+    if (this.abierta) return nada(`Está abierta. Suelta ${CERROJO ? 'el cerrojo' : 'la corredera'} con la tecla B, pulsando el retén o tirando con el ratón.`);
+    if (!a.recamara) return nada(`La recámara está vacía. Tira ${CERROJO ? 'del cerrojo' : 'de la corredera'} para cargar el primero (tecla B).`);
     if (!this.pendientes) { sonido.gatillo(); this.pendientes = TIRO[a.tiro].tiros; this.serie = 0; this.espera = Math.max(0, this.espera); }
   }
   /** La ráfaga termina lo empezado; en automático se detiene al soltar, tras un tiro como mínimo. */
@@ -76,17 +81,26 @@ export class Disparo {
   /** Corta el efecto y deja las piezas en su sitio exacto. */
   parar(conserva = false) {
     if (conserva && (this.abierta || this.fallo)) { this.pulsado = this.hecho = false; this.pendientes = 0; return; } // cambiar de modo no arregla un atasco
-    this.limpiar(); if (this.abierta) this.cerrar(0); if (!this.activo && !this.dedo && !this.giro.x) return; this.pulsado = this.hecho = false; this.pendientes = 0; this.espera = 0; this.ultima = false;
+    this.limpiar(); if (this.abierta) this.cerrar(0); if (!this.activo && !this.dedo && !this.giro.x) return; this.pulsado = this.hecho = false; this.pendientes = 0; this.espera = 0; this.ultima = this.sigue = false;
     if (this.t >= 0) { this.t = -1; this.correr(0); } this.temblor = 0; if (this.dedo) { this.dedo = 0; this.#dedo(); }
     this.giro.x = this.giro.v = this.atras.x = this.atras.v = this.lado.x = this.lado.v = 0;
   }
 
   /** Lleva las piezas móviles a una distancia de su sitio; `mano`: también las que solo se mueven a mano. */
-  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * 0.45))) : 0; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } }
+  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * 0.45))) : 0; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } this.#lleva(d); if (this.martillo) this.martillo.rotation.z = W.martillo * Math.min(1, d / 0.9); }
+  /** El cierre empuja el cartucho por la base: sale del cargador, levanta la punta, se endereza y entra en la recámara. */
+  #lleva(d) {
+    const g = this.sube; if (!this.subiendo || d <= 1e-3) { g.visible = this.subiendo = false; return; }
+    const e = W.vaina * (CAL[this.app.equipo.calibre] ?? 1), [v, b] = g.children.map((o) => { o.geometry.boundingBox ?? o.geometry.computeBoundingBox(); return o.geometry.boundingBox; }), base = -v.min.y * e, largo = base + b.max.y * e, r = v.max.x * e;
+    const fin = this.recamaraX, ini = fin - Math.min(W.recorrido * 0.97, largo * 1.12), x = Math.max(ini, fin - d), u = (x - ini) / (fin - ini), y0 = Math.max(this.labio - r, BOCA.y - r * 3.4), s = Math.min(1, u / 0.72), k = s * s * (3 - 2 * s), a = 0.3 * Math.sin(Math.PI * s) + 0.05 * (1 - s);
+    g.scale.setScalar(e); g.rotation.z = a - Math.PI / 2; g.position.set(x + base * Math.cos(a), y0 + (BOCA.y - y0) * k + base * Math.sin(a) * 0.6, 0); g.visible = true;
+  }
+  /** Coge el siguiente cartucho del cargador, si toca, y lo acompaña hasta la recámara. */
+  subir() { if (!this.fallo && this.app.alimentar()) this.subiendo = true; }
   /** Tras el último cartucho llega al tope, rebota y queda enganchada en el retén hasta recargar. */
   quedar() {
     const R = W.recorrido; this.abierta = true; this.correr(0, true); this.correr(R); sonido.tope(); sonido.reten(0.03); this.app.manos.reten(1); this.atras.v += 3; this.giro.v += 0.35; this.#bocanada(VENTANA, [0, 2.6, 1.6], 0.2, 0.5, 1.1);
-    tween(0.24, (k) => this.abierta && this.correr(FIJA + (R - FIJA) * Math.exp(-4.5 * k) * Math.abs(Math.cos(k * 10))), { key: 'cierre', easing: (t) => t, onDone: () => this.abierta && this.correr(FIJA) });
+    tween(0.24, (k) => this.abierta && this.correr(FIJA + (R - FIJA) * Math.exp(-4.5 * k) * Math.abs(Math.cos(k * 10))), { key: 'cierre', easing: (t) => t, onDone: () => this.abierta && this.correr(FIJA) }); this.app.ui.refresh();
   }
   // ---- Fallos ----
   #sorteo() {
@@ -97,8 +111,8 @@ export class Disparo {
   #atascar(tipo) {
     const { app } = this, F = FALLOS[tipo], [A, B] = this.trabados, e = W.vaina * (CAL[app.equipo.calibre] ?? 1), v = CERROJO; this.fallo = { tipo, d: F.d }; this.pendientes = 0; this.hecho = true; for (const g of [A, B]) { g.scale.setScalar(e); g.rotation.set(0, 0, 0); g.children[1].visible = true; }
     if (tipo === 'chimenea') { A.visible = true; A.children[1].visible = false; A.position.copy(VENTANA).add(v ? V.set(0.5, 0.1, -0.1) : V.set(-2.1, 0.45, -0.6)); A.rotation.set(v ? 1.25 : 0.42, 0, 0.16); }
-    if (tipo === 'alimentacion' || tipo === 'doble') { A.visible = true; A.position.copy(VENTANA).add(v ? V.set(0.3, 0.05, -0.75) : V.set(-2.75, -0.15, -0.95)); A.rotation.z = v ? -1.2 : -0.86; app.gastar(); }
-    if (tipo === 'doble') { B.visible = true; B.position.copy(A.position).add(v ? V.set(-0.5, -0.62, 0.35) : V.set(-0.55, -0.75, 0.35)); B.rotation.z = -1.42; app.gastar(); }
+    if (tipo === 'alimentacion' || tipo === 'doble') { A.visible = true; A.position.copy(VENTANA).add(v ? V.set(0.3, 0.05, -0.75) : V.set(-2.75, -0.15, -0.95)); A.rotation.z = v ? -1.2 : -0.86; app.perder(); }
+    if (tipo === 'doble') { B.visible = true; B.position.copy(A.position).add(v ? V.set(-0.5, -0.62, 0.35) : V.set(-0.55, -0.75, 0.35)); B.rotation.z = -1.42; app.perder(); }
     if (tipo === 'percusion') { app.gastar(); sonido.vacio(); } else { this.correr(W.recorrido * F.d); sonido.traba(); } app.ui.aviso(F.aviso, 7000); app.ui.refresh();
   }
   /** Al llegar atrás a mano sale lo que atascaba. Devuelve falso si antes hay que sacar el cargador. */
@@ -106,13 +120,14 @@ export class Disparo {
     const { app } = this, f = this.fallo; if (f.tipo === 'doble' && app.conCargador && !f.libre) { sonido.traba(); app.ui.aviso('No sale: con el cargador puesto vuelve a atascarse. Sácalo primero (tecla V).', 6000); return false; }
     this.limpiar(false); this.expulsar(f.tipo !== 'chimenea'); if (f.tipo === 'doble') this.expulsar(true); this.resuelto = true; app.ui.aviso(!app.conCargador ? 'Despejada. Pon un cargador para seguir.' : app.balas ? 'Resuelto: ya puedes disparar.' : 'Resuelto, pero el cargador está vacío: recarga con la tecla C.'); return true;
   }
-  limpiar(cierra = true) { if (this.fallo && cierra) this.correr(0, true); this.fallo = this.falla = null; for (const g of this.trabados) g.visible = false; }
+  limpiar(cierra = true) { const f = this.fallo; if (f && cierra) this.correr(0, true); this.fallo = this.falla = null; if (f && cierra) this.app.alimentar(); for (const g of this.trabados) g.visible = false; }
   /** Deja preparado un fallo para el próximo tiro. */
   provocar(tipo) { this.proximo = tipo; this.app.ui.aviso(`Preparado: ${FALLOS[tipo].nombre.toLowerCase()} en el próximo tiro.`); }
   /** Empuja el gatillo sin tocar la lengüeta: el seguro no lo deja avanzar. */
   probarSeguro() { const g = this.gatillo; if (!this.lengua || this.dedo || isActive('mando:gatillo')) return; sonido.traba(0.4); tween(0.34, (k) => (g.root.rotation.z = -0.014 * Math.min(1, Math.sin(k * Math.PI) * 1.6)), { key: 'mando:gatillo', easing: (t) => t, onDone: () => (g.root.rotation.z = 0) }); this.app.ui.aviso('Bloqueado: sin pulsar la lengüeta central, el gatillo no se mueve.'); }
 
-  cerrar(dur = 0.055) { if (!this.abierta) return; this.abierta = false; cancel('cierre'); this.app.manos?.reten(0, dur); if (!dur) return this.correr(0); const c0 = this.corrida; sonido.reten(); sonido.adelante(); tween(dur, (k) => this.correr(c0 * (1 - k)), { key: 'cierre', easing: (t) => t * t, onDone: () => { this.correr(0); this.giro.v -= 0.7; this.atras.v -= 2; this.app.montaje.vivo.sacudir(4); } }); }
+  /** Se pulsa el retén, que hace clic; un instante después corre hacia delante y golpea al cerrarse. */
+  cerrar(dur = 0.075) { if (!this.abierta) return; this.abierta = false; cancel('cierre'); this.subir(); this.app.manos?.reten(0, dur); if (!dur) return this.correr(0); const c0 = this.corrida, clic = 0.05; sonido.reten(0, 0.95); sonido.adelante(1, clic + dur); this.app.ui.refresh(); tween(dur, (k) => this.correr(c0 * (1 - k)), { key: 'cierre', delay: clic, easing: (t) => t * t, onDone: () => { this.correr(0); this.giro.v -= 0.7; this.atras.v -= 2; this.app.montaje.vivo.sacudir(4); } }); }
 
   #listo() { return !isActive('grupo') && !isActive('cierre') && !this.app.manos.ocupado && ![...this.app.parts.keys()].some((id) => isActive(`p:${id}`)); }
   /** Primero se hunde la lengüeta del seguro, si la tiene; después retrocede el gatillo. */
@@ -126,7 +141,7 @@ export class Disparo {
 
   #tiro(retraso) {
     const falla = this.#sorteo(); if (falla === 'percusion') return this.#atascar(falla);
-    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); if (!app.balas) { this.pendientes = 0; this.ultima = true; } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
+    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas) { this.pendientes = 0; this.ultima = true; } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
     const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calma) { this.giro.v += g * (0.92 + Math.random() * 0.16); this.atras.v += g * 4.5; this.lado.v += (Math.random() - 0.4) * g * 0.3; this.temblor = m.golpe > 0.5 ? 1 : 0.35; }
     this.calor = Math.min(1, this.calor + 0.12); const sil = app.equipo.silenciado;
     if (app.cfg.destello && !calma && !sil) { this.brillo = m.golpe > 0.5 ? 1 : 0.4; this.fuego.material.rotation = Math.random() * 6.3; this.tam = (2.6 + Math.random() ** 2 * 4) * (m.golpe > 0.5 ? 1 : 0.5); /* cada fogonazo es distinto; la mayoría, pequeños */ }
@@ -151,6 +166,7 @@ export class Disparo {
     if (this.t >= 0) {
       this.t += h / this.ciclo; const t = Math.min(this.t, 1), s = t < 0.35 ? ease.out(t / 0.35) : t < 0.45 ? 1 : 1 - ((t - 0.45) / 0.55) ** 2;
       if (t > 0.3 && !this.expulsada) { this.expulsada = true; this.expulsar(); }
+      if (this.sigue && t >= 0.4) { this.sigue = false; this.subiendo = true; }
       if (this.falla && t > 0.45 && s <= FALLOS[this.falla].d) { const f = this.falla; this.falla = null; this.t = -1; this.#atascar(f); } else if (this.ultima && t >= 0.4) { this.ultima = false; this.t = -1; this.quedar(); } else this.correr(t < 1 ? W.recorrido * s : 0); if (t >= 1) this.t = -1;
     }
     const meta = app.tirando && (this.t >= 0 || (this.pulsado && this.#listo())) ? 1 : 0;
