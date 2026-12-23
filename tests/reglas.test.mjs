@@ -1,0 +1,56 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { evaluar, precision, puntuar, reloj, DIFICULTADES } from '../src/modes/score.js';
+import { PART_DATA, PRECOLOCADAS } from '../19x/datos/piezas.js';
+import { estampido } from '../src/core/estampido.js';
+import { CARGADORES, PIEZAS, BALA, cartuchosDe, enTorre, reposo, medioHueco, hondura, vueltas } from '../19x/datos/cargadores.js';
+
+test('encaja solo con distancia y giro dentro del margen', () => {
+  assert.equal(evaluar({ dist: 1, ang: 10 }, 'estandar'), 'encaja'); assert.equal(evaluar({ dist: 1, ang: 60 }, 'estandar'), 'girar');
+  assert.equal(evaluar({ dist: 9, ang: 0 }, 'estandar'), 'fuera'); assert.equal(evaluar({ dist: 9, ang: 0, otra: 1 }, 'estandar'), 'zona-ajena'); assert.equal(evaluar({ dist: 1, ang: 170 }, 'aprendiz'), 'encaja');
+});
+test('la precisión baja con el error', () => { assert.equal(precision({ dist: 0, ang: 0 }, 'experto'), 1); assert.ok(precision({ dist: 1, ang: 9 }, 'experto') < 0.6); });
+test('la puntuación premia terminar, acertar y ser rápido', () => {
+  const b = { precisiones: [1, 1], total: 2, errores: 0, segundos: 30, dif: 'aprendiz' }, r = puntuar(b);
+  assert.equal(r.total, 10000); assert.ok(puntuar({ ...b, errores: 3 }).total < r.total); assert.ok(puntuar({ ...b, segundos: 200 }).total < r.total); assert.equal(puntuar({ ...b, cronometro: false }).tiempo, 0);
+  assert.equal(puntuar({ precisiones: [], total: 5, errores: 9, segundos: 0, dif: 'experto' }).total, 0);
+});
+test('reloj', () => assert.equal(reloj(125.7), '2:05'));
+test('el GLB contiene todas las piezas declaradas', async () => {
+  const b = await readFile(new URL('../19x/recursos/19x.glb', import.meta.url)); assert.equal(b.toString('ascii', 0, 4), 'glTF');
+  const j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))), n = new Set(j.nodes.map((x) => x.name)); for (const p of PART_DATA) assert.ok(n.has(p.id), p.id); assert.ok(j.images.every((i) => i.bufferView !== undefined), 'texturas incluidas');
+});
+
+test('cada pieza tiene función y datos', () => { for (const p of [...PART_DATA, ...PIEZAS]) { assert.ok(p.funcion?.length > 20, p.id); assert.ok(p.datos?.length >= 2, p.id); } for (const c of CARGADORES) assert.ok(c.datos.length >= 4, c.id); });
+test('los cartuchos caben en cada cargador, sin pisarse', () => {
+  for (const c of CARGADORES) { const f = cartuchosDe(c), k = enTorre(c, c.cap), r = reposo(k, c.largo, hondura(c)); assert.equal(f.length, c.cap); assert.ok(r.arriba - r.abajo > vueltas(c.largo) * 0.06, c.id);
+    for (let i = 0; i < f.length; i++) { if (i >= k) assert.ok(c.tambor.centros.some((z) => Math.hypot(f[i][0] - c.tambor.v, f[i][1] - z) + BALA.r <= 4.2), c.id + i); else assert.ok(Math.abs(f[i][1]) + BALA.r <= medioHueco(f[i][0]) + 1e-6, c.id + i); for (let j = 0; j < i; j++) assert.ok(Math.hypot(f[i][0] - f[j][0], f[i][1] - f[j][1]) > 2 * BALA.r - 0.01, c.id + i + j); } }
+});
+test('cargadores.glb contiene todas las piezas', async () => {
+  const b = await readFile(new URL('../19x/recursos/cargadores.glb', import.meta.url)), n = new Set(JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))).nodes.map((x) => x.name));
+  for (const id of ['elevador', 'placa', 'muelle', 'espiral', 'cartucho', ...CARGADORES.flatMap((c) => [c.cuerpo, c.base, c.placa ?? 'placa'])]) assert.ok(n.has(id), id);
+});
+
+test('el estampido es seco, sin saturar y se apaga', () => {
+  const sr = 48000, d = estampido(sr), rms = (a, b) => Math.sqrt(d.slice(a * sr, b * sr).reduce((s, x) => s + x * x, 0) / ((b - a) * sr)); let m = 0, im = 0; d.forEach((x, i) => { assert.ok(Number.isFinite(x)); if (Math.abs(x) > m) { m = Math.abs(x); im = i; } });
+  assert.ok(m <= 0.96); assert.ok(d.slice(0, sr * 0.004).some((x) => Math.abs(x) > 0.5), 'ataque'); assert.ok(im / sr < 0.15, 'pico'); assert.ok(rms(0, 0.03) > 4 * rms(0.2, 0.3), 'seco'); assert.ok(rms(0.9, 1.1) < 0.02, 'cola');
+});
+
+// ---- Catálogo, muelle, sonidos y cadencias ----
+const { KUNA } = await import('../kuna/datos/arma.js'), { SCORPION } = await import('../scorpion/datos/arma.js'), { FIVESEVEN } = await import('../fiveseven/datos/arma.js'), { M82 } = await import('../m82/datos/arma.js'), { MUNICIONES, energia } = await import('../src/data/municiones.js'), { GLOCK } = await import('../src/data/activa.js'), { ARMAS } = await import('../src/data/armas.js'), { foley, RECETAS } = await import('../src/core/foley.js'), { Muelle } = await import('../src/core/muelle.js'), curvo = await import('../src/data/curvo.js');
+const nombres = async (f) => { const b = await readFile(new URL(`..${f}`, import.meta.url)), j = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); return { n: new Set(j.nodes.map((x) => x.name)), j, b }; };
+for (const a of [KUNA, SCORPION, FIVESEVEN, M82]) test(`${a.titulo}: datos y modelo completos`, async () => {
+  const { n, j, b } = await nombres(a.modeloGLB); for (const p of a.piezas) { if (!['cargador', 'base'].includes(p.id)) assert.ok(n.has(p.id), p.id); assert.ok(p.funcion?.length > 15 && p.texto?.length > 10, p.id); }
+  for (const c of a.CARGADORES) { for (const k of ['cuerpo', 'base', 'placa', 'elevador']) assert.ok(n.has(c[k]), `${c.id}: ${c[k]}`); const l = curvo.cartuchosDe(c); assert.equal(l.length, c.cap); const { r } = curvo.CARTUCHOS[c.cal]; for (let i = 0; i < l.length; i++) for (let k = i + 1; k < l.length; k++) assert.ok(Math.hypot(l[i].x - l[k].x, l[i].y - l[k].y, l[i].z - l[k].z) > 2 * r - 0.02, `${c.id}: ${i} pisa ${k}`); assert.ok(a.municion[c.cal].length >= 1); }
+  for (const e of a.equipo) assert.ok(e.opciones.some(([v]) => v === e.valor), e.id); for (const id of [...a.precolocadas, ...a.planas, ...a.moviles, ...a.tira]) assert.ok(a.piezas.some((p) => p.id === id), id);
+  // Una normal nula pinta la pantalla de negro
+  const bin = 20 + b.readUInt32LE(12) + 8; let malas = 0; for (const m of j.meshes) for (const p of m.primitives) { const x = j.accessors[p.attributes.NORMAL], v = j.bufferViews[x.bufferView], t = { 5120: 1, 5122: 2, 5126: 4 }[x.componentType], paso = v.byteStride ?? t * 3; for (let i = 0; i < x.count; i++) { const o = bin + (v.byteOffset ?? 0) + (x.byteOffset ?? 0) + i * paso, q = [0, 1, 2].map((k) => (t === 1 ? b.readInt8(o + k) : t === 2 ? b.readInt16LE(o + 2 * k) : b.readFloatLE(o + 4 * k))); if (!q.some(Boolean)) malas++; } } assert.equal(malas, 0);
+});
+test('la cadencia coincide con la publicada', () => { for (const [a, rpm] of [[GLOCK, 1200], [KUNA, 750], [SCORPION, 1150]]) { assert.equal(a.rpm, rpm); assert.ok(Math.abs(60 / a.TIRO.auto.cadencia - rpm) < 1); for (const m of Object.keys(a.MODOS)) assert.ok(m === 'seguro' || a.TIRO[m], m); } });
+test('el catálogo dice cuántos cargadores hay', () => { for (const [i, a] of [GLOCK, KUNA, SCORPION, FIVESEVEN, M82].entries()) { assert.equal(ARMAS[i].id, a.id); assert.equal(ARMAS[i].cargadores, a.CARGADORES.length); } });
+test('cada sonido se genera limpio', () => { for (const k in RECETAS) { const d = foley(k, 44100); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); assert.ok(m > 0.04 && m <= 1, k); } });
+test('el muelle empuja, rebota y se detiene', () => { const m = new Muelle(); m.empujar(0.4); let sube = 0, n = 0; while (m.paso(1 / 60) && n++ < 400) sube = Math.max(sube, m.x); assert.ok(sube > 0 && sube <= 0.05); assert.ok(n > 10 && n < 120); assert.equal(m.x, 0); });
+test('cada arma informa de su munición', () => {
+  for (const a of [GLOCK, KUNA, SCORPION, FIVESEVEN, M82]) for (const cal of new Set(a.CARGADORES.map((c) => c.cal ?? '9mm'))) { assert.ok(a.calibres[cal] && MUNICIONES[cal], cal); for (const b of a.municion[cal]) { assert.ok(b.gr && b.vel && b.texto, `${a.id} ${b.nombre}`); assert.ok(energia(b) > 100 && energia(b) < 20000); } }
+  for (const [cal, m] of Object.entries(MUNICIONES)) { const { r, largo } = curvo.CARTUCHOS[cal], p = curvo.perfiles(cal, 'fmj'), v = (p.vaina.at(-1)[1] - p.vaina[0][1]) * 10; assert.ok(Math.abs(largo * 10 - m.total) < 0.6, `${cal} largo ${largo}`); assert.ok(Math.abs(2 * r * 10 - m.base) < 0.6, `${cal} base ${r}`); assert.ok(Math.abs(v - m.vaina) < 0.6, `${cal} vaina ${v}`); }
+});

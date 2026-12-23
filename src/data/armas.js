@@ -1,0 +1,8 @@
+// Catálogo. Para sumar un arma: su carpeta en la raíz (datos, modelado y recursos), una línea aquí y otra en `activa.js`.
+export const ARMAS = [
+  { id: '19x', nombre: '19X', marca: 'Glock', tipo: 'Pistola', calibres: ['9×19 mm'], modos: ['Semi', 'Ráfaga de 3', 'Automático'], cargadores: 9, nota: 'Coyote, con visor, linterna y selector de quitar y poner.' },
+  { id: 'kuna', nombre: 'Kuna', marca: 'Springfield Armory', tipo: 'Subfusil', calibres: ['9×19 mm', '.40 S&W'], modos: ['Seguro', 'Semi', 'Automático'], cargadores: 4, nota: 'Apoyo plegable, dos visores, silenciador y accesorios M-LOK.' },
+  { id: 'scorpion', nombre: 'Scorpion', marca: 'CZ', tipo: 'Subfusil', calibres: ['9×19 mm', '.22 LR'], modos: ['Seguro', 'Semi', 'Ráfaga de 3', 'Automático'], cargadores: 8, nota: 'La EVO 3, con culata plegable y cargadores de 10 a 100.' },
+  { id: 'fiveseven', nombre: 'Five-seveN', marca: 'FN Herstal', tipo: 'Pistola', calibres: ['5,7×28 mm'], modos: ['Seguro', 'Semi'], cargadores: 3, nota: 'La Mk3 en coyote, con visor y seguro a los dos lados.' },
+  { id: 'm82', nombre: 'M82', marca: 'Barrett', tipo: 'Fusil', calibres: ['.50 BMG', '.416 Barrett'], modos: ['Seguro', 'Semi'], cargadores: 2, nota: 'Metro y medio de largo, con mira telescópica y bípode.' },
+];

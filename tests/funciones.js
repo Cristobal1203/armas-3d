@@ -1,0 +1,23 @@
+// Comprueba ayudas, arrastres y botones de los tres modos (consola de `npm run dev`).
+(async () => {
+  window.app.cfg.fallos = 'nunca'; const a = window.app, P = a.puzzle, w = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), R = {}, G = (id) => a.parts.get(id);
+  const ev = (el, t, x, y, b = 1, m = {}) => el.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0, buttons: b, pointerId: 1, isPrimary: true, ...m }));
+  const px = (v) => { const p = v.clone().project(a.stage.camera); return [(p.x * 0.5 + 0.5) * innerWidth, (0.5 - p.y * 0.5) * innerHeight]; }, clic = (s) => { const e = $(s); if (!e || e.hidden) throw new Error(`sin botón ${s}`); e.click(); };
+  $('#velo').classList.remove('on'); a.empezar('estandar'); await w(3300);
+  // arrastre desde la lista + rueda + suelta lejos
+  const una = a.parts.has('corredera') ? 'corredera' : 'cajon', b = $(`[data-pieza=${una}]`), r = b.getBoundingClientRect(); ev(b, 'pointerdown', r.x + 20, r.y + 8); ev(b, 'pointermove', r.x + 90, r.y + 8); ev(b, 'pointermove', 480, 600); R.lista = P.arrastre?.part.id === una;
+  const g0 = P.arrastre.giro.clone(); a.canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })); R.rueda = Math.round(g0.angleTo(P.arrastre.giro) * 57.3) === 15; await w(150); ev(window, 'pointerup', 480, 600, 0); await w(2200); R.cae = P.info.get(una).estado === 'mesa' && G(una).root.position.y < 4;
+  // giro incorrecto en la zona = fallo
+  const otra = a.piezas.some((p) => p.id === 'linterna') ? 'linterna' : 'empunadura', L = G(otra); a.select(L); P.girar('y', 90); await w(300); L.root.position.copy(P.info.get(otra).meta); let q = px(L.world()); const e0 = P.errores; P.grab(L, { x: q[0] / innerWidth * 2 - 1, y: 1 - q[1] / innerHeight * 2 }); await w(80); P.drop(); R.fallo = P.errores === e0 + 1 && !P.colocada(L);
+  clic('[data-f=enderezar]'); await w(600); R.enderezar = P.angulo(L) < 1; clic('[data-f=devolver]'); await w(1000); R.devolver = L.root.position.distanceTo(P.info.get(otra).inicio[0]) < 2;
+  clic('[data-f=colocar]'); await w(1400); R.colocar = P.colocada(L) && P.precisiones.get(otra) === 0;
+  clic('[data-c=pista]'); await w(50); R.pista = !!P.guia && P.camino.visible !== undefined; clic('[data-c=girar]'); await w(450); R.gizmo = !!P.tc.object; clic('[data-c=mano]'); await w(100); R.sinGizmo = !P.tc.object; clic('[data-c=camara]'); R.camara = !$('#vistas').hidden;
+  clic('#barra [data-ir=exhibicion]'); await w(50); R.confirma = $('#velo').classList.contains('on'); clic('[data-d=si]'); await w(1500); R.reunido = [...a.parts.values()].every((p) => p.root.position.distanceTo(p.home) < 0.01) && a.mode === 'exhibicion';
+  a.select(G('canon')); await w(700); R.asoma = G('canon').root.position.distanceTo(G('canon').home) > 2; a.select(null); await w(700); R.vuelve = G('canon').root.position.distanceTo(G('canon').home) < 0.01;
+  clic('[data-c=luz]'); for (let i = 0; i < 25 && a.haz.intensity <= 3; i++) await w(200); R.linterna = a.haz.intensity > 3; clic('[data-c=luz]'); const d = {};
+  for (const v of ['frente', 'detras', 'arriba', 'abajo', 'izq', 'der', 'iso']) { clic(`[data-vista=${v}]`); await w(1150); const k = a.stage.camera.position.clone().sub(a.rig.c.target).normalize(); d[v] = k.toArray().map((n) => Math.round(n)).join(); } R.vistas = d.frente === '1,0,0' && d.detras === '-1,0,0' && d.arriba === '0,1,0' && d.abajo === '0,-1,0' && d.izq === '0,0,-1' && d.der === '0,0,1' ? true : d;
+  clic('#barra [data-ir=despiece]'); await w(1600); const c = G('cargador'); q = px(c.world()); const antes = c.root.position.clone(); ev(a.canvas, 'pointerdown', ...q); ev(a.canvas, 'pointermove', q[0], q[1]); ev(a.canvas, 'pointermove', q[0] + 60, q[1] - 60); R.despieceArrastra = c.root.position.distanceTo(antes) > 1; ev(a.canvas, 'pointerup', q[0] + 60, q[1] - 60, 0); await w(800); R.despieceVuelve = c.root.position.distanceTo(antes) < 0.05;
+  R.etiquetas = [...document.querySelectorAll('.etiqueta')].filter((e) => e.style.display !== 'none').length; clic('[data-c=juntar]'); await w(1600); R.juntar = [...a.parts.values()].every((p) => p.root.position.distanceTo(p.home) < 0.01); clic('[data-c=abrir]'); await w(1500);
+  const q0 = a.cfg.calidad; for (const k of ['baja', 'media', 'ultra', q0]) { clic(`[data-q=${k}]`); await w(250); } for (const l of ['contraluz', 'calida', 'estudio']) { clic(`[data-l=${l}]`); await w(60); } R.ajustes = a.stage.luz.preset === 'estudio' && a.cfg.calidad === q0; a.cfg.manual = false; a.save();
+  R.mal = Object.entries(R).filter(([, v]) => v === false).map(([k]) => k); return R;
+})()

@@ -1,0 +1,134 @@
+# Proyecto armas 3D
+
+Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN y Barrett M82A1. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
+
+| Carpeta | Contenido |
+| --- | --- |
+| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
+| `src`, `server`, `tools`, `tests`, `public` | Lo que comparten todas |
+
+Es una representación **visual y no funcional**. Las piezas internas son volúmenes macizos y decorativos, y las zonas de encaje son abstractas: las piezas se colocan en cualquier orden, sin relación con un montaje real. Las marcas que aparecen pertenecen a sus propietarios; se reproducen solo como referencia visual para uso personal.
+
+## Ejecutar con Docker
+
+```powershell
+docker compose up -d --build
+```
+
+Abre http://localhost:8080. Para usar otro puerto, define `PUERTO` antes de arrancar (`$env:PUERTO = 9000`). Para pausarlo sin borrar nada, y para volver a encenderlo:
+
+```powershell
+docker compose stop
+```
+
+```powershell
+docker compose start
+```
+
+Tras construir la imagen no hace falta conexión a internet. Volúmenes:
+
+- `datos`: guarda los récords. Sobrevive a reinicios y reconstrucciones; `docker compose down -v` lo borra.
+- La carpeta `recursos` de cada arma y `./public/recursos`: modelos y texturas, servidos desde tus carpetas. Si los regeneras, basta con recargar la página.
+
+## Ejecutar sin Docker
+
+Requiere Node.js 22 o posterior.
+
+```powershell
+npm install
+npm run build
+npm start
+```
+
+`npm run dev` abre el modo de desarrollo; ahí los récords se guardan en el navegador.
+
+## Controles
+
+| Acción | Control |
+| --- | --- |
+| Rotar, acercar, desplazar la cámara | Clic izquierdo, rueda, clic derecho |
+| Centrar en una pieza | Doble clic, o `F` |
+| Mover una pieza | Arrastrarla desde la mesa o desde la lista |
+| Girar una pieza | Rueda al arrastrar (con Mayús la inclina), `Q E`, `W S`, `A D` |
+| Enderezarla | Espacio |
+| Pista | `H` |
+| Acercar o alejar | Rueda sobre el punto que quieras ver, `+` y `-`, o los botones «Acercar» y «Alejar» |
+| Mover la corredera o el cerrojo | Arrastrarlos con el ratón, o `B` |
+| Cambiar el cargador a mano | Tirar de él hacia abajo, coger otro de la mesa y subirlo hasta que encaje |
+| Primera persona | `G`. Clic izquierdo dispara, clic derecho apunta o baja el arma, `Esc` sale |
+| Recargar | `C`, o el botón «Recargar» |
+| Soltar el cargador | Clic en el botón de extracción del arma, o `V` |
+| Visor: abrir o cerrar las tapas (Kuna y M82) | `M`, el botón, o clic en cada tapa |
+| Visor: encender el punto, bajar y subir el brillo | `N`, `,` y `.`, o clic en los botones del visor |
+| M82: cambiar el aumento de la mira en primera persona | `,` y `.`, o los botones «−» y «+» |
+| Ficha de la munición | `U`, o el botón «Munición» |
+| Despejar un fallo | `B`, o tirar de la corredera o del cerrojo |
+| 19X: probar el seguro del gatillo | Elegir «Gatillo» en la lista y pulsar «Probar el seguro» |
+| Ocultar o mostrar todo el texto | `O`, o los botones «Ocultar texto» y «Mostrar texto» |
+| Etiquetas con los nombres | `T`, o el botón «Etiquetas» |
+| Vista original, linterna | `R`, `L` |
+| Modo de tiro | `X`, o clic en el selector |
+| Quitar o poner el cargador; sin él no dispara | `V`, o el botón «Quitar cargador» |
+| 19X: quitar o poner el selector; sin él, semiautomático | `Z`, o el botón «Quitar selector» |
+| Disparar (exhibición) | Espacio, el botón «Disparar» o pulsar el gatillo; en automático, mantener |
+
+El sonido usa grabaciones reales (ver [CREDITOS.md](CREDITOS.md)); lo que no tiene grabación se genera por código en `src/core/foley.js`. El disparo es un efecto del juego: sigue el modo y la cadencia publicada de cada arma y gasta los cartuchos del cargador puesto. Con el último, queda abierta hasta recargar. El destello se puede desactivar en Ajustes. «Accesorios» cambia lo que admite cada arma: visor, boca, linterna, apoyo, bípode, acabado y cartucho. El calibre depende del cargador.
+
+### Munición
+
+«Munición» abre la ficha del cartucho: dibujo con medidas, origen, peso de la bala, velocidad, energía y comparación a escala con los demás calibres. Las cifras están en `src/data/municiones.js` y en los datos de cada arma. La energía se calcula con el peso y la velocidad, que son aproximados.
+
+En exhibición, al pulsar una pieza esta se asoma del modelo. En despiece puedes tirar de cualquiera y vuelve sola a su sitio.
+
+### Fallos al disparar
+
+De vez en cuando un tiro falla. En Ajustes eliges si pasa nunca, pocas veces o a menudo, y puedes provocar uno.
+
+| Fallo | Qué se ve | Cómo se resuelve en el juego |
+| --- | --- | --- |
+| Cartucho fallido | Suena el golpe, pero no dispara | Tirar hacia atrás (`B`) |
+| Vaina atravesada | Un casquillo asoma por la ventana | Tirar hacia atrás (`B`) |
+| Mala alimentación | Un cartucho a medio entrar | Tirar hacia atrás (`B`) |
+| Doble alimentación | Dos cartuchos a la vez | Sacar el cargador (`V`) y tirar hacia atrás (`B`) |
+
+Recargar (`C`) los resuelve todos.
+
+## Cargadores
+
+La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres y la M82 dos; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En Reconstrucción siempre se usa el de serie.
+
+Al elegir una pieza, la ficha explica su función y sus datos. Los textos están en la carpeta `datos` de cada arma.
+
+## Puntuación
+
+Hasta 4000 puntos por colocar las piezas, 4000 por precisión y 2000 por tiempo; 75 menos por fallo; todo multiplicado por el nivel (×1, ×1,5 o ×2,2). Las pistas son gratis. «Enderezar» limita la precisión de esa pieza a la mitad y «Colócala por mí» la deja en cero.
+
+## Estructura
+
+- `<arma>/datos`: piezas, cargadores, munición, accesorios, cadencias y textos
+- `<arma>/modelado`: código que genera su modelo 3D
+- `<arma>/recursos`: modelos GLB, texturas propias y portada del catálogo
+- `<arma>/referencias`: fotos usadas como guía
+- `src/core`: escena, luces, cámara, físicas (Rapier), sonido y récords
+- `src/modes`: disparo, manejo a mano, primera persona, cargadores, accesorios y rompecabezas
+- `src/ui`: catálogo e interfaz
+- `tools`: herramientas de modelado comunes
+- `public/recursos`: texturas comunes de 2048 px
+- `server`: servidor web y API de récords
+- `tests`: pruebas automáticas (`npm test`) y guiones de navegador; `node tools/foto.mjs` los ejecuta en un Edge sin ventana
+
+Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven` y `recursos:m82`, solo una.
+
+## Rendimiento
+
+Si va lento, la aplicación baja la calidad una vez de forma automática. También puedes elegirla en Ajustes. Necesita un navegador con WebGL 2.
+
+## Web pública (GitHub Pages)
+
+`npm run build:web` crea en `dist-web/` la versión pública, con los modelos comprimidos. El archivo `.github/workflows/pages.yml` la prueba y la publica cada vez que se sube un cambio a la rama `main`.
+
+- Quien visita la web solo puede jugar. Los cambios los sube únicamente quien tiene permiso de escritura en el repositorio.
+- La web pública no tiene servidor: los récords de cada jugador se guardan en su propio navegador.
+- Las carpetas `referencias/` no se suben, porque contienen fotos de otros autores.
+- La página solo acepta contenido propio (política CSP en `vite.config.js`), no usa cookies ni recoge datos.
+- Las acciones de GitHub están fijadas a versiones exactas y con los permisos mínimos.

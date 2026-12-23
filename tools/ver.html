@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#8b8f96}</style><div id="carga"></div><script type="module">
+// Página de revisión de modelos (solo desarrollo): /tools/ver.html?arma=kuna
+import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.5; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x9a9ea5); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.03).texture; const l = new THREE.DirectionalLight(0xffffff, 3); l.position.set(-8, 30, 25); const l2 = l.clone(); l2.position.set(10, 25, -30); s.add(l, l2);
+const g = (await new GLTFLoader().loadAsync(`/${q.get('arma')}/recursos/${q.get('arma')}.glb`)).scene; s.add(g); const cam = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.5, 800); const O = new Set((q.get('sin') ?? '').split(','));
+window.nodo = (n) => g.getObjectByName(n); for (const c of [...g.children]) if (O.has(c.name) || /^(k_|s_|elevador_|placa_|base_|tapa_|tambor_|f_|m_)/.test(c.name)) c.visible = false;
+window.ver = (x, y, z, dir, d) => { cam.position.set(x, y, z).add(new THREE.Vector3(...dir).normalize().multiplyScalar(d)); cam.up.set(0, 1, 0); cam.lookAt(x, y, z); r.render(s, cam); }; ver(0, 0, 0, [0, 0, 1], 100); document.getElementById('carga').className = 'fuera';
+</script>

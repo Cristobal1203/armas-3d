@@ -1,0 +1,13 @@
+// Fichas de los cartuchos: historia, medidas publicadas y energía calculada. Solo información descriptiva.
+/** Medidas en milímetros. `cal` es la clave que usan los cargadores. */
+export const MUNICIONES = {
+  '9mm': { nombre: '9×19 mm Parabellum', otros: '9 mm Luger, 9 mm NATO', origen: 'Alemania, 1901', autor: 'Georg Luger', bala: 9.01, base: 9.93, vaina: 19.15, total: 29.69, forma: 'Vaina algo cónica, sin cuello', uso: 'Es el cartucho de pistola y subfusil más extendido: policías, ejércitos y tiro deportivo.', fuente: 'https://en.wikipedia.org/wiki/9×19mm_Parabellum' },
+  '40sw': { nombre: '.40 S&W', otros: '10×22 mm', origen: 'Estados Unidos, 1990', autor: 'Smith & Wesson y Winchester', bala: 10.17, base: 10.77, vaina: 21.6, total: 28.8, forma: 'Vaina recta, sin cuello', uso: 'Nació como versión corta del 10 mm Auto y fue muy común en policías de Estados Unidos.', fuente: 'https://en.wikipedia.org/wiki/.40_S%26W' },
+  '22lr': { nombre: '.22 Long Rifle', otros: '5,6×15 mm R', origen: 'Estados Unidos, 1887', autor: 'J. Stevens Arms', bala: 5.7, base: 7.06, vaina: 15.6, total: 25.4, forma: 'Vaina recta con reborde; la percusión es anular', uso: 'Barato, silencioso y casi sin retroceso: aprendizaje, tiro olímpico y caza menor.', fuente: 'https://en.wikipedia.org/wiki/.22_long_rifle' },
+  '57': { nombre: '5,7×28 mm', otros: 'FN 5.7', origen: 'Bélgica, 1990', autor: 'FN Herstal', bala: 5.7, base: 7.95, vaina: 28.9, total: 40.5, forma: 'Vaina en forma de botella', uso: 'Se creó para el subfusil P90 y la pistola Five-seveN. Es ligero, muy rápido y de poco retroceso. La OTAN lo normalizó.', fuente: 'https://en.wikipedia.org/wiki/FN_5.7×28mm' },
+  '50bmg': { nombre: '.50 BMG', otros: '12,7×99 mm NATO', origen: 'Estados Unidos, 1921', autor: 'Winchester y Frankford Arsenal', bala: 12.98, base: 20.4, vaina: 99.3, total: 138.4, forma: 'Vaina en forma de botella', uso: 'Se diseñó para la ametralladora pesada Browning. También se usa en fusiles antimaterial y en tiro a muy larga distancia.', fuente: 'https://en.wikipedia.org/wiki/.50_BMG' },
+  '416': { nombre: '.416 Barrett', otros: '10,6×83 mm', origen: 'Estados Unidos, 2005', autor: 'Chris Barrett y Pete Forras', bala: 10.6, base: 20.4, vaina: 83.1, total: 118.1, forma: 'Vaina de .50 BMG acortada y con el cuello más estrecho', uso: 'Dispara una bala más ligera y afilada que el .50, que pierde menos velocidad por el camino.', fuente: 'https://en.wikipedia.org/wiki/.416_Barrett' },
+};
+export const gramos = (gr) => gr * 0.06479891;
+/** Energía en la boca, en julios. */
+export const energia = (b) => 0.5 * (gramos(b.gr) / 1000) * b.vel ** 2;

@@ -1,0 +1,27 @@
+FROM node:24-alpine AS compilar
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY index.html vite.config.js ./
+COPY tools/comprimir.mjs ./tools/
+COPY src ./src
+COPY public ./public
+COPY 19x ./19x
+COPY kuna ./kuna
+COPY scorpion ./scorpion
+COPY fiveseven ./fiveseven
+COPY m82 ./m82
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080 HOST=0.0.0.0 DATOS=/datos
+COPY package.json ./
+COPY server ./server
+COPY --from=compilar /app/dist ./dist
+RUN mkdir /datos && chown node:node /datos
+USER node
+VOLUME /datos
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -qO- http://127.0.0.1:8080/api/salud || exit 1
+CMD ["node", "server/server.mjs"]

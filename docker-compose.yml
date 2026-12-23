@@ -1,0 +1,20 @@
+name: simulador-19x
+services:
+  simulador:
+    build: .
+    image: simulador-19x
+    ports:
+      - "127.0.0.1:${PUERTO:-8080}:8080"
+    volumes:
+      # Récords: sobreviven a reinicios y reconstrucciones
+      - datos:/datos
+      # Modelos y texturas: se sirven desde tus carpetas, sin reconstruir la imagen
+      - ./public/recursos:/app/dist/recursos:ro
+      - ./19x/recursos:/app/dist/19x/recursos:ro
+      - ./kuna/recursos:/app/dist/kuna/recursos:ro
+      - ./scorpion/recursos:/app/dist/scorpion/recursos:ro
+      - ./fiveseven/recursos:/app/dist/fiveseven/recursos:ro
+      - ./m82/recursos:/app/dist/m82/recursos:ro
+    restart: unless-stopped
+volumes:
+  datos:

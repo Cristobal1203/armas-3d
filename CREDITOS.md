@@ -1,0 +1,21 @@
+# Créditos de sonido
+
+Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools/sonidos.mjs`.
+
+| Grabación | Autor | Licencia | Se usa en |
+| --- | --- | --- | --- |
+| [CZ Scorpion EVO 3 A1](https://commons.wikimedia.org/wiki/File:CZ_Scorpion_EVO_3_A1.ogv) (vídeo) | tvarmycz, Ministerio de Defensa y Ejército de la República Checa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la Scorpion; cerrojo de la Scorpion y de la Kuna. Recortado, filtrado y mezclado |
+| [Glock 19X](https://freesound.org/people/areniporgen/sounds/828786/) | areniporgen | CC0 | Disparo de la 19X |
+| [Glock 19 Handgun Pistol Slide Cocking Sounds](https://freesound.org/people/jackthemurray/sounds/393734/) | jackthemurray | CC0 | Corredera y retén |
+| [G17 Handling 08](https://freesound.org/people/qubodup/sounds/844191/) | qubodup, a partir de Stoniac | CC0 | Botón del cargador de la 19X |
+| [S&W M&P9 M2.0 handling](https://freesound.org/people/AnthonyChan0/sounds/427505/) | AnthonyChan0 | CC0 | Cargador, gatillo, percusión en vacío |
+| [Bouncing Shell Casings](https://freesound.org/people/GryffDavid/sounds/318964/) | GryffDavid | CC0 | Caída de los casquillos |
+| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm y refuerzo de la Scorpion), 1911 (Kuna .40), Ruger Mark III (Scorpion .22 LR) |
+| [Five-seveN](https://freesound.org/people/vabadus/sounds/151073/) | vabadus | CC0 | Disparo de la Five-seveN, con la cola de la Walther PPQ |
+| [Disparo de .50 BMG](https://freesound.org/people/ajhartman42295/sounds/668071/) | ajhartman42295 | CC0 | Disparo de la M82 en .50 BMG y en .416 |
+| [Palanca de carga de una Barrett M82A1](https://freesound.org/people/qubodup/sounds/855599/) | qubodup | CC0 | Cerrojo de la M82 |
+| [Cartucho .50 entrando en un cargador](https://freesound.org/people/qubodup/sounds/855580/) | qubodup | CC0 | Carga de cartuchos de la M82 |
+
+No hay grabación libre de un disparo de .416 Barrett: suena con la de .50 mezclada con otra arma. La corredera de la Five-seveN suena con la de una Glock 19.
+
+No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.
