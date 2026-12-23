@@ -1,10 +1,10 @@
 # Proyecto armas 3D
 
-Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN, Barrett M82A1 y TTI Pit Viper. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
+Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN, Barrett M82A1, TTI Pit Viper, Glock 18C y Glock 17 Gen6. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
 
 | Carpeta | Contenido |
 | --- | --- |
-| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82`, `pitviper` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
+| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82`, `pitviper`, `glock18`, `glock17g6` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
 | `src`, `server`, `tools`, `tests`, `public` | Lo que comparten todas |
 
 Es una representación **visual y no funcional**. Las piezas internas son volúmenes macizos y decorativos, y las zonas de encaje son abstractas: las piezas se colocan en cualquier orden, sin relación con un montaje real. Las marcas que aparecen pertenecen a sus propietarios; se reproducen solo como referencia visual para uso personal.
@@ -67,9 +67,10 @@ npm start
 | 19X: probar el seguro del gatillo | Elegir «Gatillo» en la lista y pulsar «Probar el seguro» |
 | Ocultar o mostrar todo el texto | `O`, o los botones «Ocultar texto» y «Mostrar texto» |
 | Etiquetas con los nombres | `T`, o el botón «Etiquetas» |
+| Mirar dentro del cañón y ver el cartucho de la recámara | Botón «Por el cañón» |
 | Vista original, linterna | `R`, `L` |
 | Modo de tiro | `X`, o clic en el selector |
-| Quitar o poner el cargador; sin él no dispara | `V`, o el botón «Quitar cargador» |
+| Quitar o poner el cargador; sin él solo dispara el cartucho que quede en la recámara | `V`, o el botón «Quitar cargador» |
 | 19X: quitar o poner el selector; sin él, semiautomático | `Z`, o el botón «Quitar selector» |
 | Disparar (exhibición) | Espacio, el botón «Disparar» o pulsar el gatillo; en automático, mantener |
 
@@ -98,7 +99,7 @@ Recargar (`C`) cambia el cargador, pero no despeja el fallo: después hay que ti
 
 ## Cargadores
 
-La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres, la M82 dos y la Pit Viper tres; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En Reconstrucción siempre se usa el de serie.
+La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres, la M82 dos, la Pit Viper tres y las Glock 18C y 17 Gen6 cinco cada una; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En Reconstrucción siempre se usa el de serie.
 
 Al elegir una pieza, la ficha explica su función y sus datos. Los textos están en la carpeta `datos` de cada arma.
 
@@ -120,11 +121,11 @@ Hasta 4000 puntos por colocar las piezas, 4000 por precisión y 2000 por tiempo;
 - `server`: servidor web y API de récords
 - `tests`: pruebas automáticas (`npm test`) y guiones de navegador; `node tools/foto.mjs` los ejecuta en un Edge sin ventana
 
-Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven`, `recursos:m82` y `recursos:pitviper`, solo una.
+Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven`, `recursos:m82`, `recursos:pitviper`, `recursos:glock18` y `recursos:glock17g6`, solo una.
 
 ## Rendimiento
 
-Si va lento, la aplicación baja la calidad una vez de forma automática. También puedes elegirla en Ajustes. Necesita un navegador con WebGL 2.
+Si va lento, la aplicación baja sola la resolución y, si no basta, la calidad. Con el arma quieta deja de redibujar. También puedes elegirla en Ajustes. Necesita un navegador con WebGL 2.
 
 ## Web pública (GitHub Pages)
 

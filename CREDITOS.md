@@ -7,7 +7,7 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [CZ Scorpion EVO 3 A1](https://commons.wikimedia.org/wiki/File:CZ_Scorpion_EVO_3_A1.ogv) (vídeo) | tvarmycz, Ministerio de Defensa y Ejército de la República Checa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la Scorpion; cerrojo de la Scorpion y de la Kuna. Recortado, filtrado y mezclado |
 | [Glock 19X](https://freesound.org/people/areniporgen/sounds/828786/) | areniporgen | CC0 | Disparo de la 19X |
 | [Glock 19 Handgun Pistol Slide Cocking Sounds](https://freesound.org/people/jackthemurray/sounds/393734/) | jackthemurray | CC0 | Corredera y retén |
-| [G17 Handling 08](https://freesound.org/people/qubodup/sounds/844191/) | qubodup, a partir de Stoniac | CC0 | Botón del cargador de la 19X |
+| [G17 Handling 08](https://freesound.org/people/qubodup/sounds/844191/) | qubodup, a partir de Stoniac | CC0 | Botón del cargador de la 19X, de la 18C y de la 17 Gen6 |
 | [S&W M&P9 M2.0 handling](https://freesound.org/people/AnthonyChan0/sounds/427505/) | AnthonyChan0 | CC0 | Cargador, gatillo, percusión en vacío |
 | [Bouncing Shell Casings](https://freesound.org/people/GryffDavid/sounds/318964/) | GryffDavid | CC0 | Caída de los casquillos |
 | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm y refuerzo de la Scorpion), 1911 (Kuna .40), Ruger Mark III (Scorpion .22 LR) |
@@ -17,6 +17,12 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [Cartucho .50 entrando en un cargador](https://freesound.org/people/qubodup/sounds/855580/) | qubodup | CC0 | Carga de cartuchos de la M82 |
 | [Springfield Armoury 1911 Lightweight Operator handling](https://freesound.org/people/AnthonyChan0/sounds/487500/) | AnthonyChan0 | CC0 | Corredera, martillo, cargador y mandos de la Pit Viper |
 | [1911 .45 Inserting Magazine Chambering Round](https://freesound.org/people/shelbyshark/sounds/508242/) | shelbyshark | CC0 | Cargador de la Pit Viper |
+| [Glock 17 9mm](https://freesound.org/people/gsparrysound/sounds/591428/) | gsparrysound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la 18C y de la 17 Gen6. Recortado, filtrado y mezclado |
+| [Glock 17](https://freesound.org/people/gezortenplotz/sounds/34982/) | gezortenplotz | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la 18C y de la 17 Gen6. Recortado, filtrado y mezclado |
+| [Glock 17, gatillo y manejo](https://freesound.org/people/Stoniac/sounds/842732/) | Stoniac | CC0 | Corredera y percusión en vacío de la 18C y de la 17 Gen6 |
+| [Recarga de una Glock 17](https://freesound.org/people/KNO_SFX/sounds/121765/) | KNO SFX | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cargador de la 18C y de la 17 Gen6. Recortado y filtrado |
+
+No hay grabación libre de una Glock 18: la 18C suena con disparos reales de una Glock 17, que comparte calibre, más cortos y secos en automático.
 
 No hay grabación libre de un disparo de .416 Barrett: suena con la de .50 mezclada con otra arma. La corredera de la Five-seveN suena con la de una Glock 19.
 

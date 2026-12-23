@@ -10,6 +10,7 @@ export function tween(dur, onUpdate, { key = `t${n++}`, easing = ease.inOut, del
   return key;
 }
 export const cancel = (key) => activos.delete(key);
+export const hayActivos = () => activos.size > 0;
 export const isActive = (key) => activos.has(key);
 export function updateTweens(dt) {
   for (const [k, a] of [...activos]) {

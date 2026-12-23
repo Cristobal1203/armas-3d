@@ -6,7 +6,7 @@ import { Stage, LUCES } from './core/stage.js';
 import { loadModel, AZUL, LATON } from './core/model.js';
 import { CameraRig, VISTAS } from './core/camera.js';
 import { Physics } from './core/physics.js';
-import { tween, cancel, updateTweens, ease, isActive } from './core/tween.js';
+import { tween, cancel, updateTweens, ease, isActive, hayActivos } from './core/tween.js';
 import { Visor } from './modes/visor.js';
 import { setSound, sonido, cargarSonidos } from './core/audio.js';
 import { Puzzle } from './modes/puzzle.js';
@@ -44,7 +44,7 @@ class App {
     if (W.quitaSelector) { const S = this.parts.get('selector'); this.pasador = new THREE.Group(); S.root.children[0].add(this.pasador); this.pasador.add(S.root.getObjectByName('selector_pasador')); this.pasador.position.z = MODOS[this.modo].lado; } else this.equipo.girar(this.modo);
     m.serie.poner(m.serie.spec.cap - 1); this.disparo = new Disparo(this); this.manos = new Manos(this); this.mira = new Mira(this); this.coleccion = new Cargadores(this, m.modelo); this.centro = { x: 0, y: 0, z: 0 }; this.equipo.aplicar(0); this.medir();
     this.ui = new UI(this); this.disparo.vestir(); setSound(this.cfg.sonido); this.sonidos = cargarSonidos(); if (this.cfg.luz) this.stage.aplicarLuz(this.cfg.luz); this.applyQuality(); this.#input();
-    this.menu(true); this.stage.renderer.compile(this.stage.scene, this.stage.camera); bar.style.width = '100%';
+    this.menu(true); this.group.updateMatrixWorld(true); this.stage.calentar(); this.despertar(4000); for (const e of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'change', 'input', 'resize', 'focus']) addEventListener(e, () => this.despertar(), { capture: true, passive: true }); bar.style.width = '100%';
     this.last = performance.now(); this.stage.renderer.setAnimationLoop(() => this.frame()); setTimeout(() => document.getElementById('carga').classList.add('fuera'), 250);
   }
   save() { this.cfg.luz = this.stage.luz; localStorage.setItem('sim19x.ajustes', JSON.stringify(this.cfg)); }
@@ -95,7 +95,7 @@ class App {
   }
   /** Reserva sitio para el texto del menú (fracción) o para el panel lateral (píxeles). */
   #desplazar(menu, panel = 0, ancho = 1.5) { this.shift = menu; this.panel = panel; this.rig.margen = panel; this.rig.ancho = ancho; }
-  #verPuestos() { this.equipo.mostrar(); this.parts.get('selector').root.visible = this.conSelector; for (const k of ['cargador', 'base']) this.parts.get(k).root.visible = this.conCargador; }
+  #verPuestos() { this.equipo.mostrar(); if (this.parts.has('selector')) this.parts.get('selector').root.visible = this.conSelector; for (const k of ['cargador', 'base']) this.parts.get(k).root.visible = this.conCargador; }
   /** Altura extra para que un cargador largo no toque la mesa. */
   get sube() { return W.sube(this.montaje.spec); }
   exhibicion() { this.equipo.deSerie(false); this.medir(); this.#reunir(this.vuelo); this.#separar(0); this.mode = 'exhibicion'; this.select(null); this.stage.plato.visible = true; this.#desplazar(0, 210, 1.1); this.#encuadre(); this.rig.reset(); this.ui.setMode('exhibicion'); }
@@ -105,15 +105,19 @@ class App {
   cargadores() { this.#reunir(2.6 - this.pie, 0); this.#separar(0, 0); this.group.visible = false; this.mode = 'cargadores'; this.select(null); this.stage.plato.visible = false; this.#desplazar(0, 210, 1.15); this.ui.setMode('cargadores'); this.coleccion.entrar(); }
   despiece() { this.equipo.deSerie(false); this.medir(); this.#reunir(4.2 - this.caja(1).min.y); this.#separar(this.sep); this.mode = 'despiece'; this.select(null); this.stage.plato.visible = false; this.#desplazar(0, 210, 1.2); this.#encuadre(); this.rig.reset(); this.ui.setMode('despiece'); }
   /** Muestra la preparación del desafío. */
-  prepararReto() { this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.#reunir(11); this.equipo.deSerie(true); this.medir(); for (const k of ['selector', 'cargador', 'base']) this.parts.get(k).root.visible = true; /* el reto usa siempre las piezas de serie */ this.#separar(0); this.mode = 'preparar'; this.select(null); this.#desplazar(0); this.stage.plato.visible = false; this.#encuadre(); this.rig.reset(); this.ui.setMode('preparar'); }
+  prepararReto() { this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.#reunir(11); this.equipo.deSerie(true); this.medir(); for (const k of ['selector', 'cargador', 'base']) if (this.parts.has(k)) this.parts.get(k).root.visible = true; /* el reto usa siempre las piezas de serie */ this.#separar(0); this.mode = 'preparar'; this.select(null); this.#desplazar(0); this.stage.plato.visible = false; this.#encuadre(); this.rig.reset(); this.ui.setMode('preparar'); }
   empezar(dif) {
-    this.manos.parar(); if (this.mode === 'mira') this.mira.salir(); this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.equipo.deSerie(true); if (this.coleccion.raiz.visible) this.coleccion.salir(); this.group.visible = true; for (const k of ['selector', 'cargador', 'base']) this.parts.get(k).root.visible = true;
+    this.manos.parar(); if (this.mode === 'mira') this.mira.salir(); this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.equipo.deSerie(true); if (this.coleccion.raiz.visible) this.coleccion.salir(); this.group.visible = true; for (const k of ['selector', 'cargador', 'base']) if (this.parts.has(k)) this.parts.get(k).root.visible = true;
     this.disparo.parar(); if (this.puzzle.estado !== 'espera') this.puzzle.stopFx(); cancel('grupo'); this.select(null); this.mode = 'reconstruccion'; this.dif = dif; this.stage.plato.visible = false; this.#desplazar(0, 210, 1.62);
     this.puzzle.setTool('mano'); this.puzzle.start(dif, this.cfg.cronometro); this.rig.ancho = 1.76; this.rig.setHome([0, 8.6, 3], 94, [0, 0.64, 1]); this.rig.reset(1.3); this.ui.setMode('reconstruccion');
   }
   juntar() { this.sep = 0; this.#separar(0); this.ui.refresh(); }
   abrir() { this.sep = 1; this.#separar(1); this.ui.refresh(); }
   vista(id) {
+    if (id === 'canon') { // de frente a la boca, para mirar por dentro
+      if (this.mode !== 'exhibicion') return; this.select(null); this.auto = false; const r = Math.atan2(Math.sin(this.group.rotation.y), Math.cos(this.group.rotation.y)), b = this.equipo.silenciado ? W.bocaLarga : W.boca; tween(0.9, (k) => (this.group.rotation.y = r * (1 - k)), { key: 'grupo' });
+      this.rig.fly(new THREE.Vector3(b[0] - this.centro.x, this.group.position.y + b[1], -this.centro.z), [1, 0.022, 0.018], 4.6, 1.1); return this.ui.refresh();
+    }
     if (this.mode === 'cargadores') this.coleccion.alinear();
     if (this.sel && ['exhibicion', 'despiece', 'cargadores'].includes(this.mode)) { // con una pieza elegida, la vista se centra en ella
       const p = this.sel, g = p.mag?.grupo, t = g ? this.coleccion.meta(p).add(g.position) : p.root.position.clone().add(new THREE.Vector3(-this.centro.x, this.group.position.y, -this.centro.z)); this.auto = false; const r = this.group.rotation.y; if (!g) tween(0.9, (k) => (this.group.rotation.y = r * (1 - k)), { key: 'grupo' }); this.rig.fly(t, VISTAS[id][1], Math.max(2.6, p.radius * 4.8), 0.9); return this.ui.refresh();
@@ -133,7 +137,7 @@ class App {
   setCargador(v) {
     if (!['exhibicion', 'despiece', 'mira'].includes(this.mode) || v === this.conCargador || this.manos.ocupado) return; if (this.tirando) return v ? this.manos.recargar(this.cargador, this.montaje.n) : this.manos.expulsar(); this.bandeja(false); this.disparo.soltar(); cancel('p:cargador'); cancel('p:base'); if (['cargador', 'base'].includes(this.sel?.id)) this.select(null); this.conCargador = v;
     const P = ['cargador', 'base'].map((k) => this.parts.get(k)), d = new THREE.Vector3(-Math.sin(INCL), -Math.cos(INCL), 0), en = P.map((p) => p.home.clone().addScaledVector(new THREE.Vector3(...p.explode), this.sepNow)), pon = (k) => P.forEach((p, i) => p.root.position.copy(en[i]).addScaledVector(d, k * 7)); for (const p of P) p.root.visible = true; if (v) pon(1); else { sonido.boton(); sonido.sacar(); }
-    tween(0.4, (k) => pon(v ? 1 - k : k), { key: 'p:cargador', easing: v ? ease.out : ease.inOut, onDone: () => { pon(0); if (v) { sonido.meter(); this.montaje.vivo.sacudir(8); for (const p of P) p.flash(LATON, 0.5); } else for (const p of P) p.root.visible = false; } }); this.ui.refresh(); this.ui.aviso(v ? 'Cargador puesto.' : 'Cargador fuera: sin él no dispara.');
+    tween(0.4, (k) => pon(v ? 1 - k : k), { key: 'p:cargador', easing: v ? ease.out : ease.inOut, onDone: () => { pon(0); if (v) { sonido.meter(); this.montaje.vivo.sacudir(8); for (const p of P) p.flash(LATON, 0.5); } else for (const p of P) p.root.visible = false; } }); this.ui.refresh(); this.ui.aviso(v ? 'Cargador puesto.' : this.recamara ? 'Cargador fuera: queda un cartucho en la recámara y puedes dispararlo.' : 'Cargador fuera.');
   }
   recargar() { if (!this.tirando) return; this.select(null); this.restos.delete(this.cargador); this.manos.recargar(this.cargador); }
   ponerCargador(id) {
@@ -168,7 +172,7 @@ class App {
     if (mirar && this.mode === 'exhibicion') { this.auto = false; const p = this.parts.get('selector'), d = new THREE.Vector3(...(W.curva ? [-0.15, 0.05, -1] : [-1, 0.3, -0.3])).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.group.rotation.y); this.rig.fly(p.world(), d.toArray(), 13, 0.9); }
     this.ui.refresh();
   }
-  ciclarModo(mirar) { const k = Object.keys(MODOS).filter((q) => W.limites?.[this.equipo.calibre]?.includes(q) ?? true); this.setModo(k[(k.indexOf(this.modo) + 1) % k.length], mirar); }
+  ciclarModo(mirar) { const k = Object.keys(MODOS).filter((q) => W.limites?.[this.equipo.calibre]?.includes(q) ?? true); if (k.length < 2) return this.ui.aviso('Solo dispara en semiautomático: un tiro por pulsación.'); this.setModo(k[(k.indexOf(this.modo) + 1) % k.length], mirar); }
   select(p) { if (this.sel === p) return; if (p && !p.root.visible) return; const prev = this.sel; if (p) this.disparo.parar(!W.tira.includes(p.id) && !/^reten/.test(p.id)); this.sel = p; if (this.mode === 'exhibicion') { if (prev && !prev.mag) this.#volver(prev, 0); if (p) this.#volver(p, ['armazon', 'cajon'].includes(p.id) ? 0 : 0.55); } if (this.mode === 'cargadores') this.coleccion.asomar(prev, p); if (this.mode === 'reconstruccion' && this.puzzle.estado === 'jugando') this.puzzle.onSelect(prev); this.ui?.refresh(); }
   focus(p) { this.select(p); if (this.mode === 'exhibicion') { this.auto = false; this.ui.refresh(); } this.rig.focus(p.world(), p.radius); }
 
@@ -240,11 +244,18 @@ class App {
     const w = innerWidth, h = innerHeight, wide = w > 760, tx = wide ? -w * 0.17 * this.shift - this.panel / 2 + (this.ui?.eq && W.equipo.length && this.tirando && this.mode !== 'mira' ? 170 : 0) : 0, ty = wide ? (this.tirando && this.mode !== 'mira' || this.mode === 'despiece' ? 34 : 0) : h * 0.17 * this.shift, kk = Math.min(1, dt * 4);
     this.sx = (this.sx ?? tx) + (tx - (this.sx ?? tx)) * kk; this.sy = (this.sy ?? ty) + (ty - (this.sy ?? ty)) * kk;
     const [vx, vy] = this.disparo.sacudida; this.stage.camera.setViewOffset(w, h, this.sx + vx, this.sy + vy, w, h);
-    if (this.mode !== 'mira') this.rig.update(); const cole = this.mode === 'cargadores' && this.coleccion.abierto; if (cole) this.labels.poner(this.coleccion.activo.spec.id, this.coleccion.activo.partes); this.labels.update(this.cfg.etiquetas !== false && !this.ui.limpio && ((this.mode === 'despiece' && this.sep > 0.25) || (cole && !this.coleccion.reto)), dt); this.ui.frame(dt); this.stage.render(dt); this.#vigilar(Math.min(real, 1));
+    if (this.mode !== 'mira') this.rig.update(); const cole = this.mode === 'cargadores' && this.coleccion.abierto; if (cole) this.labels.poner(this.coleccion.activo.spec.id, this.coleccion.activo.partes); this.labels.update(this.cfg.etiquetas !== false && !this.ui.limpio && ((this.mode === 'despiece' && this.sep > 0.25) || (cole && !this.coleccion.reto)), dt); this.ui.frame(dt); if (this.#cambia(n)) this.stage.render(dt); this.#vigilar(Math.min(real, 1));
+  }
+  /** Pide seguir dibujando un rato; con todo quieto no se redibuja y la gráfica descansa. */
+  despertar(ms = 2500) { this.hasta = Math.max(this.hasta ?? 0, performance.now() + ms); }
+  #cambia(n) {
+    const D = this.disparo, m = this.stage.camera.matrixWorldInverse.elements, g = this.group; this.stage.camera.updateMatrixWorld(); let s = this.sx + this.sy * 3 + g.rotation.y * 7 + g.position.x + g.position.y; for (let i = 0; i < 16; i++) s += m[i] * (i + 1);
+    if (Math.abs(s - (this.firma ?? 0)) > 1e-5 || hayActivos() || D.activo || D.vivo || this.manos.ocupado || this.manos.caidos.length || !['exhibicion', 'despiece'].includes(this.mode)) this.despertar(); this.firma = s; return n < this.hasta || this.cfg.manual;
   }
   /** Baja la calidad una sola vez si el equipo no llega a un ritmo fluido. */
   #vigilar(dt) {
-    this.fps = (this.fps ?? 60) * 0.95 + (1 / Math.max(dt, 0.001)) * 0.05; if (this.cfg.manual || document.hidden) { this.lento = 0; return; }
+    this.fps = (this.fps ?? 60) * 0.95 + (1 / Math.max(dt, 0.001)) * 0.05; if (document.hidden) { this.lento = this.justo = 0; return; }
+    this.justo = this.fps < 46 ? (this.justo ?? 0) + dt : 0; if (this.justo > 1.2) { this.justo = -1.5; if (this.stage.aligerar()) { this.fps = 60; this.lento = 0; return; } } if (this.cfg.manual) { this.lento = 0; return; }
     this.lento = this.fps < 26 ? (this.lento ?? 0) + dt : 0;
     if (this.lento > 5) { this.lento = -10; const q = { ultra: 'alta', alta: 'media', media: 'baja' }[this.cfg.calidad]; if (q) { this.cfg.calidad = q; this.applyQuality(); this.save(); this.ui.refresh(); this.ui.aviso(`Calidad ajustada a «${q}» para mantener la fluidez.`); } }
   }

@@ -266,8 +266,14 @@ function rearSight(x, y, z) {
 }
 const frontSight = (x, y, z) => extrude(P.front(x, y), z, 0.19, 0.04);
 function cover(x, y, z) {
-  let d = span(x, y, z, 0.02, 0.24, 0.25, 1.95, -0.71, 0.71, 0.09);
-  return Math.max(d, -Math.max(Math.abs(Math.hypot(y - 1.45, z) - 0.24) - 0.02, x - 0.05));
+  const az = Math.abs(z), a = az - 0.71 + 0.13, b = Math.abs(y - 1.1) - 0.85 + 0.13, q = Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - 0.13;
+  let d = smax(q, Math.abs(x - 0.12) - 0.12, 0.03); d = smax(d, 0.0 - x + Math.max(0, q + 0.15) * 0.4, 0.03);                                  // cara con bisel en todo el borde
+  const hondo = (m, h, k = 0.006) => { d = smax(d, -Math.max(m, -(d + h), x - 0.09), k); }, r = Math.hypot(y - 1.45, z);
+  hondo(Math.abs(q + 0.13) - 0.013, 0.022); hondo(Math.abs(r - 0.24) - 0.014, 0.026); hondo(r - 0.07, 0.02);                                    // filete, anillo y marca central
+  d = smin(d, smax(Math.max(az - 0.34, Math.abs(y - 0.62) - 0.15, x - 0.06), -0.024 - x, 0.012), 0.012);                                           // resalte inferior estriado
+  for (const c of [0.55, 0.62, 0.69]) hondo(Math.max(Math.abs(y - c) - 0.013, az - 0.26), 0.02);
+  for (const s of [-1, 1]) hondo(Math.hypot(y - 1.74, z - s * 0.44) - 0.042, 0.018); hondo(Math.abs(y - 0.9) - 0.01, 0.014);                       // puntos de molde y línea de junta
+  return smax(d, -Math.max(az - 0.12, y - 0.33, x - 0.07), 0.008);
 }
 function extractor(x, y, z) {
   let d = span(x, y, z, 5.0, 7.82, 1.15, 1.47, 1.0, 1.3, 0.04);
@@ -344,7 +350,7 @@ export const PARTS = [
   { id: 'lomo', sdf: backstrap, b: [-1.75, 1.85, -9.75, -2.95, -1.7, 1.7], cell: 0.036, tris: 16000, mat: 'polimero_coyote', grip: true },
   { id: 'mira_delantera', sdf: frontSight, b: [15.8, 16.9, 2.1, 2.9, -0.35, 0.35], cell: 0.016, tris: 3000, mat: 'acero_negro', dots: [dot(16.055, 2.5, 0, 0.13, -1)] },
   { id: 'mira_trasera', sdf: rearSight, b: [0.1, 1.45, 2.1, 2.9, -0.95, 0.95], cell: 0.018, tris: 6000, mat: 'acero_negro', dots: [dot(0.36, 2.5, 0.42, 0.1, -1), dot(0.36, 2.5, -0.42, 0.1, -1)] },
-  { id: 'tapa', sdf: cover, b: [-0.12, 0.35, 0.1, 2.1, -0.85, 0.85], cell: 0.018, tris: 5000, mat: 'metal_coyote' },
+  { id: 'tapa', sdf: cover, b: [-0.12, 0.35, 0.1, 2.1, -0.85, 0.85], cell: 0.012, tris: 24000, mat: 'metal_coyote' },
   { id: 'selector', sdf: selectorBody, b: [-1.42, 0.15, 0, 2.15, -1.1, 1.1], cell: 0.014, tris: 38000, mat: 'metal_coyote',
     extra: [{ nodo: 'selector_pasador', sdf: selectorPin, b: [-0.92, -0.08, 0.4, 1.24, -1.36, 1.36], cell: 0.012, tris: 14000, mat: 'metal_coyote' }],
     rotulos: [{ y: 0.79, z: 0, s: 0.13, ancho: 0.6, uv: [500, 1600, 560, 122] }] },

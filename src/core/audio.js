@@ -49,8 +49,8 @@ export const sonido = {
   golpe: () => { const n = performance.now(); if (n - ultimo < 90) return; ultimo = n; nota(130 + Math.random() * 50, 0.06, 0.05, 'triangle', 70); },
   final: () => [392, 494, 587, 784].forEach((f, i) => nota(f, 0.5, 0.06, 'sine', f, i * 0.11)),
   /** `tono` y `vol` cambian con el cartucho; el silenciador apaga los agudos y deja oír el mecanismo; `t`: retraso dentro del fotograma. */
-  disparo: ({ tono = 1, vol = 1, silenciado = false, t = 0, cal = '9mm' } = {}) => {
-    if (!activo) return; listo(); const r = toma(`disparo_${cal}`), b = r ?? versiones('tiro', (sr) => estampido(sr));
+  disparo: ({ tono = 1, vol = 1, silenciado = false, t = 0, cal = '9mm', auto = false } = {}) => {
+    if (!activo) return; listo(); const r = (auto && toma(`disparo_${cal}_auto`)) || toma(`disparo_${cal}`), b = r ?? versiones('tiro', (sr) => estampido(sr));
     if (r) tono = 1; // la grabación ya es del calibre
     // En ráfaga, cada tiro tapa la cola del anterior, como al oído
     if (cola) { const n = ctx.currentTime + t; cola.gain.setTargetAtTime(cola.gain.value * 0.3, n, 0.03); }

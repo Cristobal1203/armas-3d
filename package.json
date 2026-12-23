@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Catálogo de armas en 3D, visual y no funcional, con exhibición, despiece y rompecabezas",
   "scripts": {
-    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper",
+    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6",
     "dev": "vite",
     "build": "vite build",
     "build:web": "vite build --mode web --outDir dist-web --emptyOutDir",
@@ -16,7 +16,9 @@
     "recursos:scorpion": "node tools/build-arma.mjs scorpion",
     "recursos:fiveseven": "node tools/build-arma.mjs fiveseven",
     "recursos:m82": "node tools/build-arma.mjs m82",
-    "recursos:pitviper": "node tools/build-arma.mjs pitviper"
+    "recursos:pitviper": "node tools/build-arma.mjs pitviper",
+    "recursos:glock18": "node tools/build-arma.mjs glock18",
+    "recursos:glock17g6": "node tools/build-arma.mjs glock17g6"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

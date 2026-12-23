@@ -96,7 +96,7 @@ export class Stage {
   }
 
   setQuality(q, extra = {}) {
-    const c = (this.q = { ...CALIDADES[q], ...extra });
+    const c = (this.q = { ...CALIDADES[q], ...extra }); this.escala = 1;
     this.key.shadow.mapSize.set(c.sombra, c.sombra); this.key.shadow.map?.dispose(); this.key.shadow.map = null;
     this.key.castShadow = extra.sombras !== false;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, c.px));
@@ -116,6 +116,13 @@ export class Stage {
     comp.addPass(new OutputPass());
     if (!c.msaa) comp.addPass(new SMAAPass());
     this.passes = comp.passes; this.resize();
+  }
+  /** Si el equipo va justo, baja un poco la resolución: se nota mucho menos que los tirones. Devuelve falso si ya no puede más. */
+  aligerar() { if (this.escala <= 0.6) return false; this.escala = Math.max(0.6, this.escala * 0.86); this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.q.px) * this.escala); this.resize(); return true; }
+  /** Dibuja una vez todo lo que aún está oculto (fogonazo, humo, casquillos, ayudas) para que su primera aparición no congele la imagen. */
+  calentar() {
+    const ocultos = [], sueltos = []; this.scene.traverse((o) => { if (o.isLight) return; if (!o.visible) { ocultos.push(o); o.visible = true; } if (o.frustumCulled) { sueltos.push(o); o.frustumCulled = false; } });
+    this.renderer.compile(this.scene, this.camera); this.render(0.016); for (const o of ocultos) o.visible = false; for (const o of sueltos) o.frustumCulled = true;
   }
   resize() {
     const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();

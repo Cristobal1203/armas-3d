@@ -12,6 +12,8 @@ COPY scorpion ./scorpion
 COPY fiveseven ./fiveseven
 COPY m82 ./m82
 COPY pitviper ./pitviper
+COPY glock18 ./glock18
+COPY glock17g6 ./glock17g6
 RUN npm run build
 
 FROM node:24-alpine

@@ -33,7 +33,7 @@ export function cartuchosDe(c) {
 export function reposo(c, n) { const k = enTorre(c, n), l = columna(c.cal, k), s = k ? l[k - 1][0] + CARTUCHOS[c.cal].r : 0.42; return { s, arriba: s + 0.72 * kk(c.cal), abajo: c.zs ? c.L + 2.4 : c.L - 0.08 - (c.pie ?? 0.16) }; }
 export const espiras = (c) => 7 + Math.round(c.L * 0.55);
 /** Cuánto baja el cargador respecto a su origen. */
-export const fondo = (c) => (c.zs ? TAMBOR.s + TAMBOR.r + 0.4 : -doblar(c.R, c.L + 1.1, -hu(c.cal)).y + 0.3);
+export const fondo = (c) => (c.zs ? TAMBOR.s + TAMBOR.r + 0.4 : -doblar(c.R, c.L + (c.alto ?? 1.1), -hu(c.cal)).y + 0.3);
 /** Malla del muelle, que sigue la curva del cuerpo. */
 export function helice(c, s0, s1, forma = (u) => u, S = 26, N = 7, g = 0.055 * kk(c.cal)) {
   const V = espiras(c), M = V * S, pos = new Float32Array((M + 1) * N * 3), nor = new Float32Array(pos.length), idx = new Uint32Array(M * N * 6), pot = (x) => Math.sign(x) * Math.abs(x) ** 0.6, hz = medio(c.cal, 9) - 0.14, hx = hu(c.cal) - 0.45;
@@ -48,14 +48,14 @@ export function helice(c, s0, s1, forma = (u) => u, S = 26, N = 7, g = 0.055 * k
 const CUELLO = { '57': { v: 2.89, h: [2.17, 0.395], c: [2.42, 0.319], q: 0.285 }, '50bmg': { v: 9.93, h: [7.63, 0.907], c: [8.33, 0.711], q: 0.649 }, '416': { v: 8.31, h: [6.25, 0.927], c: [6.95, 0.582], q: 0.528 } };
 function botella(cal, tipo) {
   const { r, largo } = CARTUCHOS[cal], o = CUELLO[cal], h = largo / 2, k = r / 0.49, b = -h + o.v, l = largo - o.v, q = o.q, hueca = tipo === 'hp', G = 14;
-  const vaina = [[0, -h], [r - 0.03 * k, -h], [r, -h + 0.03 * k], [r, -h + 0.11 * k], [r - 0.08 * k, -h + 0.16 * k], [r - 0.08 * k, -h + 0.25 * k], [r - 0.004, -h + 0.33 * k], [o.h[1], -h + o.h[0]], [o.c[1], -h + o.c[0]], [o.c[1], b], [q, b]];
+  const p = r * 0.42, vaina = [[0, -h], [p, -h], [p, -h + 0.03 * k], [p + 0.02 * k, -h + 0.03 * k], [p + 0.02 * k, -h], [r - 0.03 * k, -h], [r, -h + 0.03 * k], [r, -h + 0.11 * k], [r - 0.08 * k, -h + 0.16 * k], [r - 0.08 * k, -h + 0.25 * k], [r - 0.004, -h + 0.33 * k], [o.h[1], -h + o.h[0]], [o.c[1], -h + o.c[0]], [o.c[1], b], [q, b]];
   const bala = [[q, b - 0.03]]; for (let i = 0; i <= G; i++) { const t = i / G, y = 0.12 + 0.88 * t; if (hueca && t > 0.93) break; bala.push([Math.max(q * (1 - t ** 1.9), i === G ? 0 : 0.03 * k), b + l * y]); } if (hueca) { const [a, y] = bala.at(-1); bala.push([a * 0.6, y - 0.02], [0, y - 0.25 * k]); }
   return { vaina, bala };
 }
 /** Perfiles [radio, posición] de cada cartucho, centrados en su eje; `hp`: bala de punta hueca. */
 export function perfiles(cal, tipo) {
   if (CUELLO[cal]) return botella(cal, tipo); const { r, largo } = CARTUCHOS[cal], h = largo / 2, v = { '9mm': 1.915, '40sw': 2.16, '22lr': 1.56 }[cal], b = -h + v, q = { '9mm': 0.451, '40sw': 0.508, '22lr': 0.285 }[cal], l = largo - v, cu = cal === '22lr' ? q + 0.003 : r - 0.012, B = (t) => b + l * t;
-  const culote = [[0, -h], [r - 0.03, -h], [r, -h + 0.03], [r, -h + 0.12]], vaina = cal === '22lr' ? [...culote.map(([a, y]) => [a, Math.min(y, -h + 0.1)]), [cu, -h + 0.13], [cu, b], [cu - 0.02, b]] : [...culote, [r - 0.07, -h + 0.18], [r - 0.07, -h + 0.27], [r - 0.004, -h + 0.35], [cu, b], [cu - 0.03, b]];
+  const culote = [[0, -h], ...(cal === '22lr' ? [] : [[0.222, -h], [0.222, -h + 0.03], [0.242, -h + 0.03], [0.242, -h]]), [r - 0.03, -h], [r, -h + 0.03], [r, -h + 0.12]], vaina = cal === '22lr' ? [...culote.map(([a, y]) => [a, Math.min(y, -h + 0.1)]), [cu, -h + 0.13], [cu, b], [cu - 0.02, b]] : [...culote, [r - 0.07, -h + 0.18], [r - 0.07, -h + 0.27], [r - 0.004, -h + 0.35], [cu, b], [cu - 0.03, b]];
   const bala = tipo === 'hp' ? [[q, b - 0.03], [q, B(0.35)], [q * 0.88, B(0.68)], [q * 0.62, B(0.95)], [q * 0.56, B(0.985)], [q * 0.46, B(0.97)], [q * 0.3, B(0.62)], [0, B(0.55)]] : cal === '40sw' ? [[q, b - 0.03], [q, B(0.3)], [q * 0.9, B(0.6)], [q * 0.72, B(0.92)], [q * 0.62, B(1)], [0, B(1)]] : [[q, b - 0.03], [q, B(0.25)], [q * 0.93, B(0.5)], [q * 0.76, B(0.74)], [q * 0.5, B(0.92)], [q * 0.25, B(0.985)], [0, B(1)]];
   return { vaina, bala };
 }

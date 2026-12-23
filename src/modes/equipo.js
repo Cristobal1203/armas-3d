@@ -12,7 +12,7 @@ export class Equipo {
     // Las piezas que se pliegan giran juntas alrededor de la bisagra
     this.ejes = (W.pliegue?.piezas ?? []).map((id) => { const p = app.parts.get(id), g = new THREE.Group(), n = p.nodo; g.position.set(...W.pliegue.eje).multiplyScalar(W.E); for (const c of [...n.children]) { g.add(c); c.position.sub(g.position); } n.add(g); return { p, g }; });
     this.hojas = Object.entries(W.hojas).map(([id, [nodo, giro, eq = 'miras', plegado = 'plegadas', eje = 'z']]) => ({ p: app.parts.get(id), g: app.parts.get(id).root.getObjectByName(nodo), giro, eq, plegado, eje }));
-    this.palancas = ['giro_der', 'giro_izq'].map((n) => app.parts.get('selector').root.getObjectByName(n)).filter(Boolean);
+    this.palancas = ['giro_der', 'giro_izq'].map((n) => app.parts.get('selector')?.root.getObjectByName(n)).filter(Boolean);
     app.group.traverse((o) => { if (/^cal_/.test(o.name)) this.marcas.push(o); });
   }
   get opcionales() { return W.piezas.filter((p) => p.opcional).map((p) => p.id); }
