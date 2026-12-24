@@ -220,5 +220,42 @@ export const SONIDOS = {
     "reten": 1,
     "disparo_9mm": 1,
     "disparo_9mm_auto": 1
+  },
+  "ppk": {
+    "boton": 2,
+    "sacar": 3,
+    "meter": 3,
+    "atras": 3,
+    "riel": 5,
+    "tope": 2,
+    "adelante": 4,
+    "martillo": 2,
+    "vacio": 1,
+    "rearme": 1,
+    "selector": 2,
+    "traba": 1,
+    "disparo_380": 1,
+    "disparo_32acp": 1,
+    "disparo_22lr": 1,
+    "disparo_25acp": 1
+  },
+  "ak47": {
+    "vacio": 2,
+    "atras": 1,
+    "tope": 1,
+    "adelante": 2,
+    "selector": 2,
+    "boton": 1,
+    "disparo_762x39": 1,
+    "disparo_762x39_auto": 1
+  },
+  "draco": {
+    "vacio": 2,
+    "atras": 1,
+    "tope": 1,
+    "adelante": 2,
+    "selector": 2,
+    "boton": 1,
+    "disparo_762x39": 1
   }
 };

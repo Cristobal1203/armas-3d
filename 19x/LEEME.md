@@ -1,6 +1,6 @@
 # Glock 19X
 
-Maqueta visual, no funcional. Coyote, con visor, linterna y selector de quitar y poner.
+Maqueta visual, no funcional. Coyote, con visor, linterna y selector fijo de quitar y poner: con él dispara en automático y sin él, en semi.
 
 - Calibres: 9×19 mm
 - Modos de tiro: Semi, Ráfaga de 3, Automático

@@ -36,7 +36,7 @@ function vestidoFusil(cal, b, N) {
   const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo, b), { base, lado, F, hombro, largo } = p.fina, y0 = p.vaina[5][1], boca = p.vaina.at(-1)[1], punta = Math.max(...p.bala.map(([, y]) => y)), c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
   const lb = cantos(base, 0.004), ll = denso(cantos(lado, 0.004), 0.22), lv = [...lb, ...ll], K = N, G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), K), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, n = lv.length;
   for (let i = 0; i < P.count; i++) {
-    const j = i % n, [R, y] = lv[j], g = Math.floor(i / n) / K, th = g * 2 * Math.PI; c.copy(LATON);
+    const j = i % n, [R, y] = lv[j], g = Math.floor(i / n) / K, th = g * 2 * Math.PI; c.copy(b.casco ? C(b.casco) : LATON);
     if (j < lb.length) { if (R < F - 0.002) c.copy(fulm); else if (R < F + 0.005) c.copy(OSCURO); const f = R > 1e-6 ? Math.min(0.46, (R / r) * 0.46) / R : 0; uv.setXY(i, 0.25 + P.getZ(i) * f * 0.5, 0.5 - P.getX(i) * f); }
     else {
       if (b.recocido) { const w = 0.05 * Math.sin(th * 2 + 1) + 0.03 * Math.sin(th * 5), t = S(hombro - 0.62 + w, hombro - 0.12 + w, y), a = Math.exp(-(((y - hombro + 0.42 - w) / 0.13) ** 2)); c.lerp(RECOCIDO, 0.55 * t).lerp(AZULADO, 0.4 * a); }
@@ -66,7 +66,7 @@ export function vestido(cal, b0, ligero = false) {
   // ---- Vaina ----
   const lv = denso(cantos(p.vaina), 0.12 * D), G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), N), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), R = Math.hypot(x, z), enBase = y < base + 0.045; c.copy(LATON);
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), R = Math.hypot(x, z), enBase = y < base + 0.045; c.copy(b.casco ? C(b.casco) : LATON);
     if (enBase && R < pr - 0.004) c.copy(fulm); else if (pr && enBase && R < pr * 1.09) c.copy(OSCURO);
     if (!enBase && y < base + 0.27 * (r / 0.49) && R < r - 0.02) c.multiplyScalar(0.62);        // fondo de la ranura del extractor
     if (y > boca - 0.012) c.multiplyScalar(0.55); col.set([c.r, c.g, c.b], i * 3);

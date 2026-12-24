@@ -195,30 +195,20 @@ function triggerSafety(x, y, z) {
 const triggerPin = (x, y, z) => { const az = Math.abs(z), r = Math.hypot(x - 7.8, y + 2.0); return smax(Math.max(r - 0.1, az - 0.335), -(Math.hypot(x - 7.8, y + 2.0, az - 0.36) - 0.055), 0.01); };
 
 /**
- * Selector de modo: solo el aspecto exterior, macizo. Bloque de lomo redondeado tras la corredera con un botón
- * transversal que se desliza de lado a lado; no tiene interior, ni piezas de unión, ni relación con ningún mecanismo.
+ * Selector fijo: solo el aspecto exterior, macizo. Bloque de lomo redondeado tras la corredera, sin botón ni piezas
+ * móviles; no tiene interior, ni piezas de unión, ni relación con ningún mecanismo.
  */
-const SEL_Y = 0.82, SEL_X = -0.5;
 const PS = profile([[0.03, 0.12, 0.02], [0.03, 1.98, 0.05], [-0.42, 1.94, 0.3], [-1.12, 1.5, 0.42], [-1.3, 1.2, 0.12], [-1.3, 0.3, 0.16], [-1.08, 0.12, 0.12]], 0.012, 0.6);
 export function selectorBody(x, y, z) {
-  const az = Math.abs(z), p = PS(x, y), paso = Math.hypot(x - SEL_X, y - SEL_Y), hondo = (h, m, k = 0.01) => { d = smax(d, -Math.max(m, -(d + h)), k); }; let d = extrude(p, z, 0.98, 0.1);
+  const az = Math.abs(z), p = PS(x, y), hondo = (h, m, k = 0.01) => { d = smax(d, -Math.max(m, -(d + h)), k); }; let d = extrude(p, z, 0.98, 0.1);
   d = smax(d, (az + (y - 1.98) * 0.8 - 0.84) * 0.78, 0.08); d = smax(d, (az - (x + 1.3) * 0.7 - 0.86) * 0.82, 0.08);      // hombros y esquinas traseras
   const piel = d; d = smin(d, Math.max(piel - 0.035, -0.1 - x, x - 0.03), 0.02);                                           // pestaña que apoya en la corredera
   hondo(0.05, Math.abs(x + 0.135) - 0.016);                                                                             // junta tras la pestaña
-  d = smin(d, Math.max(Math.abs(paso - 0.44) - 0.055, az - 1.02, 0.8 - az), 0.02);                                       // collar del botón
-  d = smax(d, -Math.max(paso - 0.385, 0.95 - az), 0.012); d = smax(d, -(paso - 0.32), 0.01);                             // asiento y canal visual
-  for (let i = 0; i < 24; i++) { const t = (i / 24) * 2 * Math.PI; if (Math.abs(paso - 0.46) < 0.12) d = smax(d, -Math.max(Math.hypot(x - SEL_X - Math.cos(t) * 0.5, y - SEL_Y - Math.sin(t) * 0.5) - 0.02, 0.96 - az), 0.006); }   // moleteado del collar
+  { const q = Math.max(Math.abs(x + 0.62) - 0.3, Math.abs(y - 0.86) - 0.46); hondo(0.028, Math.max(q, 0.6 - az), 0.015); hondo(0.045, Math.max(Math.abs(q + 0.012) - 0.01, 0.6 - az), 0.006); }   // panel liso rehundido en cada costado, con filete
   if (x < -1.05) { const q = Math.max(Math.abs(z) - 0.74, Math.abs(y - 0.79) - 0.24); hondo(0.03, q, 0.015); hondo(0.05, Math.abs(q + 0.012) - 0.01, 0.006); }   // panel rehundido del rótulo, con filete
   for (let i = 0; i < 6; i++) hondo(0.028, Math.max(Math.abs((x + 0.62) * 0.85 + (y - 1.8) * 0.45 + 0.2 - i * 0.08) - 0.015, az - 0.5, 1.4 - y), 0.008);         // estrías finas del lomo
   for (const [cx, cy] of [[-0.98, 0.38], [-0.95, 1.3]]) { const q = Math.hypot(x - cx, y - cy); hondo(0.03, Math.max(Math.abs(q - 0.085) - 0.014, 0.6 - az), 0.006); hondo(0.02, Math.max(q - 0.03, 0.6 - az), 0.006); }   // cabezas de adorno
   hondo(0.03, Math.max(Math.abs(z) - 0.012, y - 0.3), 0.008); hondo(0.022, Math.max(Math.abs(y - 0.3) - 0.012, 0.8 - az, x + 0.2), 0.008); return d;   // líneas de molde
-}
-/** Botón centrado, de puntas abombadas; la app lo desplaza a izquierda (automático) o derecha (ráfaga). */
-export function selectorPin(x, y, z) {
-  const az = Math.abs(z), r = Math.hypot(x - SEL_X, y - SEL_Y); let d = smax(r - 0.3, az - 1.0, 0.03);
-  d = smin(d, Math.max(Math.hypot(r, az - 0.96) - 0.28, 0.9 - az), 0.02);
-  for (const q of [0.93, 0.985]) d = smax(d, -Math.max(Math.abs(az - q) - 0.012, 0.275 - r), 0.008);
-  return smax(d, -Math.max(r - 0.05, 1.2 - az), 0.01);
 }
 
 function magazine(x, y, z) {
@@ -354,7 +344,6 @@ export const PARTS = [
   { id: 'mira_trasera', sdf: rearSight, b: [0.1, 1.45, 2.1, 2.9, -0.95, 0.95], cell: 0.018, tris: 6000, mat: 'acero_negro', dots: [dot(0.36, 2.5, 0.42, 0.1, -1), dot(0.36, 2.5, -0.42, 0.1, -1)] },
   { id: 'tapa', sdf: cover, b: [-0.12, 0.35, 0.1, 2.1, -0.85, 0.85], cell: 0.012, tris: 24000, mat: 'metal_coyote' },
   { id: 'selector', sdf: selectorBody, b: [-1.42, 0.15, 0, 2.15, -1.1, 1.1], cell: 0.014, tris: 38000, mat: 'metal_coyote',
-    extra: [{ nodo: 'selector_pasador', sdf: selectorPin, b: [-0.92, -0.08, 0.4, 1.24, -1.36, 1.36], cell: 0.012, tris: 14000, mat: 'metal_coyote' }],
     rotulos: [{ y: 0.79, z: 0, s: 0.13, ancho: 0.6, uv: [500, 1600, 560, 122] }] },
   { id: 'extractor', sdf: extractor, b: [4.85, 7.95, 1.05, 1.6, 0.9, 1.4], cell: 0.02, tris: 4000, mat: 'acero_negro' },
   { id: 'reten_izq', sdf: catchLever(-1), b: [4.65, 6.15, -0.95, 0.1, -1.75, -1.1], cell: 0.022, tris: 9000, mat: 'acero_negro' },

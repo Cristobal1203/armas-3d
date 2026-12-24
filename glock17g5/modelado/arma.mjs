@@ -6,7 +6,7 @@ import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { exterior } from '../../src/data/curvo.js';
 import { nucleo, extractor, muelle, hueco, TR, HU, EJE, cada, gatillo, seguro, MD, miraTra } from '../../glock18/modelado/arma.mjs';
 import { PS, ARC, tapa as tapaG6, tapaOptica, canon, RET, reten, boton, eje } from '../../glock17g6/modelado/arma.mjs';
-import { selectorBody, selectorPin } from '../../19x/modelado/arma.mjs';
+import { selectorBody } from '../../19x/modelado/arma.mjs';
 import { CARGADORES, INCL, ORIGEN, LOGO } from '../datos/arma.js';
 const CI = cos(INCL), SI = sin(INCL), Z9 = exterior('9mm') + 0.05, enMag = (x, y) => { const a = x - ORIGEN[0], b = y - ORIGEN[1]; return [a * CI - b * SI, -a * SI - b * CI]; };
 
@@ -67,7 +67,7 @@ const pasadores = (x, y, z) => { let d = 9; for (const [a, b, r] of EJES) { cons
 const guia = (x, y, z) => { let d = muelle(x, y, z); d = min(d, smax(cylX(x, y + 1.36, z, 18.2, 18.66, 0, 0, 0.36, 0.05), -(hypot(x - 18.72, y + 1.36, z) - 0.15), 0.01)); return d; };
 const miraDel = (x, y, z) => extrude(MD(x, y), z, 0.2, 0.03);
 // Selector: la misma forma que en la 19X, colocada tras esta corredera
-const SY = 1.2, SEL = [-0.5, 0.82 - SY];
+const SY = 1.2;
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), T = 'acero_negro', N = 'polimero_negro', S = 'tenifer', g = 'grabado_fino', plano = (x, y, z, w, h, r) => ({ mat: 'punto_blanco', plano: { x, y, z, w, h, r } }), fino = { peso: 400 };
 export const PARTS = [
@@ -78,7 +78,7 @@ export const PARTS = [
   C('muelle', guia, [9.6, 18.75, -1.85, -0.85, -0.5, 0.5], 0.022, 17000, 'acero_claro'), C('nucleo', nucleo, [0.8, 5.3, -1.85, -1.1, -0.85, 0.85], 0.03, 5000, N),
   C('gatillo', gatillo, [6.8, 8.25, -5.25, -2.7, -0.45, 0.45], 0.015, 22000, 'polimero_liso', { extra: [{ nodo: 'gatillo_seguro', pivote: [...EJE, 0], sdf: seguro, b: [-0.2, 0.75, -1.3, 0.6, -0.16, 0.16], cell: 0.012, tris: 12000, mat: 'polimero_liso' }, { sdf: eje(EJE, 0.1, 0.345), b: [7.4, 7.7, -3.7, -3.4, -0.4, 0.4], cell: 0.014, tris: 1500, mat: 'acero_claro' }] }),
   C('tapa', tapa, [-0.12, 0.2, -1.2, 0.75, -0.9, 0.9], 0.012, 26000, S), C('extractor', extractor, [5.55, 7.8, 0.2, 0.7, 0.85, 1.35], 0.016, 5000, T),
-  C('selector', (x, y, z) => selectorBody(x, y + SY, z), [-1.42, 0.15, -SY, 2.15 - SY, -1.1, 1.1], 0.014, 38000, S, { decals: [rot('GLOCK', 0, 0.79 - SY, 1.2, 0.26, 1, 'pintura', { cara: 'atras', peso: 900 })], extra: [{ nodo: 'selector_pasador', pivote: [...SEL, 0], sdf: (x, y, z) => selectorPin(x + SEL[0], y + SEL[1] + SY, z), b: [-0.42, 0.42, -0.42, 0.42, -1.36, 1.36], cell: 0.012, tris: 14000, mat: S }] }),
+  C('selector', (x, y, z) => selectorBody(x, y + SY, z), [-1.42, 0.15, -SY, 2.15 - SY, -1.1, 1.1], 0.014, 38000, S, { decals: [rot('GLOCK', 0, 0.79 - SY, 1.2, 0.26, 1, 'pintura', { cara: 'atras', peso: 900 })] }),
   C('reten', reten, [4.7, 6.0, -1.95, -0.95, -1.62, 1.62], 0.018, 14000, T), C('palanca', palanca, [9.3, 10.2, -2.5, -1.25, -1.45, 1.45], 0.02, 8000, T), C('boton', boton, [4.7, 6.1, -5.1, -3.9, -1.75, -0.85], 0.016, 12000, N), C('pasadores', pasadores, [1.6, 8.2, -4.05, -1.9, -1.5, 1.5], 0.022, 6000, T),
   C('mira_delantera', miraDel, [17.2, 18.3, 0.95, 1.55, -0.3, 0.3], 0.015, 4000, N, { extra: [plano(17.45, 1.24, 0, 0.2, 0.2, 1)] }),
   C('mira_trasera', miraTra, [0.7, 2, 0.95, 1.65, -0.95, 0.95], 0.016, 8000, N, { extra: [plano(0.99, 1.165, 0, 0.5, 0.045, 0), plano(0.985, 1.32, 0.225, 0.045, 0.3, 0), plano(0.985, 1.32, -0.225, 0.045, 0.3, 0)] }),

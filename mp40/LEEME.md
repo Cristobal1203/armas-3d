@@ -22,6 +22,8 @@ Todo sale de `abierto: true` en sus datos.
 - De 32, con nervios. Es el que lleva puesto
 - De 32, liso, como los primeros
 
+Detalle, de fotos del real: cuello soldado más grueso, dos nervios hasta el pie y un testigo en el dorso.
+
 ## Munición
 
 - 124 gr encamisada, ≈ 400 m/s

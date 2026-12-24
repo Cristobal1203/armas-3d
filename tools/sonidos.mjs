@@ -76,6 +76,10 @@ ARMAS.beretta93r = { ...M1911, vacio: [['m9dry', 0, 0.18]], meter: [['berr', 4.5
 ARMAS.colt1911 = { ...M1911, disparo_45acp: [[['c45a', 1.53, 0.95, 1], ['c45b', 0.93, 0.5, 0.45]]] };
 // MP40: sin grabaciones libres verificadas; disparo de otro subfusil de 9 mm a cerrojo abierto (Carl Gustav M45) y manejo de armas parecidas
 ARMAS.mp40 = { boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]], reten: [['s1911', 391.44, 0.07]], disparo_9mm: [[['m45a', 2.24, 0.75, 1]]], disparo_9mm_auto: [[['m45a', 2.24, 0.3, 1]]] };
+// Walther PPK, un disparo por calibre: .380, .22 y 7,65 de pistolas reales de esos calibres; el 6,35, sin grabación libre, se saca del 7,65
+{ const { reten: _r, ...M } = M1911; ARMAS.ppk = { ...M, vacio: [['p38dry', 0, 0.16]], disparo_380: [[['berb', 4.41, 0.33, 1]]], disparo_32acp: [[['mau', 0.66, 0.6, 1]]], disparo_22lr: [[['r22', 0.48, 0.7, 1]]], disparo_25acp: [[['mau', 0.66, 0.22, 1], ['r22', 0.48, 0.4, 0.5]]] }; }
+// AK-47 y Draco: disparos de un AK-47 y un SKS reales de 7,62×39; el manejo, de otras armas largas
+{ const { disparo_556, disparo_556_auto, boton, ...MANEJO_L } = ARMAS.m4a1, B = { ...MANEJO_L, boton: [['s1911', 40.2, 0.1]], vacio: [['arh', 57, 0.1], ['bandry', 0.01, 0.09]] }; ARMAS.ak47 = { ...B, disparo_762x39: [[['c_28p', 3.26, 0.95, 1], ['c_31p', 4.4, 0.7, 0.3]]], disparo_762x39_auto: [[['c_28p', 3.26, 0.24, 1], ['c_31p', 4.4, 0.16, 0.3]]] }; ARMAS.draco = { ...B, disparo_762x39: [[['c_28p', 9.16, 0.8, 1], ['u_14p', 3.58, 0.6, 0.6]]] }; }
 /** Un trozo que empieza 2 ms antes del primer golpe, sin graves de manipulación y con final suave. */
 function trozo([n, t, dur], disparo) {
   const x = graba(n), a = Math.max(0, Math.round(t * SR)), len = Math.round((dur + 0.03) * SR), s = new Float32Array(len), k = Math.exp((-2 * Math.PI * (disparo ? 35 : 110)) / SR); let y = 0, u = x[a] ?? 0, p = 0;

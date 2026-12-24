@@ -4,11 +4,11 @@ const MF = F('modernfirearms.net'), OC = F('Folleto de la 93R'), WI = F('Wikiped
 const E = 1;
 /** Inclinación de la empuñadura y punto donde empiezan los labios del cargador. */
 export const INCL = 0.3, ORIGEN = [3.95, -0.95];
-const M = { cal: '9mm', R: 4000, e: 'pv', liso: true, sesgo: 0.12, mat: 'pavon_b', matLabios: 'acero_negro', acabado: AC, claro: false, matBase: 'pavon_b', placa: 'placa_9mm', elevador: 'elevador_b', base: 'base_b', tope: 0.72 };
+const M = { cal: '9mm', R: 4000, e: 'pv', beretta: true, sesgo: 0.12, mat: 'pavon_b', matLabios: 'acero_negro', acabado: AC, claro: false, matBase: 'pavon_b', placa: 'placa_9mm', elevador: 'elevador_b', base: 'base_b', tope: 0.72 };
 M.piezas = { cuerpo: { texto: 'Tubo de acero pavonado con un pliegue a cada lado y agujeros en el dorso cada cinco cartuchos.', funcion: 'Aloja los cartuchos en dos columnas alternas. Por los agujeros se ven los que quedan.' }, base: { nombre: 'Base', acabado: AC, texto: 'Zapata con el frente saliente.', datos: [['Nombre en inglés', 'Floor plate'], FO] } };
 const dato = (n, o) => [['Capacidad', String(n)], ['Calibre', '9×19 mm'], ['Patrón', 'El de la Beretta 92'], ['Columnas', '2, alternas'], ...o];
 export const CARGADORES = [
-  mag({ ...M, id: 'b_20', nombre: 'De 20, de serie', cap: 20, L: 13.9, cuerpo: 'b_cuerpo_20', texto: 'El propio de la 93R: asoma bajo la empuñadura, como en tus fotos.', datos: dato(20, [['Marca', 'Beretta'], MF]) }),
+  mag({ ...M, id: 'b_20', nombre: 'De 20, de serie', cap: 20, L: 13.9, manga: true, base: 'b_manga', cuerpo: 'b_cuerpo_20', texto: 'El propio de la 93R: asoma bajo la empuñadura, como en tus fotos.', datos: dato(20, [['Marca', 'Beretta'], MF]) }),
   mag({ ...M, id: 'b_15', nombre: 'De 15, a ras', cap: 15, L: 11.5, cuerpo: 'b_cuerpo_15', texto: 'El de la Beretta 92, que también le sirve. Queda a ras de la empuñadura.', datos: dato(15, [['Marca', 'Beretta'], WI]) }),
   mag({ ...M, id: 'b_30', nombre: 'De 30, largo', cap: 30, L: 18.8, cuerpo: 'b_cuerpo_30', texto: 'Cargador largo de Beretta, compartido con la 92 y la carabina CX4.', datos: dato(30, [['Marca', 'Beretta'], WI]) }),
 ];

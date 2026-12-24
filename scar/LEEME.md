@@ -16,6 +16,8 @@ Maqueta visual, no funcional. Fusil modular en arena y coyote, medido sobre la p
 - 5,56 de 30: El de la SCAR-L: curvo, con la norma STANAG, en tono arena.
 - .300 Blackout de 30: El mismo cuerpo que el de 5,56, con cartuchos .300 Blackout.
 
+Detalle, de fotos del real: canales a todo lo largo y cuello negro sobre el cuerpo arena, que queda oculto en el brocal.
+
 ## Munición
 
 - 5,56×45 mm, M855 de 62 gr, ≈ 905 m/s

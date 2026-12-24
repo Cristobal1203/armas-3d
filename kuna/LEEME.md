@@ -13,6 +13,8 @@ Maqueta visual, no funcional. Apoyo plegable, dos visores, silenciador y accesor
 - .40 S&W de 30
 - .40 S&W de 10
 
+Detalle, de fotos del real: escalones en el dorso, bajo los labios, y costillas en el cuerpo translúcido.
+
 ## Accesorios
 
 - Visor: Aimpoint ACRO, Holosun AEMS, Sin visor

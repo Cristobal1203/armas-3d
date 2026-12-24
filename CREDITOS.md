@@ -29,6 +29,9 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [CMMG Banshee Mk4 300BLK Dry Fire](https://freesound.org/people/smill.and.welson/sounds/698423/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Percutor en seco de las armas largas. Recortado y filtrado |
 | [P38 Dry Fire](https://freesound.org/people/smill.and.welson/sounds/699773/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Percutor en seco de la Five-seveN. Recortado y filtrado |
 | [M9](https://freesound.org/people/DarkShroom/sounds/645317/) | DarkShroom | CC0 | Percutor en seco de la Beretta 93R |
+| [Pistol, Mauser 7.65](https://freesound.org/people/YleArkisto/sounds/320135/) | YleArkisto | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la Walther PPK en 7,65 mm. Recortado, filtrado y mezclado |
+
+De la misma Free Firearm Sound Library salen también el 9 mm corto de la PPK (una Bersa), su .22 LR (una Ruger) y los disparos del AK-47 y del Draco (un AK-47 y un SKS reales de 7,62×39). El 6,35 de la PPK no tiene grabación libre: se obtiene del 7,65 y del .22. El manejo del AK-47 y del Draco es de otras armas largas.
 
 No hay grabación libre de una Glock 18: la 18C suena con disparos reales de una Glock 17, que comparte calibre, más cortos y secos en automático.
 
@@ -54,6 +57,7 @@ Son marcas registradas de sus propietarios. Se usan solo para identificar al fab
 | Colt | [Colt logo.svg](https://commons.wikimedia.org/wiki/File:Colt_logo.svg) | Dominio público |
 | Barrett | [Barrett Firearms Manufacturing logo.svg](https://commons.wikimedia.org/wiki/File:Barrett_Firearms_Manufacturing_logo.svg) | Dominio público |
 | Springfield Armory | [Springfield Armory Inc logo.svg](https://en.wikipedia.org/wiki/File:Springfield_Armory_Inc_logo.svg), sin la bandera | Dominio público |
+| Walther | [Walther arms.svg](https://commons.wikimedia.org/wiki/File:Walther_arms.svg) | Dominio público |
 | FN | [FN Logo.png](https://commons.wikimedia.org/wiki/File:FN_Logo.png), pasado a vectores | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es) |
 | Taran Tactical, Kimber, Staccato y CZ | Las marcas que ya llevan los modelos, dibujadas para este proyecto | — |
 | DWM (Luger) | Las iniciales del fabricante; no es su monograma histórico | — |

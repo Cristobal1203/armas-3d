@@ -18,7 +18,7 @@ export const PART_DATA = [
   { id: 'mira_delantera', nombre: 'Mira delantera', grupo: 'Miras', acabado: 'Acero negro', texto: 'Bloque pequeño con un punto verde y aro blanco.', explode: [0, 8, 0], mesa: [13.5, 19.5, 0.5] },
   { id: 'mira_trasera', nombre: 'Mira trasera', grupo: 'Miras', acabado: 'Acero negro', texto: 'Bloque ancho con muesca central y dos puntos.', explode: [0, 8, 0], mesa: [-11, 17, -0.4] },
   { id: 'tapa', nombre: 'Tapa posterior', grupo: 'Exterior', acabado: 'Coyote, como la corredera', texto: 'Placa que cierra el extremo trasero de la corredera.', explode: [-2.4, 6.4, 0], mesa: [-15, 18.5, 0.8] },
-  { id: 'selector', nombre: 'Selector de modo', grupo: 'Accesorios', acabado: 'Metal coyote satinado', texto: 'Bloque coyote tras la corredera, con «GLOCK» en blanco. Su botón asoma a la izquierda en automático y a la derecha en ráfaga de 3. Es macizo, solo visual.', explode: [-6.2, 6.4, 0], mesa: [-9.5, 20.5, 0.5] },
+  { id: 'selector', nombre: 'Selector fijo', grupo: 'Accesorios', acabado: 'Metal coyote satinado', texto: 'Bloque coyote tras la corredera, con «GLOCK» en blanco. Es liso, sin botón ni partes móviles. Es macizo, solo visual.', explode: [-6.2, 6.4, 0], mesa: [-9.5, 20.5, 0.5] },
   { id: 'extractor', nombre: 'Lámina lateral', grupo: 'Controles', acabado: 'Acero negro', texto: 'Tira oscura situada detrás de la ventana de la corredera.', explode: [0, 6.4, 3], mesa: [-20, 19, 0.2] },
   { id: 'linterna', nombre: 'Linterna', grupo: 'Accesorios', acabado: 'Metal coyote y negro', texto: 'Linterna compacta tipo TLR-7 A bajo el cañón, con cabezal negro, tornillo lateral y pulsadores traseros.', explode: [2.6, -2.6, 0], mesa: [33.5, 19.5, 0.35] },
   { id: 'visor', nombre: 'Visor réflex', grupo: 'Accesorios', acabado: 'Aluminio negro y vidrio', texto: 'Visor de ventana abierta tipo Holosun HS507C, con nervios, botones laterales y punto rojo.', explode: [0, 8.4, 0], mesa: [-34, 20, 0.3] },
@@ -28,5 +28,5 @@ for (const p of PART_DATA) Object.assign(p, INFO[p.id]);
 // En «Aprendiz» estas piezas ya aparecen colocadas.
 export const PRECOLOCADAS = ['selector', 'reten_izq', 'reten_der', 'palanca', 'boton', 'extractor', 'tapa', 'nucleo', 'anilla', 'gatillo', 'lomo'];
 
-/** Posiciones del selector, vistas desde atrás: desplazamiento lateral del pasador (izquierda negativa). */
-export const MODOS = { auto: { nombre: 'Automático', lado: -0.24 }, rafaga: { nombre: 'Ráfaga de 3', lado: 0.24 } };
+/** El selector es fijo: siempre automático. Quitándolo, un tiro por pulsación. */
+export const MODOS = { auto: { nombre: 'Automático' } };

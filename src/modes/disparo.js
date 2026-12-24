@@ -90,7 +90,7 @@ export class Disparo {
   get boca() { return this.app.equipo.silenciado ? LARGA : BOCA; }
 
   apretar() {
-    const a = this.app; if (!a.tirando || this.pulsado || a.manos.ocupado) return; this.pulsado = true; if (a.sel) a.select(null);
+    const a = this.app; if (!a.tirando || this.pulsado || a.manos.ocupado) return; this.pulsado = true; this.hecho = false; if (a.sel) a.select(null);
     if (a.tiro === 'seguro') { sonido.gatillo(); return a.ui.aviso('Está en «Seguro». Cambia de modo con la tecla X.'); }
     if (this.fallo) { this.pendientes = 0; sonido.gatillo(); return a.ui.aviso(FALLOS[this.fallo.tipo].aviso, 6000); }
     if (ABIERTO) return this.#avanzar();
@@ -98,14 +98,19 @@ export class Disparo {
       this.pendientes = 0; if (!this.martillo) { sonido.vacio(); return a.ui.aviso(t); }
       if (a.recamara || this.abierta) { sonido.gatillo(); return a.ui.aviso(t); } // no hay caída: el martillo sigue atrás
       if (this.armado) { this.soltarMartillo(); sonido.vacio(); return a.ui.aviso(t); }
+      if (W.dobleAccion) { this.#doble(() => { this.soltarMartillo(); sonido.vacio(); }); return a.ui.aviso(t); }
       sonido.gatillo(); a.ui.aviso(`El martillo ya ha caído: en acción simple hay que tirar de la corredera para amartillarlo. ${t}`);
     };
     if (a.balas <= 0) return nada(a.conCargador ? 'Cargador vacío. Pulsa «Recargar» o la tecla C.' : 'Sin cargador y con la recámara vacía. Pulsa «Poner cargador» o la tecla V.'); // sin cargador, el cartucho de la recámara sí se dispara
     if (this.abierta) return nada(`Está abierta. Suelta ${CERROJO ? 'el cerrojo' : 'la corredera'} con la tecla B, pulsando el retén o tirando con el ratón.`);
     if (!a.recamara) return nada(`La recámara está vacía. Tira ${CERROJO ? 'del cerrojo' : 'de la corredera'} para cargar el primero (tecla B).`);
+    if (W.dobleAccion && !this.armado && !this.pendientes) return this.#doble(() => this.#suelta());
     if (this.martillo && !this.armado && !this.pendientes) { sonido.gatillo(); return a.ui.aviso(`El martillo está abajo: échalo atrás con el ratón o la tecla K, o tira de la corredera.`); }
-    if (!this.pendientes) { sonido.gatillo(); this.pendientes = TIRO[a.tiro].tiros; this.serie = 0; this.espera = Math.max(0, this.espera); }
+    this.#suelta();
   }
+  #suelta() { if (!this.pendientes) { sonido.gatillo(); this.pendientes = TIRO[this.app.tiro].tiros; this.serie = 0; this.espera = Math.max(0, this.espera); } }
+  /** Doble acción: el propio gatillo levanta el martillo abajo antes de soltarlo. */
+  #doble(luego) { tween(0.13, (k) => this.llevarMartillo(k, true), { key: 'martillo', easing: ease.inOut, onDone: () => { this.llevarMartillo(1, true); luego(); } }); }
   /** Cerrojo abierto: el gatillo lo suelta, y avanza empujando un cartucho si lo hay. */
   #avanzar() {
     const a = this.app; if (!this.abierta) { sonido.gatillo(); return a.ui.aviso('El cerrojo está delante: tira de la palanca hacia atrás para montarla (tecla B).'); }
@@ -146,7 +151,7 @@ export class Disparo {
   /** Al moverla a mano se oyen los carriles, según la velocidad. */
   #roza(d) { const n = performance.now(), v = Math.abs(d - this.corrida) / Math.max(4, n - (this.tRoce ?? 0)); this.tRoce = n; this.via = (this.via ?? 0) + Math.abs(d - this.corrida); if (this.via > 0.42 && n - (this.uRoce ?? 0) > 45) { this.via = 0; this.uRoce = n; sonido.riel(Math.min(1, v * 45)); } }
   /** Acción simple: la corredera echa el martillo atrás y ahí se queda hasta apretar el gatillo. */
-  amartillar() { cancel('martillo'); this.armado = true; this.caido = 1; this.#martillo(this.corrida || 0); }
+  amartillar() { if (W.desamartilla && this.app.modo === 'seguro') return this.llevarMartillo(0); cancel('martillo'); this.armado = true; this.caido = 1; this.#martillo(this.corrida || 0); }
   /** Cae de golpe al apretar el gatillo; `caido`: lo que le queda por bajar. */
   soltarMartillo() { if (!this.martillo || !this.armado) return; this.armado = false; tween(0.03, (k) => { this.caido = 1 - k; this.#martillo(this.corrida || 0); }, { key: 'martillo', easing: (t) => t * t }); }
   /** A mano, con el seguro puesto: `k` = 1 atrás, 0 abajo. No golpea ni dispara. */
@@ -166,7 +171,7 @@ export class Disparo {
   #talla(g) { const e = W.vaina, [v, b] = g.children.map((o) => { o.geometry.boundingBox ?? o.geometry.computeBoundingBox(); return o.geometry.boundingBox; }); return { e, base: -v.min.y * e, r: v.max.x * e }; }
   /** Lo que hay en la recámara sale pegado al cierre por la base: la vaina vacía tras un tiro, o el cartucho entero al tirar a mano. Al final gira hacia la ventana. */
   #extrae(d, mano) {
-    const T = this.app.manos?.tiron, tiro = this.t >= 0 && !this.expulsada && !this.falla, entera = !tiro && !!mano && !!T && !T.abierta && !T.expulso && !this.fallo && !!this.app.recamara, g = this.saca;
+    const T = this.app.manos?.tiron, tiro = this.t >= 0 && !this.expulsada && !this.falla, entera = !tiro && !!mano && !!T && !T.abierta && !T.expulso && !T.vacio && !this.fallo && !!this.app.recamara, g = this.saca;
     if (d <= 1e-3 || (!tiro && !entera)) { g.visible = false; return; } this.#ponSaca(d, entera);
   }
   /** Retroceso en el que el eyector lanza la vaina: con `eyector`, al quedar centrada en la ventana fija del cajón; si no, al final. */
@@ -221,7 +226,7 @@ export class Disparo {
 
   #tiro(retraso) {
     const falla = this.#sorteo(); if (ABIERTO) { this.app.perder(); this.t = -1; this.va = this.mitad = false; this.correr(0); } if (this.martillo) { this.armado = true; this.soltarMartillo(); } if (falla === 'percusion') return this.#atascar(falla);
-    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas && ABIERTO) this.pendientes = 0; else if (!app.balas) { this.pendientes = 0; this.ultima = true; /* también sin cargador: en el juego se queda atrás */ if (!app.conCargador) app.ui.aviso(`Era el cartucho de la recámara: ${CERROJO ? 'el cerrojo' : 'la corredera'} queda atrás. Pon un cargador (tecla V) y ${CERROJO ? 'suéltalo' : 'suéltala'} con la tecla B.`); } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
+    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas && ABIERTO) this.pendientes = 0; else if (!app.balas) { this.pendientes = 0; this.ultima = !W.cierraVacia; /* también sin cargador: en el juego se queda atrás */ if (!app.conCargador) app.ui.aviso(W.cierraVacia ? 'Era el cartucho de la recámara. Pon un cargador (tecla V) y tira del cerrojo (tecla B).' : `Era el cartucho de la recámara: ${CERROJO ? 'el cerrojo' : 'la corredera'} queda atrás. Pon un cargador (tecla V) y ${CERROJO ? 'suéltalo' : 'suéltala'} con la tecla B.`); } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
     const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calma) { this.giro.v += g * (0.92 + Math.random() * 0.16); this.atras.v += g * 4.5; this.lado.v += (Math.random() - 0.4) * g * 0.3; this.temblor = m.golpe > 0.5 ? 1 : 0.35; }
     this.calor = Math.min(1, this.calor + 0.12); const sil = app.equipo.silenciado;
     if (app.cfg.destello && !calma && !sil) { this.brillo = m.golpe > 0.5 ? 1 : 0.4; this.fuego.material.rotation = Math.random() * 6.3; this.tam = (2.6 + Math.random() ** 2 * 4) * (m.golpe > 0.5 ? 1 : 0.5); /* cada fogonazo es distinto; la mayoría, pequeños */ }

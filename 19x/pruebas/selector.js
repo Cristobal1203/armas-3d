@@ -1,11 +1,8 @@
-// Comprueba el selector: botones, tecla X, clic sobre la pieza y deslizamiento real del pasador (consola de `npm run dev`).
+// Comprueba el selector fijo: siempre automático, sin partes móviles, y semiautomático al quitarlo (consola de `npm run dev`).
 (async () => {
-  window.app.cfg.fallos = 'nunca'; const a = window.app, R = {}, w = (ms) => new Promise((r) => setTimeout(r, ms)), lado = () => +a.pasador.position.z.toFixed(2);
-  a.exhibicion(); await w(1300);
-  for (const [k, g] of [['auto', -0.24], ['rafaga', 0.24]]) { document.querySelector(`[data-modo-tiro=${k}]`).click(); await w(1300); R[k] = a.modo === k && lado() === g && document.querySelector(`[data-modo-tiro=${k}]`).getAttribute('aria-pressed') === 'true'; }
-  dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); await w(1300); R.tecla = a.modo === 'auto' && lado() === -0.24;
-  const p = a.parts.get('selector').world().project(a.stage.camera), o = { clientX: (p.x * 0.5 + 0.5) * innerWidth, clientY: (0.5 - p.y * 0.5) * innerHeight, bubbles: true, button: 0, pointerId: 1 };
-  a.canvas.dispatchEvent(new PointerEvent('pointerdown', o)); a.canvas.dispatchEvent(new PointerEvent('pointerup', o)); await w(900); R.clic = a.modo === 'rafaga' && lado() === 0.24; R.dosModos = document.querySelectorAll('[data-modo-tiro]').length === 2;
-  a.despiece(); await w(1500); document.querySelector('[data-modo-tiro=auto]').click(); await w(900); R.despiece = lado() === -0.24;
-  R.mal = Object.entries(R).filter(([, v]) => v === false).map(([k]) => k); return R;
+  const a = window.app, R = {}, st = a.stage, D = a.disparo; a.cfg.manual = true; a.cfg.fallos = 'nunca'; st.renderer.setAnimationLoop(null); const paso = (n = 1) => { for (let i = 0; i < n; i++) { a.last = performance.now() - 16; a.frame(); } }, tecla = (k) => dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })), tira = (n) => { const t = D.total; D.apretar(); paso(n); D.soltar(); paso(80); return D.total - t; };
+  a.exhibicion(); a.auto = false; paso(130); const S = a.parts.get('selector'); R.fijo = !a.pasador && !document.querySelector('[data-modo-tiro]') && document.querySelector('#fijo')?.textContent === 'Automático' && a.tiro === 'auto';
+  tecla('x'); paso(10); R.sigueAuto = a.modo === 'auto'; R.seguido = tira(40) > 5; document.querySelector('[data-c=selector]').click(); paso(80); R.quitado = !S.root.visible && a.tiro === 'semi' && !!document.querySelector('#semi');
+  a.recargar(); paso(200); if (!a.recamara) { a.manos.montar(); paso(80); } R.semi = tira(40) === 1; tecla('z'); paso(80); R.puesto = S.root.visible && a.tiro === 'auto'; a.despiece(); paso(120); R.despiece = S.root.visible;
+  st.renderer.setAnimationLoop(() => a.frame()); a.cfg.manual = false; R.mal = Object.entries(R).filter(([, v]) => v === false).map(([k]) => k); return R;
 })()

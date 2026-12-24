@@ -13,6 +13,7 @@ export const CARTUCHOS = {
   // hu: media profundidad del cargador; k: tamaño de labios y relieves
   '57': { r: 0.397, largo: 4.05, nombre: '5,7×28 mm', hu: 2.35 }, '50bmg': { r: 1.021, largo: 13.84, nombre: '.50 BMG', hu: 7.9, k: 2 }, '416': { r: 1.021, largo: 11.81, nombre: '.416 Barrett', hu: 7.9, k: 2 },
   '556': { r: 0.479, largo: 5.74, nombre: '5,56×45 mm', hu: 3.12 }, '300blk': { r: 0.4775, largo: 5.74, nombre: '.300 Blackout', hu: 3.12 },
+  '762x39': { r: 0.5675, largo: 5.6, nombre: '7,62×39 mm', hu: 3.05 },
   '762': { r: 0.598, largo: 7.11, nombre: '7,62×51 mm', hu: 3.95 }, '65cm': { r: 0.598, largo: 7.18, nombre: '6,5 Creedmoor', hu: 3.95 },
 };
 /** Punto del eje y su inclinación a una profundidad `s`, desplazado `u` hacia delante. */
@@ -43,14 +44,14 @@ export const enTorre = (c, n) => (c.zs ? Math.min(n, c.torre ?? TORRE) : n);
 export function cartuchosDe(o0) {
   const c = deTubo(o0), sube = CARTUCHOS[c.cal].nariz ?? 0, pon = ([s, z]) => { const q = doblar(c.R, s, 0); return { ...q, a: q.a + sube, z, s }; }; if (!c.zs) return columna(c.cal, c.cap).map(pon);
   const out = columna(c.cal, c.torre ?? TORRE).map(pon), o = doblar(c.R, hondoTambor(c)), { r } = CARTUCHOS[c.cal], por = c.zs.map(() => []);
-  c.zs.forEach((zc, k) => { for (const A of TAMBOR.aros) { const n = caben(r, A); for (let i = 0; i < n; i++) { const t = Math.PI / 2 + (zc > 0 ? -1 : 1) * (i / n) * 2 * Math.PI, w = A * Math.sin(t); por[k].push({ x: o.x - w * Math.sin(o.a), y: o.y + w * Math.cos(o.a), z: zc + A * Math.cos(t), a: o.a }); } } });
+  c.zs.forEach((zc, k) => { for (const A of c.aros ?? TAMBOR.aros) { const n = caben(r, A); for (let i = 0; i < n; i++) { const t = Math.PI / 2 + (zc > 0 ? -1 : 1) * (i / n) * 2 * Math.PI, w = A * Math.sin(t); por[k].push({ x: o.x - w * Math.sin(o.a), y: o.y + w * Math.cos(o.a), z: zc + A * Math.cos(t), a: o.a }); } } });
   for (let i = 0; out.length < c.cap; i++) out.push(por[i % por.length][Math.floor(i / por.length)]); return out;
 }
 /** Profundidad del elevador y extremos del muelle con `n` cartuchos en la columna. */
 export function reposo(o0, n) { const c = deTubo(o0), k = enTorre(c, n), l = columna(c.cal, k), s = k ? l[k - 1][0] + CARTUCHOS[c.cal].r : 0.42; return { s, arriba: s + 0.72 * kk(c.cal), abajo: c.zs ? (c.tinte ? hondoTambor(c) - TAMBOR.aros[0] - 0.75 : c.L + 2.4) : c.L - 0.08 - (c.pie ?? 0.16) }; }
 export const espiras = (c) => 7 + Math.round(c.L * 0.55);
 /** Cuánto baja el cargador respecto a su origen. */
-export const fondo = (c) => (c.zs ? hondoTambor(c) + TAMBOR.r + 0.4 : -doblar(c.R, c.L + (c.alto ?? 1.1), -hu(c.tubo ?? c.cal)).y + 0.3);
+export const fondo = (c) => (c.zs ? hondoTambor(c) + (c.radio ?? TAMBOR.r) + 0.4 : -doblar(c.R, c.L + (c.alto ?? 1.1), -hu(c.tubo ?? c.cal)).y + 0.3);
 /** Malla del muelle, que sigue la curva del cuerpo. */
 export function helice(o0, s0, s1, forma = (u) => u, S = 26, N = 7, g = 0.055 * kk(o0.cal)) {
   const c = deTubo(o0), V = espiras(c), M = V * S, pos = new Float32Array((M + 1) * N * 3), nor = new Float32Array(pos.length), idx = new Uint32Array(M * N * 6), pot = (x) => Math.sign(x) * Math.abs(x) ** 0.6, hz = medio(c.cal, 9) - 0.14, hx = hu(c.cal) - 0.45;
@@ -68,6 +69,7 @@ const FINAS = {
   '300blk': { R1: 9.6, R: 1.14, f: 0.45, E1: 8.43, e: 0.76, E: 3.15, P1: 9.6, L1: 27.2, P2: 9.16, L2: 28, H: 8.48, L3: 34.75, G: 7.82, F: 4.45, r1: 0.16, r2: 0.26 },
   '762': { R1: 12.01, R: 1.37, f: 0.46, E1: 10.39, e: 1.4, E: 3.85, P1: 11.94, L1: 39.62, P2: 11.53, L2: 43.48, H: 8.72, L3: 51.18, G: 7.82, F: 5.33, r1: 0.6, r2: 0.45 },
   '65cm': { R1: 12.01, R: 1.37, f: 0.38, E1: 10.39, e: 1.4, E: 3.84, P1: 11.95, L1: 37.84, P2: 11.74, L2: 41.52, H: 7.49, L3: 48.77, G: 6.72, F: 5.33, r1: 0.85, r2: 0.25 },
+  '762x39': { R1: 11.35, R: 1.5, f: 0.4, E1: 9.56, e: 0.95, E: 3.1, P1: 11.25, L1: 30.5, P2: 10.07, L2: 33, H: 8.6, L3: 38.7, G: 7.9, F: 5.5, r1: 0.5, r2: 0.35 },
   '57': { R1: 7.8, R: 1.14, f: 0.3, E1: 6.6, e: 0.9, E: 2.75, P1: 7.95, L1: 21.7, P2: 7.92, L2: 24.2, H: 6.38, L3: 28.9, G: 5.7, F: 4.45, r1: 0.3, r2: 0.3 },
   '50bmg': { R1: 20.42, R: 2.11, f: 0.8, E1: 17.27, e: 2.6, E: 6.6, P1: 20.42, L1: 76.35, P2: 18.14, L2: 83.3, H: 14.22, L3: 99.31, G: 12.98, F: 8, r1: 1.2, r2: 1.2 },
   '416': { R1: 20.42, R: 2.11, f: 0.8, E1: 17.27, e: 2.6, E: 6.6, P1: 20.4, L1: 62.5, P2: 18.54, L2: 69.5, H: 11.63, L3: 83.06, G: 10.57, F: 8, r1: 1.2, r2: 1 },

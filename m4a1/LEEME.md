@@ -14,6 +14,8 @@ Maqueta visual, no funcional. Carabina con guardamanos de carriles, culata desli
 - PMAG de 30 con ventana: De polímero, con una ventana a cada lado para ver cuántos cartuchos quedan.
 - PMAG de 40: El mismo cuerpo, más largo: diez cartuchos más.
 
+Detalle de los de Magpul, de fotos del real: marcos en relieve, panel de puntos abajo y franjas en frente y dorso.
+
 ## Munición
 
 - 5,56×45 mm, M855 de 62 gr, ≈ 905 m/s

@@ -26,7 +26,7 @@ const PIEZAS = [
   pieza('nucleo', 'Núcleo visual', 'Interior simplificado', PO, 'Bloque abstracto que rellena el interior.', 'Relleno del juego: ocupa un lugar sin reproducir ningún mecanismo.', [['En el arma real', 'No existe como pieza']], [-4, 1.4, 0], { sym: ['y'] }),
   pieza('gatillo', 'Gatillo', 'Controles', PO, 'Curvo, con la lengüeta del seguro en el centro. Púlsalo en exhibición para disparar.', 'La lengüeta impide que avance si no se aprieta por el centro.', [['Nombre en inglés', 'Trigger, Safe Action'], G], [1.8, -2.6, 4.2]),
   pieza('tapa', 'Placa trasera', 'Exterior', AC, 'De techo redondeado, con la cara en dos planos y los recortes de abajo. Se ve al quitar el selector.', 'Cierra la corredera por detrás.', [['Nombre en inglés', 'Slide cover plate'], FO], [-4.2, 1.2, 0]),
-  pieza('selector', 'Selector de modo', 'Accesorios', AC, 'Bloque negro tras la corredera, con «GLOCK» en blanco. Su botón asoma a la izquierda en automático y a la derecha en ráfaga de 3. Es macizo, solo visual.', 'Elige cómo dispara el juego. Si lo quitas, dispara un tiro por pulsación.', [['Tipo', 'Accesorio del juego, solo con el aspecto exterior'], ['La 17 real', 'Es semiautomática y no lleva selector'], ['Interior', 'Macizo, sin mecanismo']], [-7.4, 5.2, 0]),
+  pieza('selector', 'Selector fijo', 'Accesorios', AC, 'Bloque negro tras la corredera, con «GLOCK» en blanco. Es liso, sin botón ni partes móviles. Es macizo, solo visual.', 'Con él puesto, el juego dispara siempre en automático. Si lo quitas, dispara un tiro por pulsación.', [['Tipo', 'Accesorio del juego, solo con el aspecto exterior'], ['La 17 real', 'Es semiautomática y no lleva selector'], ['Interior', 'Macizo, sin mecanismo']], [-7.4, 5.2, 0]),
   pieza('extractor', 'Extractor', 'Exterior', AC, 'Lámina alargada junto a la ventana, en el lado derecho.', 'En el arma real sujeta la vaina por la base para sacarla de la recámara.', [['Nombre en inglés', 'Extractor']], [0, 1.4, 4.8]),
   pieza('reten', 'Retén a los dos lados', 'Controles', AC, 'Lengüeta estriada en cada lado del armazón.', 'Mantiene atrás la corredera al vaciarse el cargador. Se puede soltar con cualquier mano.', [['Nombre en inglés', 'Ambidextrous slide stop'], G], [-2.4, 0.4, -4.8]),
   pieza('palanca', 'Palanca de despiece', 'Controles', AC, 'Lengüeta dentada que asoma por los dos lados.', 'En el arma real permite separar la corredera. Aquí es decorativa.', [['Nombre en inglés', 'Slide lock'], FO], [3, 0.2, -4.8]),
@@ -39,7 +39,7 @@ const PIEZAS = [
 ];
 const mueve = ['corredera', 'placa_optica', 'tapa', 'selector', 'extractor', 'mira_delantera', 'mira_trasera'];
 export const GLOCK17G5 = {
-  id: 'glock17g5', titulo: 'Glock 17 Gen5', marca: 'Glock', lema: 'La quinta generación: frente recto, sin surcos para los dedos, y un selector negro que se quita y se pone.', modeloGLB: '/glock17g5/recursos/glock17g5.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, quitaSelector: true,
+  id: 'glock17g5', titulo: 'Glock 17 Gen5', marca: 'Glock', lema: 'La quinta generación: frente recto, sin surcos para los dedos, y un selector negro fijo que se quita y se pone.', modeloGLB: '/glock17g5/recursos/glock17g5.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, quitaSelector: true,
   piezas: PIEZAS, precolocadas: ['selector', 'nucleo', 'pasadores', 'reten', 'palanca', 'boton', 'gatillo', 'extractor', 'mira_delantera', 'mira_trasera', 'muelle'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'g5_17', bajo: -17.8, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -4.9, 0], origenMag: ORIGEN, lejos: 1.3, sube: subeCurvo(E, -0.95, -4.9), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },
@@ -48,7 +48,7 @@ export const GLOCK17G5 = {
     { id: 'nato', nombre: '124 gr NATO', tipo: 'fmj', golpe: 1.08, tono: 0.98, vol: 1.03, gr: 124, vel: 370, texto: 'La reglamentaria de muchos ejércitos.' },
     { id: 'hp', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.92, tono: 0.94, vol: 0.92, gr: 147, vel: 300, texto: 'Pesada y lenta: no llega a la velocidad del sonido.' },
   ] },
-  MODOS, modo: 'rafaga', TIRO: { semi: { tiros: 1, cadencia: 0.065, ciclo: 0.05, golpe: 2.4 }, rafaga: { tiros: 3, cadencia: 60 / 1200, ciclo: 0.047, golpe: 2 }, auto: { tiros: Infinity, cadencia: 60 / 1200, ciclo: 0.047, golpe: 1.6 } }, rpm: 1200, rpmNota: 'La de la Glock 18, la versión automática de fábrica',
+  MODOS, modo: 'auto', TIRO: { semi: { tiros: 1, cadencia: 0.065, ciclo: 0.05, golpe: 2.4 }, auto: { tiros: Infinity, cadencia: 60 / 1200, ciclo: 0.047, golpe: 1.6 } }, rpm: 1200, rpmNota: 'La de la Glock 18, la versión automática de fábrica',
   moviles: mueve, tira: mueve, recorrido: 3.7, boca: [18.85, 0, 0], bocaLarga: [18.85, 0, 0], ventana: [9, 0.6, 1.1],
   equipo: [], hojas: {}, ejeSeguro: [7.55, -3.55], miras: { y: 1.4, delante: 17.8, ojo: -24 }, agarre: [2.6, -7, 0], planas: ['base', 'nucleo', 'placa_optica', 'mira_delantera', 'mira_trasera', 'tapa', 'selector', 'extractor', 'reten', 'palanca', 'boton', 'gatillo', 'pasadores'],
 };

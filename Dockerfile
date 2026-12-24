@@ -23,6 +23,9 @@ COPY scar ./scar
 COPY beretta93r ./beretta93r
 COPY colt1911 ./colt1911
 COPY mp40 ./mp40
+COPY ppk ./ppk
+COPY ak47 ./ak47
+COPY draco ./draco
 RUN npm run build
 
 FROM node:24-alpine

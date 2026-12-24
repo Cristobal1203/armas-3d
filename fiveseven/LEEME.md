@@ -12,9 +12,11 @@ Maqueta visual, no funcional. La Mk3 en coyote, con visor y seguro a los dos lad
 - De 10
 - De 30, coyote
 
+Detalle, de fotos del real: surco largo con nervio, tetones ovalados, puntos de moldeo arriba y testigos a un lado.
+
 ## Munición
 
-- SS197SR, 40 gr, ≈ 529 m/s
+- Doce cargas: SS197SR, SS196SR, SS195LF, SS198LF, SS192, SS190, L191, SB193, T194, American Eagle, Gold Dot y Critical Defense. Peso y color de punta son los publicados; las velocidades de la SS190, L191, SS192, T194, SS198LF, SB193 y American Eagle en pistola están estimadas a partir de las de la P90
 - SS195LF, 27 gr, ≈ 576 m/s
 - Speer Gold Dot, 40 gr, ≈ 548 m/s
 

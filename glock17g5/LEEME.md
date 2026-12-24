@@ -1,9 +1,9 @@
 # Glock 17 Gen5
 
-Maqueta visual, no funcional. La quinta generación: frente recto sin surcos para los dedos, textura RTF4 y retén a los dos lados. Lleva el selector negro del juego, que se quita y se pone; la 17 real es semiautomática.
+Maqueta visual, no funcional. La quinta generación: frente recto sin surcos para los dedos, textura RTF4 y retén a los dos lados. Lleva el selector negro fijo del juego, que se quita y se pone; la 17 real es semiautomática.
 
 - Calibre: 9×19 mm
-- Modos de tiro: Ráfaga de 3 y automático con el selector; semi sin él
+- Modos de tiro: Automático con el selector; semi sin él
 - Cadencia: 1200 disparos por minuto, la de la Glock 18
 
 ## Cargadores

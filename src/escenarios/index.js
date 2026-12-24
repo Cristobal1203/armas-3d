@@ -18,4 +18,7 @@ export const ESCENARIOS = {
   'beretta93r': { nombre: 'Galería de arcos', carga: () => import('./beretta93r.js') },
   'colt1911': { nombre: 'Fábrica de Nueva Inglaterra', carga: () => import('./colt1911.js') },
   'mp40': { nombre: 'Taller de estampación', carga: () => import('./mp40.js') },
+  'ppk': { nombre: 'Galería de Ulm', carga: () => import('./ppk.js') },
+  'ak47': { nombre: 'Polígono nevado', carga: () => import('./ak47.js') },
+  'draco': { nombre: 'Fortaleza de Transilvania', carga: () => import('./draco.js') },
 };

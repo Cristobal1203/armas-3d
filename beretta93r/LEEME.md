@@ -14,6 +14,8 @@ Maqueta visual, no funcional. Pistola de ráfaga de los años setenta, con empu�
 - De 15, a ras: el de la Beretta 92
 - De 30, largo: compartido con la 92 y la carabina CX4
 
+Detalle, de fotos del real: cuello en cuña, acanaladura corta junto al pie, testigos en el dorso y, en el de 20, la funda de chapa que asoma bajo la empuñadura.
+
 ## Munición
 
 - 9×19 mm, 115 gr encamisada, 380 m/s

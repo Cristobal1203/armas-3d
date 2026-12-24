@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Catálogo de armas en 3D, visual y no funcional, con exhibición, despiece y rompecabezas",
   "scripts": {
-    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6 && npm run recursos:glock17g5 && npm run recursos:kimber && npm run recursos:luger && npm run recursos:staccato && npm run recursos:m4a1 && npm run recursos:scar && npm run recursos:beretta93r && npm run recursos:colt1911 && npm run recursos:mp40",
+    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6 && npm run recursos:glock17g5 && npm run recursos:kimber && npm run recursos:luger && npm run recursos:staccato && npm run recursos:m4a1 && npm run recursos:scar && npm run recursos:beretta93r && npm run recursos:colt1911 && npm run recursos:mp40 && npm run recursos:ppk && npm run recursos:ak47 && npm run recursos:draco",
     "dev": "vite",
     "build": "vite build",
     "build:web": "vite build --mode web --outDir dist-web --emptyOutDir",
@@ -27,7 +27,10 @@
     "recursos:scar": "node tools/build-arma.mjs scar",
     "recursos:beretta93r": "node tools/build-arma.mjs beretta93r",
     "recursos:colt1911": "node tools/build-arma.mjs colt1911",
-    "recursos:mp40": "node tools/build-arma.mjs mp40"
+    "recursos:mp40": "node tools/build-arma.mjs mp40",
+    "recursos:ppk": "node tools/build-arma.mjs ppk",
+    "recursos:ak47": "node tools/build-arma.mjs ak47",
+    "recursos:draco": "node tools/build-arma.mjs draco"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
