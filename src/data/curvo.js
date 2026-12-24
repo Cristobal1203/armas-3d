@@ -8,6 +8,8 @@ export const CARTUCHOS = {
   '45acp': { r: 0.6045, largo: 3.24, nombre: '.45 ACP', hu: 1.76, uno: true, nariz: 0.25 },
   // Una sola columna y bolsillo: los de la Walther PPK
   '380': { r: 0.475, largo: 2.5, nombre: '.380 ACP', hu: 1.42, uno: true, nariz: 0.12 }, '32acp': { r: 0.4547, largo: 2.5, nombre: '.32 ACP', hu: 1.42, uno: true, nariz: 0.12 }, '25acp': { r: 0.38, largo: 2.311, nombre: '.25 ACP', hu: 1.42, uno: true, nariz: 0.12 },
+  // Una sola columna: los de la Desert Eagle. `r` es lo más ancho del cartucho: el reborde en los Magnum de revólver, el cuerpo en el .50 y el .429
+  '50ae': { r: 0.6896, largo: 4.09, nombre: '.50 AE', hu: 2.16, uno: true, nariz: 0.17 }, '429de': { r: 0.6896, largo: 4.09, nombre: '.429 DE', hu: 2.16, uno: true, nariz: 0.17 }, '44mag': { r: 0.6528, largo: 4.09, nombre: '.44 Magnum', hu: 2.16, uno: true, nariz: 0.17 }, '357mag': { r: 0.5588, largo: 4.04, nombre: '.357 Magnum', hu: 2.16, uno: true, nariz: 0.17 },
   // El mismo .22 en un tubo de una columna
   '22_uno': { r: 0.36, largo: 2.54, nombre: '.22 LR', hu: 1.42, uno: true, nariz: 0.2 },
   // hu: media profundidad del cargador; k: tamaño de labios y relieves
@@ -73,12 +75,15 @@ const FINAS = {
   '762x39': { R1: 11.35, R: 1.5, f: 0.4, E1: 9.56, e: 0.95, E: 3.1, P1: 11.25, L1: 30.5, P2: 10.07, L2: 33, H: 8.6, L3: 38.7, G: 7.9, F: 5.5, r1: 0.5, r2: 0.35 },
   // El fondo de la ranura y la altura del hombro del 7,62×25 son aproximados: no figuran en la fuente
   '762x25': { R1: 9.95, R: 1.32, f: 0.35, E1: 8.5, e: 0.9, E: 3, P1: 9.83, L1: 18.4, P2: 9.48, L2: 20, H: 8.5, L3: 25, G: 7.85, F: 5, r1: 0.35, r2: 0.3 },
+  // .50 AE estrechado al .429, con reborde rebajado; la altura del hombro es aproximada
+  '429de': { R1: 13.06, R: 1.52, f: 0.4, E1: 11.5, e: 0.9, E: 3.4, P1: 13.79, L1: 23.4, P2: 13.55, L2: 25, H: 11.7, L3: 32.64, G: 10.9, F: 5.33, r1: 0.4, r2: 0.5 },
   '57': { R1: 7.8, R: 1.14, f: 0.3, E1: 6.6, e: 0.9, E: 2.75, P1: 7.95, L1: 21.7, P2: 7.92, L2: 24.2, H: 6.38, L3: 28.9, G: 5.7, F: 4.45, r1: 0.3, r2: 0.3 },
   '50bmg': { R1: 20.42, R: 2.11, f: 0.8, E1: 17.27, e: 2.6, E: 6.6, P1: 20.42, L1: 76.35, P2: 18.14, L2: 83.3, H: 14.22, L3: 99.31, G: 12.98, F: 8, r1: 1.2, r2: 1.2 },
   '416': { R1: 20.42, R: 2.11, f: 0.8, E1: 17.27, e: 2.6, E: 6.6, P1: 20.4, L1: 62.5, P2: 18.54, L2: 69.5, H: 11.63, L3: 83.06, G: 10.57, F: 8, r1: 1.2, r2: 1 },
 };
-/** Vainas rectas: largo `v`, radio de la bala `q`, de la boca `cu`, del cuerpo junto a la base `rb`, de la ranura `g` y del fulminante `F`. */
-export const RECTAS = { '9mm': { v: 1.915, q: 0.451, cu: 0.4825 }, '40sw': { v: 2.16, q: 0.508, cu: 0.537 }, '10mm': { v: 2.52, q: 0.508, cu: 0.537 }, '45acp': { v: 2.281, q: 0.574, cu: 0.6005, F: 0.267 }, '22lr': { v: 1.56, q: 0.285, cu: 0.288, F: 0 }, '380': { v: 1.727, q: 0.451, cu: 0.4737 }, '32acp': { v: 1.727, q: 0.397, cu: 0.4274, rb: 0.428, g: 0.395 }, '25acp': { v: 1.562, q: 0.319, cu: 0.3505, rb: 0.353, g: 0.32, F: 0.2 } };
+/** Vainas rectas: largo `v`, radio de la bala `q`, de la boca `cu`, del cuerpo junto a la base `rb`, de la ranura `g` y del fulminante `F`; `R` y `t`, radio y grosor del reborde cuando no mide lo que el cuerpo. */
+export const RECTAS = { '9mm': { v: 1.915, q: 0.451, cu: 0.4825 }, '40sw': { v: 2.16, q: 0.508, cu: 0.537 }, '10mm': { v: 2.52, q: 0.508, cu: 0.537 }, '45acp': { v: 2.281, q: 0.574, cu: 0.6005, F: 0.267 }, '22lr': { v: 1.56, q: 0.285, cu: 0.288, F: 0 }, '380': { v: 1.727, q: 0.451, cu: 0.4737 }, '32acp': { v: 1.727, q: 0.397, cu: 0.4274, rb: 0.428, g: 0.395 }, '25acp': { v: 1.562, q: 0.319, cu: 0.3505, rb: 0.353, g: 0.32, F: 0.2 },
+  '50ae': { v: 3.264, q: 0.635, cu: 0.6744, rb: 0.6896, g: 0.59, F: 0.267, R: 0.6528, t: 0.152 }, '44mag': { v: 3.264, q: 0.545, cu: 0.5804, rb: 0.5804, g: 0.57, F: 0.267, R: 0.6528, t: 0.152 }, '357mag': { v: 3.277, q: 0.4534, cu: 0.4813, rb: 0.4813, g: 0.472, R: 0.5588, t: 0.152 } };
 /** Redondea la esquina `b` entre `a` y `c`, a `d` de distancia. */
 const curva = (a, b, c, d, n = 6) => { const h = (p) => { const m = Math.hypot(p[0] - b[0], p[1] - b[1]); return [b[0] + ((p[0] - b[0]) / m) * d, b[1] + ((p[1] - b[1]) / m) * d]; }, u = h(a), v = h(c); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = 1 - t; return [0, 1].map((k) => s * s * u[k] + 2 * s * t * b[k] + t * t * v[k]); }); };
 /** Cartucho de fusil. `b.bala`: largo total, largo de la ojiva y diámetro de la punta, en milímetros. */
@@ -96,8 +101,8 @@ function fina(cal, tipo, b) {
 }
 /** Perfiles [radio, posición] de cada cartucho, centrados en su eje; `hp`: bala de punta hueca. */
 export function perfiles(cal, tipo, carga) {
-  if (FINAS[cal]) return fina(cal, tipo, carga); const { r, largo } = CARTUCHOS[cal], h = largo / 2, { v, q, cu, rb = r - 0.004, g = r - 0.07, F = 0.222 } = RECTAS[cal], b = -h + v, l = largo - v, B = (t) => b + l * t;
-  const culote = [[0, -h], ...(cal === '22lr' ? [] : [[F, -h], [F, -h + 0.03], [F + 0.02, -h + 0.03], [F + 0.02, -h]]), [r - 0.03, -h], [r, -h + 0.03], [r, -h + 0.12]], vaina = cal === '22lr' ? [...culote.map(([a, y]) => [a, Math.min(y, -h + 0.1)]), [cu, -h + 0.13], [cu, b], [cu - 0.02, b]] : [...culote, [g, -h + 0.18], [g, -h + 0.27], [rb, -h + 0.35], [cu, b], [cu - 0.03, b]];
+  if (FINAS[cal]) return fina(cal, tipo, carga); const { r, largo } = CARTUCHOS[cal], h = largo / 2, { v, q, cu, rb = r - 0.004, g = r - 0.07, F = 0.222, R = r, t = 0.12 } = RECTAS[cal], b = -h + v, l = largo - v, B = (t) => b + l * t;
+  const culote = [[0, -h], ...(cal === '22lr' ? [] : [[F, -h], [F, -h + 0.03], [F + 0.02, -h + 0.03], [F + 0.02, -h]]), [R - 0.03, -h], [R, -h + 0.03], [R, -h + t]], vaina = cal === '22lr' ? [...culote.map(([a, y]) => [a, Math.min(y, -h + 0.1)]), [cu, -h + 0.13], [cu, b], [cu - 0.02, b]] : [...culote, [g, -h + t + 0.06], [g, -h + t + 0.15], [rb, -h + t + 0.23], [cu, b], [cu - 0.03, b]];
   const bala = tipo === 'hp' ? [[q, b - 0.03], [q, B(0.35)], [q * 0.88, B(0.68)], [q * 0.62, B(0.95)], [q * 0.56, B(0.985)], [q * 0.46, B(0.97)], [q * 0.3, B(0.62)], [0, B(0.55)]] : tipo === 'swc' ? [[q, b - 0.03], [q, B(0.12)], [q * 0.8, B(0.14)], [q * 0.46, B(1)], [0, B(1)]] : cal === '40sw' || cal === '10mm' || tipo === 'plana' ? [[q, b - 0.03], [q, B(0.3)], [q * 0.9, B(0.6)], [q * 0.72, B(0.92)], [q * 0.62, B(1)], [0, B(1)]] : [[q, b - 0.03], [q, B(0.25)], [q * 0.93, B(0.5)], [q * 0.76, B(0.74)], [q * 0.5, B(0.92)], [q * 0.25, B(0.985)], [0, B(1)]];
   return { vaina, bala };
 }

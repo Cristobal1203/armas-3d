@@ -79,6 +79,8 @@ ARMAS.staccato = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.85], ['g17b',
 ARMAS.beretta93r = { ...M1911, vacio: [['m9dry', 0, 0.18]], meter: [['berr', 4.58, 0.26], ['berr', 5.31, 0.13]], adelante: [['berr', 6.41, 0.42]], martillo: [['berh', 0.07, 0.11]], disparo_9mm: [[['berd', 0.2, 0.85, 1], ['ppqa', 1.07, 0.5, 0.35]]], disparo_9mm_auto: [[['berd', 0.2, 0.2, 1], ['ppqa', 1.07, 0.12, 0.4]]] };
 // Colt 1911: manejo y disparo de 1911 reales del .45
 ARMAS.colt1911 = { ...M1911, disparo_45acp: [[['c45a', 1.53, 0.95, 1], ['c45b', 0.93, 0.5, 0.45]]] };
+// Desert Eagle, un disparo por calibre: .50 AE de dos Desert Eagle reales, .44 y .357 de revólveres reales; el .429, sin grabación libre, mezcla el .50 y el .44
+ARMAS.deagle = { ...M1911, disparo_50ae: [[['de50b', 0, 0.9, 1], ['de50a', 0.07, 0.6, 0.35]]], disparo_44mag: [[['m44', 0.58, 1.1, 1]]], disparo_357mag: [[['m357', 0.04, 0.42, 1], ['m44', 0.58, 0.9, 0.18]]], disparo_429de: [[['de50b', 0, 0.8, 0.75], ['m44', 0.58, 1, 0.7]]] };
 // MP40: sin grabaciones libres verificadas; disparo de otro subfusil de 9 mm a cerrojo abierto (Carl Gustav M45) y manejo de armas parecidas
 // PPSh-41: disparos de una PPSh real; el cerrojo, de los mismos subfusiles que la MP40
 ARMAS.ppsh41 = { boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]], reten: [['s1911', 391.44, 0.07]], disparo_762x25: [[['pp1', 0.965, 0.9, 1]]], disparo_762x25_auto: [[['pp1', 0.965, 0.3, 1]]] };

@@ -22,6 +22,10 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [Glock 17, gatillo y manejo](https://freesound.org/people/Stoniac/sounds/842732/) | Stoniac | CC0 | Corredera y percusión en vacío de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5 |
 | [Recarga de una Glock 17](https://freesound.org/people/KNO_SFX/sounds/121765/) | KNO SFX | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cargador de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5. Recortado y filtrado |
 | [Cal .9 Gunshot](https://freesound.org/s/157970/) | KNO SFX | CC0 | Disparo de la Beretta 93R |
+| [Desert Eagle .50AE](https://freesound.org/people/vabadus/sounds/151071/) | vabadus | CC0 | Refuerzo del disparo del .50 AE de la Desert Eagle |
+| [Magnum Research Desert Eagle](https://freesound.org/people/areniporgen/sounds/712310/) | areniporgen | CC0 | Disparo del .50 AE y parte del .429 DE de la Desert Eagle |
+| [44 Magnum](https://freesound.org/people/dcsimon/sounds/139979/) | dcsimon | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo del .44 Magnum y parte del .429 DE y del .357 de la Desert Eagle. Recortado, filtrado y mezclado |
+| [357 Magnum Revolver Gunshot](https://freesound.org/people/Shark_Anthony/sounds/683186/) | Shark_Anthony | CC0 | Disparo del .357 Magnum de la Desert Eagle |
 | [Beretta M9 hammer click](https://freesound.org/s/151068/) | vabadus | CC0 | Martillo de la Beretta 93R |
 | [Gun reloading 2](https://freesound.org/s/120152/) | KNO SFX | CC BY 3.0 | Cargador y corredera de la Beretta 93R |
 | [FN SCAR-H](https://freesound.org/people/areniporgen/sounds/702225/) | areniporgen | CC0 | Disparo de la SCAR en 7,62×51 |
@@ -48,6 +52,8 @@ Tampoco encontré una de la MP40: dispara con un Carl Gustav M45, otro subfusil 
 Tampoco hay una grabación de la Luger P08: su manejo es de una 1911 real, y el disparo, una mezcla propia de Glock 17, Walther PPQ y 1911.
 
 No hay grabaciones libres de una Beretta 93R: suena con una pistola de 9 mm y con el manejo de una M9. La SCAR suena distinta en cada calibre: 7,62×51 de una SCAR-H real, .300 Blackout de un rifle Savage real y 5,56 de una AR-15 real; del 6,5 Creedmoor no encontré ninguna, y usa un .30-06 real. No hay grabaciones libres de una Staccato ni una M4A1: la M4A1 dispara con una AR-15 real y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
+No hay grabación libre del .429 DE: mezcla las del .50 AE y el .44 Magnum. El manejo de la Desert Eagle es de una 1911 real.
+
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.
 
 ## Logotipos de los escenarios y de los objetivos

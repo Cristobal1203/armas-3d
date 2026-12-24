@@ -2,7 +2,7 @@
 // Lanza rayos por el eje del cargador y dice qué piezas los cortan entre el suelo de la corredera y la boca de la empuñadura.
 import { pathToFileURL } from 'node:url';
 import { hu, medio } from '../src/data/curvo.js';
-export const PISTOLAS = ['19x', 'fiveseven', 'pitviper', 'glock18', 'glock17g6', 'glock17g5', 'glock22', 'glock20', 'tti34', 'kimber', 'luger', 'staccato', 'beretta93r', 'colt1911', 'ppk'];
+export const PISTOLAS = ['19x', 'fiveseven', 'pitviper', 'glock18', 'glock17g6', 'glock17g5', 'glock22', 'glock20', 'tti34', 'kimber', 'luger', 'staccato', 'beretta93r', 'colt1911', 'deagle', 'ppk'];
 export async function pozo(id) {
   const m = await import(`../${id}/modelado/arma.mjs`), d = id === '19x' ? { INCL: 0.2532, ORIGEN: [4.16, -1.08] } : await import(`../${id}/datos/arma.js`), A = Object.values(d).find((v) => v?.CARGADORES), c0 = d.CARGADORES?.[0], cal = c0?.tubo ?? c0?.cal ?? '9mm';
   const I = d.INCL, O = d.ORIGEN ?? m.ORIGEN ?? A?.origenMag, CI = Math.cos(I), SI = Math.sin(I), fuera = new Set(A?.moviles ?? ['corredera']); if (!O) return { id, falta: 'origen' };

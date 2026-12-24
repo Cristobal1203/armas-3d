@@ -30,6 +30,7 @@ services:
       - ./scar/recursos:/app/dist/scar/recursos:ro
       - ./beretta93r/recursos:/app/dist/beretta93r/recursos:ro
       - ./colt1911/recursos:/app/dist/colt1911/recursos:ro
+      - ./deagle/recursos:/app/dist/deagle/recursos:ro
       - ./mp40/recursos:/app/dist/mp40/recursos:ro
       - ./ppk/recursos:/app/dist/ppk/recursos:ro
       - ./ak47/recursos:/app/dist/ak47/recursos:ro

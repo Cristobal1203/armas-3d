@@ -25,6 +25,7 @@ Cada arma tiene su propio sitio, en un archivo independiente que solo se descarg
 | `beretta93r.js` | Beretta 93R: arcos italianos con mármol y terracota |
 | `colt1911.js` | Colt 1911: fábrica de ladrillo con ventanales, tornos y poleas |
 | `mp40.js` | MP40: taller de estampación con prensas y puente grúa. Sin logotipo: no hay uno libre |
+| `deagle.js` | Desert Eagle: cañón de arenisca al atardecer, con arco de roca, saguaros y sombrajo de madera |
 | `ppk.js` | Walther PPK: galería de los años sesenta, con listones de nogal y techo de casetones luminosos |
 | `ak47.js` | AK-47: polígono nevado entre abedules, con un cobertizo de troncos |
 | `draco.js` | Draco: galería de piedra en una fortaleza de Transilvania, con bóveda apuntada y faroles |

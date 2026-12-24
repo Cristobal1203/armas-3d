@@ -242,6 +242,25 @@ export const SONIDOS = {
     "traba": 1,
     "disparo_45acp": 1
   },
+  "deagle": {
+    "boton": 2,
+    "sacar": 3,
+    "meter": 3,
+    "atras": 3,
+    "riel": 5,
+    "tope": 2,
+    "adelante": 4,
+    "martillo": 2,
+    "vacio": 4,
+    "rearme": 1,
+    "selector": 2,
+    "reten": 1,
+    "traba": 1,
+    "disparo_50ae": 1,
+    "disparo_44mag": 1,
+    "disparo_357mag": 1,
+    "disparo_429de": 1
+  },
   "ppsh41": {
     "boton": 1,
     "atras": 1,

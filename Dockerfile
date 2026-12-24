@@ -26,6 +26,7 @@ COPY m4a1 ./m4a1
 COPY scar ./scar
 COPY beretta93r ./beretta93r
 COPY colt1911 ./colt1911
+COPY deagle ./deagle
 COPY mp40 ./mp40
 COPY ppk ./ppk
 COPY ak47 ./ak47

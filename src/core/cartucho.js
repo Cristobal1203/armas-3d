@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { perfiles, CARTUCHOS, RECTAS } from '../data/curvo.js';
 /** Marcas del culote cuando la carga no trae las suyas; el .22 LR no lleva fulminante en el centro. */
-const MARCAS = { '9mm': ['9 mm', 'LUGER'], '40sw': ['40', 'S&W'], '10mm': ['10mm', 'AUTO'], '45acp': ['45', 'AUTO'], '380': ['380', 'AUTO'], '32acp': ['32', 'AUTO'], '25acp': ['25', 'AUTO'], '57': ['FN', '5.7x28'], '50bmg': ['LC', '20'], '416': ['BARRETT', '416'] };
+const MARCAS = { '9mm': ['9 mm', 'LUGER'], '40sw': ['40', 'S&W'], '10mm': ['10mm', 'AUTO'], '45acp': ['45', 'AUTO'], '380': ['380', 'AUTO'], '32acp': ['32', 'AUTO'], '25acp': ['25', 'AUTO'], '50ae': ['50', 'AE'], '44mag': ['44 REM', 'MAG'], '357mag': ['357', 'MAGNUM'], '429de': ['429', 'DE'], '57': ['FN', '5.7x28'], '50bmg': ['LC', '20'], '416': ['BARRETT', '416'] };
 const C = (h) => new THREE.Color(h), LATON = C(0xd0a85c), RECOCIDO = C(0x9a7350), AZULADO = C(0x7d6f78), COBRE = C(0xb8714a), OSCURO = C(0x17110c), NIQUEL = C(0xcfcfca), PLOMO = C(0x6d6e70);
 /** Duplica cada esquina en dos puntos muy juntos: la luz marca el canto en vez de redondearlo. */
 const cantos = (l, e = 0.007) => l.flatMap((p, i) => { const a = l[i - 1], b = l[i + 1]; if (!a || !b) return [p]; const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], m = Math.hypot(...u), n = Math.hypot(...v), k = (u[0] * v[0] + u[1] * v[1]) / (m * n); return k < -0.97 || m < e * 3 || n < e * 3 ? [p] : [[p[0] + (u[0] / m) * e, p[1] + (u[1] / m) * e], [p[0] + (v[0] / n) * e, p[1] + (v[1] / n) * e]]; });
@@ -71,7 +71,7 @@ export function vestido(cal, b0, ligero = false) {
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i), y = P.getY(i), z = P.getZ(i), R = Math.hypot(x, z), enBase = y < base + 0.045; c.copy(b.casco ? C(b.casco) : LATON);
     if (enBase && R < pr - 0.004) c.copy(fulm); else if (pr && enBase && R < pr * 1.09) c.copy(OSCURO);
-    if (!enBase && y < base + 0.27 * (r / 0.49) && R < r - 0.02) c.multiplyScalar(0.62);        // fondo de la ranura del extractor
+    if (!enBase && y < base + (recta.R ? 0.33 : 0.27 * (r / 0.49)) && R < (recta.R ? recta.rb : r) - (recta.R ? 0.006 : 0.02)) c.multiplyScalar(0.62);        // fondo de la ranura del extractor
     if (y > boca - 0.012) c.multiplyScalar(0.55); col.set([c.r, c.g, c.b], i * 3);
     const f = R > 1e-6 ? (enBase ? Math.min(0.46, (R / r) * 0.46) : 0.495) / R : 0; uv.setXY(i, 0.5 + z * f, 0.5 - x * f);
   }

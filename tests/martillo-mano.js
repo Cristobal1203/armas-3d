@@ -1,4 +1,4 @@
-// El martillo se baja y se echa atrás a mano con el seguro puesto. Abrir con un arma de martillo visible (pitviper, kimber, staccato, beretta93r, colt1911) y `npm run dev`.
+// El martillo se baja y se echa atrás a mano con el seguro puesto. Abrir con un arma de martillo visible (pitviper, kimber, staccato, beretta93r, colt1911, deagle) y `npm run dev`.
 (async () => {
   const a = window.app, R = {}, D = a.disparo, st = a.stage; a.cfg.manual = true; a.cfg.fallos = 'nunca'; st.renderer.setAnimationLoop(null); const dibuja = st.composer.render; st.composer.render = () => {};
   const paso = (n = 1, ms = 16) => { for (let i = 0; i < n; i++) { a.last = performance.now() - ms; a.frame(); } st.scene.updateMatrixWorld(true); }, z = () => D.martillo.rotation.z, { W } = await import('/src/data/activa.js'), el = a.canvas, cerca = (x) => Math.abs(z() - x) < 0.02, ARR = W.martillo * 0.88, tecla = (k) => dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));

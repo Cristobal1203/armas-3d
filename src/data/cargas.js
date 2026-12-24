@@ -27,6 +27,23 @@ export const CARGAS = {
     c('syn165', '165 gr de camisa sintética', 'fmj', 165, 344, 'Syntech de Federal, cubierta de plástico rojo en vez de cobre.', { camisa: SIN, culote: ['FEDERAL', '40 S&W'] }),
     c('acero', '180 gr con vaina de acero', 'fmj', 180, 300, 'Munición económica, con la vaina de acero gris.', { casco: ACERO, culote: ['WOLF', '40 S&W'] }),
   ] },
+  '50ae': { base: [300, 450], l: [
+    c('gd300', '300 gr punta hueca unida', 'hp', 300, 472, 'Gold Dot de Speer, con la camisa unida al núcleo. La más rápida de la lista.', { ...N, casco: NIQ, culote: ['SPEER', '50 AE'] }),
+    c('uchp325', '325 gr punta hueca', 'hp', 325, 442, 'De Speer: camisa de cobre uniforme y algo más de peso.', { culote: ['SPEER', '50 AE'] }),
+    c('sp400', '400 gr punta blanda', 'plana', 400, 366, 'Muy pesada, para caza a corta distancia.', { culote: ['50', 'AE'] }),
+    c('sub460', '460 gr subsónica', 'plana', 460, 320, 'La más pesada. No pasa de la velocidad del sonido.', { plomo: true, culote: ['50', 'AE'] }),
+  ] },
+  '44mag': { base: [240, 450], l: [
+    c('sjhp240', '240 gr semiencamisada hueca', 'hp', 240, 360, 'Punta de plomo a la vista y presión moderada.', { culote: ['WIN', '44 REM MAG'] }),
+    c('gd270', '270 gr punta blanda', 'plana', 270, 472, 'Gold Dot de Speer para caza: pesada y muy rápida.', { ...N, casco: NIQ, culote: ['SPEER', '44 MAG'] }),
+    c('sp300', '300 gr punta blanda', 'plana', 300, 381, 'Penetra mucho; se usa en caza mayor.', { culote: ['FEDERAL', '44 REM MAG'] }),
+    c('duro340', '340 gr de plomo duro', 'swc', 340, 434, 'Bala maciza de plomo endurecido, la más fuerte del calibre en esta lista.', { ...N, casco: NIQ, camisa: '#6f7274', culote: ['UNDERWOOD', '44 MAG'] }),
+  ] },
+  '357mag': { base: [158, 378], l: [
+    c('fmj158', '158 gr encamisada plana', 'plana', 158, 378, 'La habitual para practicar, con la punta plana.', { culote: ['MAGTECH', '357 MAG'] }),
+    c('sp180', '180 gr punta blanda', 'plana', 180, 427, 'Pesada y rápida, para caza.', { culote: ['UNDERWOOD', '357 MAG'] }),
+    c('duro200', '200 gr de plomo duro', 'swc', 200, 366, 'La más pesada, de plomo endurecido sin camisa.', { ...N, casco: NIQ, camisa: '#6f7274', culote: ['UNDERWOOD', '357 MAG'] }),
+  ] },
   '10mm': { base: [180, 396], l: [
     c('xtp155', '155 gr punta hueca', 'hp', 155, 457, 'XTP de Hornady cargada por Underwood: la más rápida de la lista.', { ...N, casco: NIQ, culote: ['UNDERWOOD', '10mm AUTO'] }),
     c('fmj155', '155 gr encamisada', 'fmj', 155, 457, 'De Underwood, con punta plana. Ligera y muy rápida.', { ...N, casco: NIQ, culote: ['UNDERWOOD', '10mm AUTO'] }),
