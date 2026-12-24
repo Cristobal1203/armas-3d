@@ -37,7 +37,7 @@ const PIEZAS = [
   pieza('visor', 'Visor Trijicon SRO', 'Accesorios', AL, 'Visor abierto de ventana redonda y muy amplia.', 'Proyecta un punto rojo que indica hacia dónde se apunta.', [['Marca', 'Trijicon'], ['Tipo', 'Punto rojo abierto'], ['En la película', 'No lo lleva'], T], [0, 9.4, 0], { opcional: true }),
 ];
 export const PITVIPER = {
-  id: 'pitviper', titulo: 'Pit Viper', marca: 'Taran Tactical', lema: 'La pistola de John Wick en la cuarta película: compensador, cañón cobrizo y gatillo de competición.', modeloGLB: '/pitviper/recursos/pitviper.glb', E, incl: INCL, corre: 'corredera', dentro: 10.6, vainaReal: true,
+  id: 'pitviper', titulo: 'Pit Viper', marca: 'Taran Tactical', lema: 'La pistola de John Wick en la cuarta película: compensador, cañón cobrizo y gatillo de competición.', modeloGLB: '/pitviper/recursos/pitviper.glb', E, incl: INCL, corre: 'corredera', dentro: 10.6, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'mira_trasera', 'tornillos', 'muelle', 'dorso'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'pv21', bajo: -15.2, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [9.3, -5.3, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.95, -5.3), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },

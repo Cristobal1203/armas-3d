@@ -1,5 +1,6 @@
 // Aspecto exterior de la M4A1. Volúmenes visuales: el interior es macizo y simplificado, sin mecanismo.
 import { abs, max, min, hypot, atan2, sin, cos, span, cylX, extrude, smin, smax, pz, discoZ, discoY, capsula, ranura, rect, hunde as rebaje, alza, carril, tornillo, resorteX, rot, PI } from '../../tools/util.mjs';
+import { bipode, cajaBipode, corta, cajaCorta, lupa, cajaLupa } from '../../tools/accesorios.mjs';
 import { silenciador as tubo_s, linterna as luz } from '../../kuna/modelado/arma.mjs';
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { CARGADORES } from '../datos/arma.js';
@@ -92,6 +93,13 @@ function culata(x, y, z) {
 }
 const PC = pz([[-22.45, 1.75, 0.05], [-23.6, 1.75, 0.6], [-24.1, 0.4, 0.7], [-24.1, -10.3, 0.9], [-23.3, -12.1, 0.6], [-22.0, -12.0, 0.3], [-22.45, -11.6, 0.05]]);
 function cantonera(x, y, z) { const az = abs(z); let d = extrude(PC(x, y), z, 1.85, 0.35); d = smax(d, az - 1.35 - min(0.5, max(0, y + 4) * 0.2 + max(0, -23 - x) * 0.3), 0.2); for (let i = 0; i < 19; i++) d = hunde(d, max(abs(y - 0.6 + i * 0.62) - 0.12, x + 23.55), 0.1, 0.04); return d; }
+// ---- Culata triangular de polímero, con palanca protegida ----
+const TA = pz([[-4.9, 1.75, 0.5], [-22.3, 1.75, 0.3], [-23.6, 1.6, 0.5], [-23.9, -10.2, 0.8], [-22.2, -11.6, 0.6], [-20.6, -10.6, 0.6], [-9.4, -4.6, 1.2], [-6.4, -3.4, 0.8], [-4.7, -1.6, 0.6]]), TH = pz([[-9.8, -3.1, 0.5], [-20.4, -3.1, 0.6], [-20.9, -8.5, 0.6]]);
+function ctr(x, y, z) {
+  const az = abs(z); let d = extrude(TA(x, y), z, y > -2.4 ? 2.05 : 1.35, 0.35); d = smin(d, max(extrude(TA(x, y), z, 1.35, 0.3), y + 1.8), 0.3); d = smax(d, az * 0.62 + y * 0.785 - 1.95, 0.35); d = smax(d, -max(TH(x, y), az - 3), 0.12);
+  d = smin(d, extrude(capsula(x, y, -8.6, -3.6, -19.6, -9.6, 0.42), z, 0.75, 0.1), 0.06); for (let i = 0; i < 15; i++) d = hunde(d, max(abs(y - 0.7 + i * 0.75) - 0.13, x + 23.15), 0.13, 0.05); for (let i = 0; i < 3; i++) d = hunde(d, max(ranura(x, y, -14.5 + i * 3, 1.0, -0.6, 0.22), 1.2 - az), 0.12, 0.03);
+  d = min(max(d, -max(hypot(x + 7.6, y + 2.5) - 0.45, 0.6 - az)), discoZ(x, y, z, -7.6, -2.5, 0.38, -1.0, 1.0, 0.05)); return max(d, -max(hypot(y, z) - 1.3, 0));
+}
 // ---- Mira trasera abatible ----
 const basetra = (x, y, z) => { const az = abs(z); let d = span(x, y, z, 1.5, 5.3, 2.75, 3.6, -1.4, 1.4, 0.14); d = max(d, -max(az - 1.09, y - 3.08)); d = smin(d, max(hypot(x - 2.7, y - 3.75) - 0.42, abs(az - 0.98) - 0.24), 0.05); return min(d, discoZ(x, y, z, 4.5, 3.25, 0.42, 1.3, 1.85, 0.06)); };
 const hojatra = (x, y, z) => { const r = hypot(y - 2.85, z); let d = extrude(rect(y, z, -0.25, 2.5, -0.72, 0.72, 0.15), x, 0.2, 0.05); d = smin(d, max(r - 0.72, abs(x) - 0.24), 0.05); d = max(d, -(r - 0.3)); d = min(d, max(abs(r - 0.42) - 0.12, abs(x + 0.05) - 0.3)); d = hunde(d, max(abs(z) - 0.32, abs(y - 1.1) - 0.55), 0.09, 0.03); for (const s of [1, -1]) d = min(d, discoZ(x, y, z * s, 0, 1.5, 0.36, 0.6, 1.1, 0.05)); return d; };
@@ -103,12 +111,12 @@ function visor(x, y, z) { // punto rojo de tubo con compartimento de pila y mont
   d = max(d, -(r - 1.78)); let m = span(x, y, z, 9.8, 16.4, 2.75, 5.0, -1.25, 1.25, 0.16); m = max(m, -max(az - 1.09, y - 3.08)); for (const c of [11.4, 14.8]) m = smax(m, -max(rect(x, y, c - 1.1, c + 1.1, 3.55, 4.35, 0.2), 0), 0.04); d = smin(d, max(m, -(r - 1.9)), 0.1); d = min(d, tornillo(x, y, z, 11, 3.2, 0.5, 1.75, 0.6), tornillo(x, y, z, 15.2, 3.2, 0.5, 1.75, 0.6)); return d;
 }
 const EO = pz([[10.0, 4.6, 0.1], [10.3, 6.9, 0.2], [11.5, 7.9, 0.4], [11.5, 9.9, 0.15], [16.2, 9.9, 0.15], [16.6, 7.9, 0.3], [18.2, 6.9, 0.3], [18.6, 4.6, 0.1]]);
-function eotech(x, y, z) { // visor holográfico: base con pila y pantalla protegida por una caperuza
+export function eotech(x, y, z) { // visor holográfico: base con pila y pantalla protegida por una caperuza
   const az = abs(z); let d = extrude(EO(x, y), z, 2.35, 0.14); d = max(d, -max(rect(z, y, -1.75, 1.75, 5.35, 9.35, 0.25), 0)); d = smin(d, span(x, y, z, 10, 18.8, 3.2, 5.2, -1.95, 1.95, 0.12), 0.06); d = max(d, -max(az - 1.09, y - 3.08)); d = smin(d, max(hypot(x - 18.6, y - 5.9) - 1.25, az - 2.2), 0.08); d = smax(d, -max(hypot(x - 18.6, y - 5.9) - 0.85, 2.05 - az), 0.03); d = smax(d, -max(rect(z, y, -1.75, 1.75, 6.9, 9.4, 0.2), 0), 0.02);
   d = hunde(d, max(hypot(x - 12.5, y - 6.1) - 0.95, 1.5 - z), 0.12, 0.03); d = hunde(d, max(hypot(x - 15.9, y - 5.7) - 0.85, 1.5 - z), 0.12, 0.03); for (const [a, b] of [[12.5, 6.1], [15.9, 5.7]]) d = min(d, tornillo(x, y, az, a, b, 0.55, 2.42, 0.5)); d = min(d, span(x, y, z, 10.9, 17.4, 2.75, 3.7, -1.5, 1.5, 0.12) + (az < 1.09 && y < 3.08 ? 9 : 0)); for (const c of [-0.8, 0.8]) d = min(d, max(hypot(y - 4.3, z - c) - 0.4, abs(x - 9.95) - 0.2)); return min(d, tornillo(x, y, z, 14.1, 3.35, 0.5, 2.2, 0.8));
 }
-const anilloE = (x, y, z) => hypot(hypot(y - Y0 - 0.55, z) - 0.42, x - 15) - 0.022;
-function laser(x, y, z) { // PEQ-15
+export const anilloE = (x, y, z) => hypot(hypot(y - Y0 - 0.55, z) - 0.42, x - 15) - 0.022;
+export function laser(x, y, z) { // PEQ-15
   const az = abs(z); let d = span(x, y, z, 28.6, 36.8, 3.3, 5.6, -1.9, 1.9, 0.25); d = smax(d, (az * 0.7 + (y - 4.7) * 0.71 - 1.75), 0.12); d = max(d, -max(az - 1.09, y - 3.08)); for (const [a, b, r] of [[4.45, -1.05, 0.78], [4.45, 1.05, 0.78], [4.9, 0, 0.5]]) { d = smin(d, max(hypot(y - a, z - b) - r, abs(x - 37.2) - 0.9), 0.06); d = smax(d, -max(hypot(y - a, z - b) - r + 0.16, 37.8 - x), 0.02); }
   d = smin(d, discoZ(x, y, z, 34.6, 4.5, 0.55, 1.7, 2.25, 0.08), 0.03); d = smin(d, discoY(x, y, z, 31.4, 0, 0.75, 5.4, 5.95, 0.08), 0.03); d = hunde(d, max(abs(x - 30.2) - 0.05, 0), 0.05, 0.02); d = smin(d, cylX(x, y - 4.4, z - 1.0, 27.7, 28.8, 0, 0, 0.7, 0.1), 0.05); d = min(d, max(span(x, y, z, 30.2, 34.6, 2.72, 3.6, -1.4, 1.4, 0.1), -max(az - 1.09, y - 3.08))); return min(d, tornillo(x, y, z, 32.4, 3.15, 0.45, 1.95, 0.6));
 }
@@ -140,6 +148,8 @@ export const PARTS = [
   C('eotech', eotech, [9.6, 20.0, 2.6, 10.1, -2.6, 2.6], 0.044, 46000, AN, { extra: [plano(12.2, 7.35, 0, 3.5, 3.9, 'vidrio'), plano(15.2, 7.35, 0, 3.5, 3.9, 'vidrio'), { sdf: anilloE, b: [14.9, 15.1, 6.6, 7.7, -0.55, 0.55], cell: 0.01, tris: 2500, mat: 'reticula' }, plano(15.0, Y0 + 0.55, 0, 0.07, 0.07, 'reticula')], decals: [rot('EOTECH', 13.9, 8.75, 2.4, 0.42, 1, 'pintura', { peso: 800 }), rot('EOTECH', 13.9, 8.75, 2.4, 0.42, -1, 'pintura', { peso: 800 })] }),
   C('laser', laser, [27.4, 38.3, 2.55, 6.1, -2.3, 2.4], 0.042, 30000, 'coyote', { decals: [rot('AN/PEQ-15', 32.2, 4.35, 2.4, 0.34, -1, 'grabado')] }), C('vertical', vertical, [27, 32.4, -14.3, -2.5, -1.95, 1.95], 0.04, 26000, P),
   C('m203', lanza, [20.1, 51.8, -10.1, 1.6, -2.8, 2.8], 0.055, 50000, AN), C('linterna', linterna, [26.6, 37.4, -1.75, 1.75, 2.9, 6.3], 0.042, 22000, AN, { extra: [plano(36.65, 0, 4.55, 2.5, 2.5, 'lente'), plano(36.4, 0, 4.55, 0.7, 0.7, 'led')] }),
+  C('bipode', bipode(29.7, -2.98), cajaBipode(29.7, -2.98), 0.05, 46000, P), C('corta', corta(29.7, -2.98), cajaCorta(29.7, -2.98), 0.036, 18000, P), C('ctr', ctr, [-24.2, -4.5, -12, 2, -2.3, 2.3], 0.05, 40000, P, { decals: [1, -1].map((s) => rot('CARBINE', -13.4, 0.35, 2.6, 0.36, s, 'grabado')) }),
+  C('lupa', lupa(-2.1, Y0, 3.08), cajaLupa(-2.1, Y0, 3.08), 0.042, 40000, AN, { extra: [plano(-1.2, Y0, 0, 3.0, 3.0, 'vidrio'), plano(6.9, Y0, 0, 3.0, 3.0, 'vidrio')], decals: [rot('3x', 1.9, Y0, 0.7, 0.4, 1, 'pintura')] }),
   C('silenciador', tubo_s(54.6, 71.6, 1.9), [54.4, 71.8, -2.05, 2.05, -2.05, 2.05], 0.05, 44000, A),
 ];
 export const MODELOS = modelosDe(CARGADORES);

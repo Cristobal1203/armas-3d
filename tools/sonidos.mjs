@@ -16,20 +16,26 @@ const G17 = {
   boton: [['g17', 0, 0.075], ['g19', 26.94, 0.1]], sacar: [['g17r', 0.19, 0.24]], meter: [['g17r', 2.13, 0.3]], vacio: [['g17t', 19.76, 0.09], ['g17t', 26.63, 0.08]],
   atras: [['g17t', 8.79, 0.11], ['g17t', 22.73, 0.09]], tope: [['g17t', 15.13, 0.09], ['g17t', 22.81, 0.07]], adelante: [['g17t', 23.06, 0.12], ['g17t', 15.38, 0.11], ['g17t', 9.14, 0.12]],
 };
+// Percutor en seco de armas largas de martillo, de una AR-15 de .300 Blackout real
+const SECO = { vacio: [['bandry', 0.01, 0.09]] };
 const ARMAS = {
   '19x': {
+    vacio: G17.vacio,
     boton: [['g17', 0, 0.075], ['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 20.95, 0.12], ['g19', 22.81, 0.14]], adelante: [['g19', 15.67, 0.3], ['g19', 24.83, 0.3], ['g19', 21.11, 0.3]],
     disparo_9mm: [[['g19x', 0, 1.05, 0.55], ['ppqa', 1.07, 0.5, 0.95]]],
   },
   kuna: {
+    ...SECO,
     boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24], ['mp9', 47.35, 0.34]],
     disparo_9mm: [[['m45a', 2.24, 0.15, 1], ['ppqb', 6.43, 0.5, 0.7]]], disparo_40sw: [[['c45b', 0.93, 0.7, 1]]],
   },
   scorpion: {
+    ...SECO,
     boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]],
     disparo_9mm: [[['evo', 9.28, 1.1, 0.8], ['m45a', 2.24, 0.15, 0.6]]], disparo_22lr: [[['r22', 0.47, 0.8, 1]]],
   },
   fiveseven: {
+    vacio: [['p38dry', 0, 0.05]],
     boton: [['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 22.81, 0.14]], adelante: [['g19', 24.83, 0.3], ['g19', 15.67, 0.3]],
     disparo_57: [[['fn57', 0, 0.28, 1], ['ppqa', 1.07, 0.6, 0.4]]],
   },
@@ -47,6 +53,7 @@ const ARMAS = {
   glock17g6: { ...G17, disparo_9mm: [[['g17b', 19.15, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]] },
   glock17g5: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
   m82: {
+    ...SECO,
     boton: [['g19', 26.94, 0.1]], atras: [['barm', 0.06, 0.12]], tope: [['barm', 0.18, 0.14]], adelante: [['barm', 0.45, 0.34]], cargar: [['bmgm', 0, 0.3]],
     disparo_50bmg: [[['c50', 0, 0.5, 1]]], disparo_416: [[['c50', 0, 0.5, 1], ['m45a', 2.24, 0.15, 0.3]]],
   },
@@ -56,15 +63,15 @@ const { disparo_9mm: _, ...M1911 } = ARMAS.pitviper;
 ARMAS.kimber = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 1], ['c45a', 1.53, 0.085, 0.4], ['s1911', 384.18, 0.2, 0.18, 0.03]]] };
 // La Luger no tiene grabaciones libres: manejo de 1911, sin martillo ni retén, y su propia mezcla de 9 mm
 const { martillo: _m, ...MANEJO } = M1911;
-ARMAS.luger = { ...MANEJO, disparo_9mm: [[['g17b', 19.15, 0.8, 0.8], ['ppqb', 6.43, 0.5, 0.6], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
+ARMAS.luger = { ...MANEJO, vacio: [['g17t', 19.76, 0.09]], disparo_9mm: [[['g17b', 19.15, 0.8, 0.8], ['ppqb', 6.43, 0.5, 0.6], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
 // M4A1: disparo de una AR-15 real; el manejo, de las otras armas largas y pistolas de armazón metálico
-ARMAS.m4a1 = { boton: [['s1911', 40.2, 0.1], ['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['barm', 0.45, 0.3], ['evo', 77.47, 0.24]], selector: [['s1911', 24.74, 0.16], ['s1911', 19.22, 0.16]], disparo_556: [[['ar15b', 5.65, 0.9, 1], ['ar15a', 3.91, 0.5, 0.5]]], disparo_556_auto: [[['ar15b', 5.65, 0.26, 1], ['ar15a', 3.91, 0.12, 0.5]]] };
-// FN SCAR: sin grabaciones libres; mezclas de una AR-15 real con otras armas, más graves en 7,62 y 6,5
-{ const { disparo_556, disparo_556_auto, ...MANEJO_L } = ARMAS.m4a1, g = ['c45b', 0.93, 0.5, 0.75]; ARMAS.scar = { ...MANEJO_L, disparo_762: [[['ar15b', 0.7, 0.9, 1], g]], disparo_762_auto: [[['ar15b', 0.7, 0.28, 1], ['c45b', 0.93, 0.16, 0.7]]], disparo_65cm: [[['ar15b', 0.7, 0.9, 1], ['m45a', 2.24, 0.15, 0.6]]], disparo_556: [[['ar15a', 3.91, 0.5, 1], ['ar15b', 5.65, 0.6, 0.6]]], disparo_556_auto: [[['ar15a', 3.91, 0.24, 1], ['ar15b', 5.65, 0.14, 0.6]]], disparo_300blk: [[['ar15a', 0.55, 0.45, 0.8], ['m45a', 2.24, 0.15, 0.5]]], disparo_300blk_auto: [[['ar15a', 0.55, 0.22, 0.8], ['m45a', 2.24, 0.12, 0.5]]] }; }
+ARMAS.m4a1 = { vacio: [['bandry', 0.01, 0.09], ['arh', 37, 0.1], ['arh', 57, 0.1]], boton: [['s1911', 40.2, 0.1], ['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['barm', 0.45, 0.3], ['evo', 77.47, 0.24]], selector: [['s1911', 24.74, 0.16], ['s1911', 19.22, 0.16]], disparo_556: [[['ar15b', 5.65, 0.9, 1], ['ar15a', 3.91, 0.5, 0.5]]], disparo_556_auto: [[['ar15b', 5.65, 0.26, 1], ['ar15a', 3.91, 0.12, 0.5]]] };
+// FN SCAR, un disparo por calibre: 7,62 de una SCAR-H real; .300 Blackout, de un rifle Savage real; 5,56, de una AR-15 real; 6,5 Creedmoor, sin grabación libre, de un .30-06 real
+{ const { disparo_556, disparo_556_auto, ...MANEJO_L } = ARMAS.m4a1; ARMAS.scar = { ...MANEJO_L, vacio: [['bandry', 0.01, 0.09], ['arh', 64.68, 0.1]], disparo_762: [[['sch2', 0.02, 0.85, 1], ['tika', 0.57, 0.6, 0.6]]], disparo_762_auto: [[['sch2', 0.02, 0.24, 1], ['tika', 0.57, 0.16, 0.6]]], disparo_65cm: [[['tika', 5.65, 1.1, 1]]], disparo_556: [[['ar15a', 3.91, 0.5, 1], ['ar15b', 5.65, 0.6, 0.6]]], disparo_556_auto: [[['ar15a', 3.91, 0.24, 1], ['ar15b', 5.65, 0.14, 0.6]]], disparo_300blk: [[['blka', 4.95, 0.5, 1], ['blkb', 0.85, 0.5, 0.55]]], disparo_300blk_auto: [[['blka', 4.95, 0.2, 1], ['blkb', 0.85, 0.2, 0.5]]] }; }
 // La Staccato HD es una 2011: manejo de 1911 y su propia mezcla de 9 mm
 ARMAS.staccato = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.85], ['g17b', 19.15, 0.6, 0.35], ['c45a', 1.53, 0.085, 0.45], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
 // Beretta 93R: disparo, martillo y recarga de Beretta de 9 mm reales; el resto del manejo, de 1911
-ARMAS.beretta93r = { ...M1911, meter: [['berr', 4.58, 0.26], ['berr', 5.31, 0.13]], adelante: [['berr', 6.41, 0.42]], martillo: [['berh', 0.07, 0.11]], disparo_9mm: [[['berd', 0.2, 0.85, 1], ['ppqa', 1.07, 0.5, 0.35]]], disparo_9mm_auto: [[['berd', 0.2, 0.2, 1], ['ppqa', 1.07, 0.12, 0.4]]] };
+ARMAS.beretta93r = { ...M1911, vacio: [['m9dry', 0, 0.18]], meter: [['berr', 4.58, 0.26], ['berr', 5.31, 0.13]], adelante: [['berr', 6.41, 0.42]], martillo: [['berh', 0.07, 0.11]], disparo_9mm: [[['berd', 0.2, 0.85, 1], ['ppqa', 1.07, 0.5, 0.35]]], disparo_9mm_auto: [[['berd', 0.2, 0.2, 1], ['ppqa', 1.07, 0.12, 0.4]]] };
 // Colt 1911: manejo y disparo de 1911 reales del .45
 ARMAS.colt1911 = { ...M1911, disparo_45acp: [[['c45a', 1.53, 0.95, 1], ['c45b', 0.93, 0.5, 0.45]]] };
 // MP40: sin grabaciones libres verificadas; disparo de otro subfusil de 9 mm a cerrojo abierto (Carl Gustav M45) y manejo de armas parecidas

@@ -43,11 +43,11 @@ const PIEZAS = [
 ];
 const mueve = ['corredera', 'mira_trasera', 'placa_optica', 'visor', 'extractor'];
 export const STACCATO = {
-  id: 'staccato', titulo: 'HD P4.5', marca: 'Staccato', lema: 'La 2011 HD de acero: cañón con bloque de mira, surcos inclinados y cargadores del patrón de la Glock 17.', modeloGLB: '/staccato/recursos/staccato.glb', E, incl: INCL, corre: 'corredera', dentro: 10, vainaReal: true,
+  id: 'staccato', titulo: 'HD P4.5', marca: 'Staccato', lema: 'La 2011 HD de acero: cañón con bloque de mira, surcos inclinados y cargadores del patrón de la Glock 17.', modeloGLB: '/staccato/recursos/staccato.glb', E, incl: INCL, corre: 'corredera', dentro: 10, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'mira_trasera', 'extractor', 'tornillos', 'muelle', 'placa_optica'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'hd_18', bajo: -15, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -5.2, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.95, -5.2), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },
-  municionReal: true, municion: { '9mm': [
+  municion: { '9mm': [
     { id: 'fmj', culote: ['9mm', 'LUGER'], fulminante: 'niquel', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 360, texto: 'La habitual para practicar.' },
     { id: 'match', culote: ['9mm', 'LUGER'], fulminante: 'niquel', nombre: '124 gr encamisada', tipo: 'fmj', golpe: 1.05, tono: 0.98, vol: 1.02, gr: 124, vel: 345, texto: 'Muy usada en tiro deportivo.' },
     { id: 'hp', culote: ['9mm', 'LUGER +P'], fulminante: 'niquel', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.9, tono: 0.94, vol: 0.9, gr: 147, vel: 295, texto: 'Pesada y lenta: no llega a la velocidad del sonido.' },

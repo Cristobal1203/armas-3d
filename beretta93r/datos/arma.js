@@ -38,11 +38,11 @@ const PIEZAS = [
 ];
 const mueve = ['corredera', 'mira_trasera', 'mira_delantera', 'extractor'];
 export const BERETTA93R = {
-  id: 'beretta93r', titulo: '93R', marca: 'Beretta', lema: 'La Beretta de ráfaga: selector de tiro único o ráfaga de 3, empuñadura delantera plegable y cañón con compensador.', modeloGLB: '/beretta93r/recursos/beretta93r.glb', E, incl: INCL, corre: 'corredera', dentro: 10, vainaReal: true,
+  id: 'beretta93r', titulo: '93R', marca: 'Beretta', lema: 'La Beretta de ráfaga: selector de tiro único o ráfaga de 3, empuñadura delantera plegable y cañón con compensador.', modeloGLB: '/beretta93r/recursos/beretta93r.glb', E, incl: INCL, corre: 'corredera', dentro: 10, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'mira_trasera', 'extractor', 'tornillos', 'muelle', 'barra', 'desmontaje', 'anilla'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'b_20', bajo: -20, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [10.2, -5.2, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.95, -5.2), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },
-  municionReal: true, municion: { '9mm': [
+  municion: { '9mm': [
     { id: 'fmj', culote: ['GFL', '9mm LUGER'], fulminante: 'niquel', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 380, texto: 'La habitual. La velocidad es la publicada para la 93R.' },
     { id: 'nato', culote: ['GFL', '9mm NATO'], cruz: true, nombre: '124 gr NATO', tipo: 'fmj', golpe: 1.08, tono: 0.98, vol: 1.03, gr: 124, vel: 370, texto: 'La militar, algo más potente.' },
     { id: 'hp', culote: ['GFL', '9mm LUGER'], fulminante: 'niquel', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.9, tono: 0.94, vol: 0.9, gr: 147, vel: 300, texto: 'Pesada y lenta: no llega a la velocidad del sonido.' },

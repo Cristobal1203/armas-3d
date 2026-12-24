@@ -1,9 +1,9 @@
 // Cartuchos con aspecto real: culote grabado, fulminante, cuello recocido, moleteado y punta de color. Solo aspecto.
-// Lo usan las armas con `municionReal` en sus datos; las demás conservan los suyos.
+// Son los mismos en el cargador, al subir a la recámara y al salir por la ventana, en todas las armas.
 import * as THREE from 'three';
-import { perfiles, CARTUCHOS } from '../data/curvo.js';
-import { W } from '../data/activa.js';
-export const REAL = !!W.municionReal;
+import { perfiles, CARTUCHOS, RECTAS } from '../data/curvo.js';
+/** Marcas del culote cuando la carga no trae las suyas; el .22 LR no lleva fulminante en el centro. */
+const MARCAS = { '9mm': ['9 mm', 'LUGER'], '40sw': ['40', 'S&W'], '45acp': ['45', 'AUTO'], '380': ['380', 'AUTO'], '32acp': ['32', 'AUTO'], '25acp': ['25', 'AUTO'], '57': ['FN', '5.7x28'], '50bmg': ['LC', '20'], '416': ['BARRETT', '416'] };
 const C = (h) => new THREE.Color(h), LATON = C(0xd0a85c), RECOCIDO = C(0x9a7350), AZULADO = C(0x7d6f78), COBRE = C(0xb8714a), OSCURO = C(0x17110c), NIQUEL = C(0xcfcfca), PLOMO = C(0x6d6e70);
 /** Duplica cada esquina en dos puntos muy juntos: la luz marca el canto en vez de redondearlo. */
 const cantos = (l, e = 0.007) => l.flatMap((p, i) => { const a = l[i - 1], b = l[i + 1]; if (!a || !b) return [p]; const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], m = Math.hypot(...u), n = Math.hypot(...v), k = (u[0] * v[0] + u[1] * v[1]) / (m * n); return k < -0.97 || m < e * 3 || n < e * 3 ? [p] : [[p[0] + (u[0] / m) * e, p[1] + (u[1] / m) * e], [p[0] + (v[0] / n) * e, p[1] + (v[1] / n) * e]]; });
@@ -32,9 +32,9 @@ function chapa(b, F) {
 }
 const azar = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 /** Vaina y bala de fusil, con sus medidas publicadas y los detalles de cada carga. */
-function vestidoFusil(cal, b) {
+function vestidoFusil(cal, b, N) {
   const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo, b), { base, lado, F, hombro, largo } = p.fina, y0 = p.vaina[5][1], boca = p.vaina.at(-1)[1], punta = Math.max(...p.bala.map(([, y]) => y)), c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
-  const lb = cantos(base, 0.004), ll = denso(cantos(lado, 0.004), 0.22), lv = [...lb, ...ll], K = 56, G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), K), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, n = lv.length;
+  const lb = cantos(base, 0.004), ll = denso(cantos(lado, 0.004), 0.22), lv = [...lb, ...ll], K = N, G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), K), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, n = lv.length;
   for (let i = 0; i < P.count; i++) {
     const j = i % n, [R, y] = lv[j], g = Math.floor(i / n) / K, th = g * 2 * Math.PI; c.copy(LATON);
     if (j < lb.length) { if (R < F - 0.002) c.copy(fulm); else if (R < F + 0.005) c.copy(OSCURO); const f = R > 1e-6 ? Math.min(0.46, (R / r) * 0.46) / R : 0; uv.setXY(i, 0.25 + P.getZ(i) * f * 0.5, 0.5 - P.getX(i) * f); }
@@ -49,27 +49,25 @@ function vestidoFusil(cal, b) {
   const corte = b.punta ? punta - (b.largoPunta ?? 0.42) : Infinity, moleta = b.tipo === 'fmj', fijo = (y) => Math.exp(-(((y - boca - 0.024) / 0.044) ** 4)); let l = denso(cantos(p.bala, 0.003), 0.09);
   if (moleta) l = [...l.filter(([, y]) => y <= boca - 0.01), ...[0, 0.014, 0.03, 0.046, 0.058, 0.068, 0.078].map((e) => [p.bala[0][0], boca + e]), ...l.filter(([, y]) => y > boca + 0.09)];
   if (b.punta) { const i = l.findIndex(([, y]) => y > corte); if (i > 0) { const [a, d] = [l[i - 1], l[i]], t = (corte - a[1]) / (d[1] - a[1]), x = a[0] + (d[0] - a[0]) * t, e = b.tipo === 'pico' ? 0.006 : 0; l.splice(i, 0, [x, corte - 0.002], [x - e, corte + 0.001]); } }
-  const J = 64, m = l.length, B = new THREE.LatheGeometry(l.map(([a, y]) => new THREE.Vector2(Math.max(0, a - (moleta ? 0.011 * fijo(y) : 0)), y)), J), cb = new Float32Array(B.attributes.position.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), cima = l.reduce((k, [, y], i) => (y > l[k][1] ? i : k), 0);
+  const J = N, m = l.length, B = new THREE.LatheGeometry(l.map(([a, y]) => new THREE.Vector2(Math.max(0, a - (moleta ? 0.011 * fijo(y) : 0)), y)), J), cb = new Float32Array(B.attributes.position.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), cima = l.reduce((k, [, y], i) => (y > l[k][1] ? i : k), 0);
   for (let i = 0; i < cb.length / 3; i++) {
     const j = i % m, y = l[j][1], g = Math.floor(i / m), pinta = y > corte; c.copy(pinta ? tinta : COBRE); if (moleta) { const f = fijo(y); c.multiplyScalar(1 - f * (g % 2 ? 0.42 : 0.05)); }
     if (b.tipo === 'hp' && j > cima + 2) c.copy(OSCURO); if (y < boca + 0.006) c.multiplyScalar(0.6); if (!pinta && y > corte - 0.006) c.multiplyScalar(0.5); cb.set([c.r, c.g, c.b], i * 3); ub.setXY(i, pinta ? 0.75 : 0.25, 0.5);
   }
   B.setAttribute('color', new THREE.BufferAttribute(cb, 3)); const q = metalico();
-  return { vaina: G, bala: B, mv, mb: new THREE.MeshStandardMaterial({ name: 'cobre_real', vertexColors: true, metalness: 1, roughness: 0.9, metalnessMap: q, roughnessMap: q, side: THREE.DoubleSide }) };
+  return { vaina: G, bala: B, hueco: p.bala[0][0], mv, mb: new THREE.MeshStandardMaterial({ name: 'cobre_real', vertexColors: true, metalness: 1, roughness: 0.9, metalnessMap: q, roughnessMap: q, side: THREE.DoubleSide }) };
 }
 const hechos = new Map();
 /** Vaina y bala, sin girar (eje Y, base abajo), con su material. */
-export function vestido(cal, b) {
-  const k = `${cal}|${b.id}`; if (hechos.has(k)) return hechos.get(k); if (b.bala) { const o = vestidoFusil(cal, b); hechos.set(k, o); return o; }
-  const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo), base = p.vaina[0][1], [q, boca] = p.vaina.at(-1), punta = Math.max(...p.bala.map(([, y]) => y)), fusil = b.recocido, pr = r * 0.42;
-  const PIST = cal === '9mm' || cal === '45acp', qb = cal === '45acp' ? 0.574 : 0.451;
-  if (PIST && b.tipo === 'fmj') { const l = punta - boca; p.bala = [[qb, boca - 0.03], ...Array.from({ length: 23 }, (_, i) => { const t = 0.18 + (0.82 * i) / 22; return [qb * Math.sqrt(Math.max(0, 1 - ((t - 0.18) / 0.82) ** 2.3)), boca + l * t]; })]; }
+export function vestido(cal, b0, ligero = false) {
+  const k = `${cal}|${b0.id}|${ligero}`; if (hechos.has(k)) return hechos.get(k); const b = { culote: MARCAS[cal], ...b0 }, N = ligero ? 20 : 56, D = ligero ? 4 : 1, recta = RECTAS[cal]; if (!recta) { const o = vestidoFusil(cal, b, N); hechos.set(k, o); return o; }
+  const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo), base = p.vaina[0][1], [q, boca] = p.vaina.at(-1), punta = Math.max(...p.bala.map(([, y]) => y)), pr = recta.F ?? 0.222, qb = recta.q, BALA = b.plomo ? PLOMO : COBRE;
+  if (cal !== '40sw' && b.tipo === 'fmj') { const l = punta - boca; p.bala = [[qb, boca - 0.03], ...Array.from({ length: 23 }, (_, i) => { const t = 0.18 + (0.82 * i) / 22; return [qb * Math.sqrt(Math.max(0, 1 - ((t - 0.18) / 0.82) ** 2.3)), boca + l * t]; })]; }
   // ---- Vaina ----
-  const lv = denso(cantos(p.vaina), 0.12), G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), 48), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, c = new THREE.Color(), hombro = fusil ? p.vaina.at(-4)[1] : 0, fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
+  const lv = denso(cantos(p.vaina), 0.12 * D), G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), N), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i), y = P.getY(i), z = P.getZ(i), R = Math.hypot(x, z), enBase = y < base + 0.045; c.copy(LATON);
-    if (enBase && R < pr - 0.004) c.copy(fulm); else if (enBase && R < pr * 1.09) c.copy(OSCURO);
-    else if (fusil) { const t = S(hombro - 0.75, hombro - 0.1, y), a = Math.exp(-(((y - hombro + 0.55) / 0.16) ** 2)); c.lerp(RECOCIDO, 0.8 * t).lerp(AZULADO, 0.55 * a); }
+    if (enBase && R < pr - 0.004) c.copy(fulm); else if (pr && enBase && R < pr * 1.09) c.copy(OSCURO);
     if (!enBase && y < base + 0.27 * (r / 0.49) && R < r - 0.02) c.multiplyScalar(0.62);        // fondo de la ranura del extractor
     if (y > boca - 0.012) c.multiplyScalar(0.55); col.set([c.r, c.g, c.b], i * 3);
     const f = R > 1e-6 ? (enBase ? Math.min(0.46, (R / r) * 0.46) : 0.495) / R : 0; uv.setXY(i, 0.5 + z * f, 0.5 - x * f);
@@ -77,18 +75,17 @@ export function vestido(cal, b) {
   G.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const mv = new THREE.MeshStandardMaterial({ name: 'laton_real', vertexColors: true, metalness: 1, roughness: 0.25, map: culote(b), side: THREE.DoubleSide });
   // ---- Bala ----
-  const largo = punta - boca, moleta = fusil && b.tipo === 'fmj', lb = denso(cantos(p.bala, 0.004), 0.05).map(([a, y]) => { const m = moleta ? Math.exp(-(((y - boca - 0.035) / 0.022) ** 4)) : 0; return [Math.max(0, a - 0.013 * m), y]; }), corte = punta - (b.largoPunta ?? 0.42);
+  const largo = punta - boca, lb = denso(cantos(p.bala, 0.004), 0.05 * D).map(([a, y]) => [Math.max(0, a), y]), corte = punta - (b.largoPunta ?? 0.42);
   if (b.punta) { const i = lb.findIndex(([, y]) => y > corte); if (i > 0) { const [a, d] = [lb[i - 1], lb[i]], t = (corte - a[1]) / (d[1] - a[1]), en = (e) => [a[0] + (d[0] - a[0]) * t, corte + e]; lb.splice(i, 0, en(-0.002), en(0.002)); } }
-  const B = new THREE.LatheGeometry(lb.map(([a, y]) => new THREE.Vector2(a, y)), 48), Q = B.attributes.position, cb = new Float32Array(Q.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), hueca = b.tipo === 'hp', filo = Math.max(...lb.filter(([, y]) => y > punta - 0.004).map(([a]) => a));
+  const B = new THREE.LatheGeometry(lb.map(([a, y]) => new THREE.Vector2(a, y)), N), Q = B.attributes.position, cb = new Float32Array(Q.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), hueca = b.tipo === 'hp', filo = Math.max(...lb.filter(([, y]) => y > punta - 0.004).map(([a]) => a));
   for (let i = 0; i < Q.count; i++) {
-    const y = Q.getY(i), x = Q.getX(i), z = Q.getZ(i), R = Math.hypot(x, z), pinta = b.punta && y > corte; c.copy(pinta ? tinta : COBRE);
-    if (moleta && Math.abs(y - boca - 0.035) < 0.02) c.multiplyScalar(0.6 + 0.18 * Math.sign(Math.sin(Math.atan2(z, x) * 24)));
-    if (hueca && R < filo - 0.006 && y < punta + 0.001 && i % lb.length > lb.length * 0.5) c.copy(PIST ? PLOMO : OSCURO).multiplyScalar(0.4 + 0.6 * S(punta - largo * 0.3, punta, y));
-    if (hueca && PIST && y > punta - largo * 0.42 && Math.abs(Math.sin(Math.atan2(z, x) * 3)) < 0.12) c.multiplyScalar(0.45);       // cortes de la camisa
+    const y = Q.getY(i), x = Q.getX(i), z = Q.getZ(i), R = Math.hypot(x, z), pinta = b.punta && y > corte; c.copy(pinta ? tinta : BALA);
+    if (hueca && R < filo - 0.006 && y < punta + 0.001 && i % lb.length > lb.length * 0.5) c.copy(PLOMO).multiplyScalar(0.4 + 0.6 * S(punta - largo * 0.3, punta, y));
+    if (hueca && y > punta - largo * 0.42 && Math.abs(Math.sin(Math.atan2(z, x) * 3)) < 0.12) c.multiplyScalar(0.45);       // cortes de la camisa
     if (y < boca + 0.012) c.multiplyScalar(0.6); cb.set([c.r, c.g, c.b], i * 3); ub.setXY(i, pinta ? 0.75 : 0.25, 0.5);
   }
   B.setAttribute('color', new THREE.BufferAttribute(cb, 3)); const m = metalico();
-  const o = { vaina: G, bala: B, mv, mb: new THREE.MeshStandardMaterial({ name: 'cobre_real', vertexColors: true, metalness: 1, roughness: 0.9, metalnessMap: m, roughnessMap: m, side: THREE.DoubleSide }) }; hechos.set(k, o); return o;
+  const o = { vaina: G, bala: B, hueco: q, mv, mb: new THREE.MeshStandardMaterial({ name: 'cobre_real', vertexColors: true, metalness: 1, roughness: 0.9, metalnessMap: m, roughnessMap: m, side: THREE.DoubleSide }) }; hechos.set(k, o); return o;
 }
 /** Vaina hueca por dentro, para las que saltan: se añade el interior tiznado. */
 export function vacia(g, q, boca, fondo) {

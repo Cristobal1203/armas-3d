@@ -40,7 +40,7 @@ const PIEZAS = [
   pieza('base', 'Base del cargador', 'Exterior', 'Aluminio', 'Tapón con botones redondos.', 'Cierra el cargador por abajo y sirve de asa para sacarlo.', [], [-4.8, -11.4, 0]),
 ];
 export const LUGER = {
-  id: 'luger', titulo: 'P08', marca: 'Luger', lema: 'La Pistole 08: cañón fino, empuñadura de nogal muy inclinada y un cierre articulado que se dobla hacia arriba.', modeloGLB: '/luger/recursos/luger.glb', E, incl: INCL, corre: 'cerrojo', arriba: true, dentro: 11, vainaReal: true,
+  id: 'luger', titulo: 'P08', marca: 'Luger', lema: 'La Pistole 08: cañón fino, empuñadura de nogal muy inclinada y un cierre articulado que se dobla hacia arriba.', modeloGLB: '/luger/recursos/luger.glb', E, incl: INCL, corre: 'cerrojo', arriba: true, dentro: 11, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pestillo', 'boton', 'gatillo', 'selector', 'mira_delantera', 'extractor', 'tornillos', 'muelle', 'barra', 'expulsor', 'anilla'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'l8', bajo: -16.7, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [10.7, -5, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.74, -5), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },

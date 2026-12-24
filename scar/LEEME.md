@@ -33,13 +33,17 @@ Al poner un cargador de otro calibre cambian el brocal, la marca del cajón, la 
 
 No se incluye el 6,8 mm: solo existió como prototipo para un concurso.
 
+## Accesorios
+
+Punto rojo, visor holográfico o ELCAN de dos aumentos, miras de hierro, silenciador, empuñadura delantera corta o con bípode, linterna, módulo láser y culata plegable. El láser es solo decorativo.
+
 ## Montaje
 
 Sigue el orden del manual de FN: cargador, módulo del gatillo, culata, tirador, muelle y piezas móviles.
 
 ## Aproximado
 
-- No hay grabaciones libres de una SCAR. El disparo mezcla una AR-15 real con otras armas.
+- Cada calibre tiene su disparo: 7,62×51 de una SCAR-H real, .300 Blackout de un rifle Savage real y 5,56×45 de una AR-15 real. Del 6,5 Creedmoor no hay grabación libre: suena con un .30-06 real.
 - El recorrido del cerrojo y el largo de los cargadores se estimaron con las fotos.
 - Las velocidades de la munición son aproximadas.
 

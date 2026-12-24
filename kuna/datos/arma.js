@@ -49,7 +49,7 @@ export const KUNA = {
   },
   MODOS: { seguro: { nombre: 'Seguro', giro: 0.62 }, semi: { nombre: 'Semi', giro: 0 }, auto: { nombre: 'Automático', giro: -0.72 } }, modo: 'semi',
   TIRO: { semi: { tiros: 1, cadencia: 0.07, ciclo: 0.066, golpe: 2.1 }, auto: { tiros: Infinity, cadencia: 60 / 750, ciclo: 0.068, golpe: 1.05 } }, rpm: 750, rpmNota: 'HS Produkt publica 750 ± 100',
-  moviles: ['cerrojo'], tira: ['cerrojo', 'tirador'], recorrido: 3.7, boca: [39.8, 0, 0], bocaLarga: [49.5, 0, 0], ventana: [18.2, 0.6, 2.1],
+  brilloZ: 1, moviles: ['cerrojo'], tira: ['cerrojo', 'tirador'], eyector: true, recorrido: 3.7, boca: [39.8, 0, 0], bocaLarga: [49.5, 0, 0], ventana: [18.2, 0.6, 2.1],
   equipo: [
     { id: 'visor', nombre: 'Visor', valor: 'visor', opciones: [['visor', 'Aimpoint ACRO'], ['aems', 'Holosun AEMS'], ['', 'Sin visor']] },
     { id: 'boca', nombre: 'Boca', valor: 'freno', opciones: [['freno', 'Freno de boca'], ['silenciador', 'Silenciador']] },

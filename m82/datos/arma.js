@@ -39,7 +39,7 @@ const PIEZAS = [
   pieza('silenciador', 'Silenciador', 'Accesorios', AC, 'Cilindro de casi 40 cm. Sustituye al freno de boca.', 'Reduce el ruido del disparo. En el juego lo vuelve más grave y apaga el destello.', [['Nombre en inglés', 'Suppressor'], GEN], [15, 1.4, 0], { opcional: true, sym: 'ejeX' }),
 ];
 export const M82 = {
-  id: 'm82', titulo: 'M82A1', marca: 'Barrett', lema: 'Un fusil de casi metro y medio en .50 BMG, con mira telescópica, bípode y cargador de acero.', modeloGLB: '/m82/recursos/m82.glb', E, corre: 'cerrojo', vainaReal: true,
+  id: 'm82', titulo: 'M82A1', marca: 'Barrett', lema: 'Un fusil de casi metro y medio en .50 BMG, con mira telescópica, bípode y cargador de acero.', modeloGLB: '/m82/recursos/m82.glb', E, corre: 'cerrojo', 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'mira_delantera', 'mira_trasera', 'muelle', 'placa', 'anilla', 'manivela', 'riel', 'culata'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'm50', bajo: -7.4, pulsa: { boton: [0.12, 0, 0, 0.12] }, pivote: [19.6, -1.9, 0], origenMag: ORIGEN, lejos: 1.72, sube: subeCurvo(E, -1.9, -7), paso: 9.4,
   calibres: { '50bmg': '.50 BMG', '416': '.416 Barrett' },
@@ -52,7 +52,7 @@ export const M82 = {
   },
   MODOS: { seguro: { nombre: 'Seguro', giro: -0.7 }, semi: { nombre: 'Semi', giro: 0 } }, modo: 'semi',
   TIRO: { semi: { tiros: 1, cadencia: 0.17, ciclo: 0.15, golpe: 3.4 } }, rpm: null, rpmNota: 'Semiautomática: un tiro por pulsación',
-  moviles: ['cerrojo', 'manivela'], tira: ['cerrojo', 'manivela'], recorrido: 26.3, comprime: { pieza: 'muelle', atras: 6.8, delante: 43.8 }, arrastra: { piezas: ['canon', 'freno', 'silenciador'], max: 0.7 }, boca: [145.6, 0, 0], bocaLarga: [171, 0, 0], ventana: [60, 0.6, 2.4], frenoLados: true,
+  moviles: ['cerrojo', 'manivela'], tira: ['cerrojo', 'manivela'], eyector: true, recorrido: 26.3, comprime: { pieza: 'muelle', atras: 6.8, delante: 43.8 }, arrastra: { piezas: ['canon', 'freno', 'silenciador'], max: 0.7 }, boca: [145.6, 0, 0], bocaLarga: [171, 0, 0], ventana: [60, 0.6, 2.4], frenoLados: true,
   equipo: [
     { id: 'visor', nombre: 'Mira', valor: 'visor', opciones: [['visor', 'Telescópica'], ['', 'Sin mira']] },
     { id: 'boca', nombre: 'Boca', valor: 'freno', opciones: [['freno', 'Freno de boca'], ['silenciador', 'Silenciador']] },

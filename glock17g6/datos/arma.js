@@ -39,7 +39,7 @@ const PIEZAS = [
 ];
 const mueve = ['corredera', 'placa_optica', 'tapa', 'extractor', 'mira_delantera', 'mira_trasera'];
 export const GLOCK17G6 = {
-  id: 'glock17g6', titulo: 'Glock 17 Gen6', marca: 'Glock', lema: 'La sexta generación: cola de castor larga, textura RTF6 y gatillo de cara plana.', modeloGLB: '/glock17g6/recursos/glock17g6.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, vainaReal: true,
+  id: 'glock17g6', titulo: 'Glock 17 Gen6', marca: 'Glock', lema: 'La sexta generación: cola de castor larga, textura RTF6 y gatillo de cara plana.', modeloGLB: '/glock17g6/recursos/glock17g6.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'palanca', 'boton', 'gatillo', 'extractor', 'mira_delantera', 'mira_trasera', 'muelle'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'g6_17', bajo: -17.8, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -4.9, 0], origenMag: ORIGEN, lejos: 1.3, sube: subeCurvo(E, -0.95, -4.9), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },

@@ -39,7 +39,7 @@ const PIEZAS = [
 ];
 const mueve = ['corredera', 'placa_optica', 'tapa', 'selector', 'extractor', 'mira_delantera', 'mira_trasera'];
 export const GLOCK17G5 = {
-  id: 'glock17g5', titulo: 'Glock 17 Gen5', marca: 'Glock', lema: 'La quinta generación: frente recto, sin surcos para los dedos, y un selector negro que se quita y se pone.', modeloGLB: '/glock17g5/recursos/glock17g5.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, vainaReal: true, quitaSelector: true,
+  id: 'glock17g5', titulo: 'Glock 17 Gen5', marca: 'Glock', lema: 'La quinta generación: frente recto, sin surcos para los dedos, y un selector negro que se quita y se pone.', modeloGLB: '/glock17g5/recursos/glock17g5.glb', E, incl: INCL, corre: 'corredera', dentro: 10.4, quitaSelector: true,
   piezas: PIEZAS, precolocadas: ['selector', 'nucleo', 'pasadores', 'reten', 'palanca', 'boton', 'gatillo', 'extractor', 'mira_delantera', 'mira_trasera', 'muelle'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'g5_17', bajo: -17.8, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -4.9, 0], origenMag: ORIGEN, lejos: 1.3, sube: subeCurvo(E, -0.95, -4.9), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },

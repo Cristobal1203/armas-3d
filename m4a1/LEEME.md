@@ -22,7 +22,7 @@ Maqueta visual, no funcional. Carabina con guardamanos de carriles, culata desli
 
 ## Accesorios
 
-Visor o EOTech, miras de hierro, silenciador, empuñadura vertical, linterna, láser y lanzagranadas M203. El M203 y el láser son solo decorativos: no hacen nada.
+Visor o EOTech, lupa de tres aumentos, miras de hierro, silenciador, linterna, láser, lanzagranadas M203, culata triangular y tres empuñaduras delanteras: vertical, corta y con bípode. El M203, el láser y la lupa son solo decorativos: no hacen nada.
 
 ## Montaje
 

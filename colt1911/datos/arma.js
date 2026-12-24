@@ -38,7 +38,7 @@ const PIEZAS = [
 ];
 const N = [0x2b2c2f, 0.6, 0.5], T = [0xa08b66, 0.15, 0.55], O = [0x454b38, 0.15, 0.55];
 export const COLT1911 = {
-  id: 'colt1911', titulo: '1911', marca: 'Colt', lema: 'La Government del .45 ACP: acero, martillo a la vista y siete cartuchos en una sola columna.', modeloGLB: '/colt1911/recursos/colt1911.glb', E, incl: INCL, corre: 'corredera', dentro: 9.6, vainaReal: true, municionReal: true,
+  id: 'colt1911', titulo: '1911', marca: 'Colt', lema: 'La Government del .45 ACP: acero, martillo a la vista y siete cartuchos en una sola columna.', modeloGLB: '/colt1911/recursos/colt1911.glb', E, incl: INCL, corre: 'corredera', dentro: 9.6, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'mira_trasera', 'tornillos', 'muelle', 'dorso'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'c7', bajo: -14.6, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -5.2, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -1.1, -5.2), paso: 7.2,
   calibres: { '45acp': '.45 ACP' },

@@ -22,7 +22,7 @@ export class Manos {
   }
   tirar(ndc) {
     const T = this.tiron, a = this.#enEje(ndc, T.o, T.dir); if (a === null) return; const R = W.recorrido, d = Math.min(R, Math.max(0, T.x0 + a - T.a0)), n = performance.now(); if (!T.movida) { if (Math.abs(d - T.x0) < (T.abierta ? 0.04 : 0.12)) return; T.movida = true; if (T.abierta) this.app.disparo.subir(); const { app } = this; app.select(null); app.auto = false; for (const q of app.disparo.tira) cancel(`p:${q.id}`); }
-    if (T.d < R * 0.08 && d >= R * 0.08) sonido.atras(); if (T.d < R - 0.02 && d >= R - 0.02) { sonido.tope(); T.topo = true; this.#abrir(T); this.app.disparo.subir(); } if (d < R * 0.15) { T.expulso = false; T.abierta = false; } T.max = Math.max(T.max, d); T.v = (d - T.d) / Math.max(1, n - T.t); T.t = n; T.d = d; this.app.disparo.correr(d, true);
+    if (T.d < R * 0.08 && d >= R * 0.08) sonido.atras(); if (T.d < R - 0.02 && d >= R - 0.02) { sonido.tope(); T.topo = true; this.#abrir(T); this.app.disparo.subir(); } if (W.eyector && d >= this.app.disparo.eyecta && !this.app.disparo.fallo) this.#abrir(T); if (d < R * 0.15) { T.expulso = false; T.abierta = false; } T.max = Math.max(T.max, d); T.v = (d - T.d) / Math.max(1, n - T.t); T.t = n; T.d = d; this.app.disparo.correr(d, true);
   }
   /** Al llegar atrás sale el cartucho que hubiera, como al vaciar la recámara a mano. */
   #abrir(T) { const { app } = this; if (app.disparo.fallo) { T.expulso = true; app.disparo.despejar(); return; } if (T.abierta || T.expulso || !app.recamara) return; T.expulso = true; app.disparo.expulsar(true); app.gastar(); }
@@ -32,10 +32,19 @@ export class Manos {
     if (D.resuelto) D.resuelto = false; else if (T.expulso) app.ui.aviso(app.recamara ? 'Has sacado un cartucho y ha subido el siguiente.' : 'Has sacado el cartucho de la recámara: ha quedado vacía.'); app.ui.refresh(); return true;
   }
   /** Con el teclado: suelta la corredera si está abierta; si no, tira de ella y la deja volver. */
-  montar() {
+  montar(fija = false) {
     const { app } = this, D = app.disparo; if (!app.tirando || this.ocupado || D.activo || isActive('cierre')) return; if (W.abierto && D.abierta && app.tiro === 'seguro') return app.ui.aviso('Está en «Seguro»: la palanca está en su muesca. Cambia de modo con la tecla X.'); if (W.abierto && D.abierta && app.balas) return app.ui.aviso('Ya está montada: al apretar el gatillo, el cerrojo avanza y dispara.'); if (D.abierta) { D.cerrar(); if (!app.balas) app.ui.aviso('Cerrada con la recámara vacía. Recarga con la tecla C.'); return app.ui.refresh(); } app.select(null);
-    const R = W.recorrido, x0 = D.fallo ? R * D.fallo.d : 0, T = (this.tiron = { d: x0, max: 0, movida: true, abierta: false }); for (const q of D.tira) cancel(`p:${q.id}`); sonido.atras(); tween(0.2, (k) => { T.d = x0 + (R - x0) * k; D.correr(T.d, true); }, { key: 'tiron', easing: ease.inOut, onDone: () => { sonido.tope(); T.topo = true; this.#abrir(T); D.subir(); tween(0.07, () => {}, { key: 'tiron', onDone: () => { this.tiron = T; this.soltarCorredera(); } }); } });
+    const R = W.recorrido, x0 = D.fallo ? R * D.fallo.d : 0, T = (this.tiron = { d: x0, max: 0, movida: true, abierta: false, fija }); for (const q of D.tira) cancel(`p:${q.id}`); sonido.atras(); tween(0.2, (k) => { T.d = x0 + (R - x0) * k; if (W.eyector && T.d >= D.eyecta && !D.fallo) this.#abrir(T); D.correr(T.d, true); }, { key: 'tiron', easing: ease.inOut, onDone: () => { sonido.tope(); T.topo = true; this.#abrir(T); D.subir(); tween(0.07, () => {}, { key: 'tiron', onDone: () => { this.tiron = T; T.fija ? this.#deja_atras(T) : this.soltarCorredera(); } }); } });
   }
+
+  get conReten() { return !W.abierto && [...this.app.parts.keys()].some((k) => /^reten/.test(k)); }
+  /** Retén a mano: deja atrás la corredera o el cerrojo, haya o no munición. Vale con ella cerrada o mientras se tira con el ratón. */
+  fijar() {
+    const { app } = this, D = app.disparo, T = this.tiron; if (!app.tirando) return; const c = W.corre === 'cerrojo' ? 'el cerrojo' : 'la corredera';
+    if (!this.conReten) return app.ui.aviso(`Esta arma no tiene un mando para dejar ${c} atrás a mano.`); if (D.abierta && !T) return this.montar(); if (D.fallo) return app.ui.aviso('Está atascada: despéjala antes.');
+    if (!T) return this.montar(true); if (T.fija || isActive('tiron')) return; if (!T.movida || T.d < W.recorrido * 0.6) return app.ui.aviso(`Tira ${W.corre === 'cerrojo' ? 'del cerrojo' : 'de la corredera'} más atrás y vuelve a pulsar.`); if (!T.topo) { T.topo = true; this.#abrir(T); D.subir(); } this.#deja_atras(T);
+  }
+  #deja_atras() { const { app } = this; this.tiron = null; app.disparo.quedar(); app.ui.aviso(`Sujet${W.corre === 'cerrojo' ? 'o' : 'a'} atrás con el retén. Para soltarl${W.corre === 'cerrojo' ? 'o' : 'a'}, púlsalo otra vez (tecla J o B).`); app.ui.refresh(); }
 
   // ---- Martillo ----
   /** Puede moverse a mano: hacia atrás siempre; hacia delante, solo con el seguro puesto. */

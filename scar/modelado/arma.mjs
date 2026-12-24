@@ -1,5 +1,9 @@
 // Aspecto exterior de la FN SCAR. Volúmenes visuales: el interior es macizo y simplificado, sin mecanismo.
 import { abs, max, min, hypot, atan2, sin, cos, span, cylX, extrude, smin, smax, pz, discoZ, discoY, capsula, ranura, rect, hunde as rebaje, alza, carril, tornillo, resorteX, rot, PI } from '../../tools/util.mjs';
+import { bipode, cajaBipode } from '../../tools/accesorios.mjs';
+import { eotech, anilloE, laser } from '../../m4a1/modelado/arma.mjs';
+/** Los accesorios de carril de la M4A1, llevados al de la SCAR. */
+const en = (f, dx) => (x, y, z) => f(x - dx, y - 2.54, z), caja = ([a, b, c, d, e, f], dx) => [a + dx, b + dx, c + 2.54, d + 2.54, e, f];
 import { silenciador as tubo, linterna as luz } from '../../kuna/modelado/arma.mjs';
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { CARGADORES } from '../datos/arma.js';
@@ -114,7 +118,9 @@ export const PARTS = [
   C('vertical', vertical, [43.4, 49.6, -10.5, -2.3, -1.5, 1.5], 0.032, 60000, CL, { decals: [1, -1].map((s) => rot('', 46.9, -8.9, 1.2, 0.8, s, 'grabado', { svg: FNL, vb: [0, 0, 120, 80] })) }),
   C('visor', visor, [13, 20.4, 4.8, 11.3, -1.95, 2.65], 0.042, 34000, 'aluminio_negro', { extra: [plano(13.7, Y0, 0, 2.7, 2.7, 'vidrio'), plano(19.6, Y0, 0, 2.7, 2.7, 'vidrio'), plano(19.4, Y0, 0, 0.08, 0.08, 'reticula')] }),
   C('elcan', elcan, [6, 22.2, 4.8, 12, -3, 3.1], 0.05, 50000, 'aluminio_negro', { extra: [plano(6.95, Y0 + 0.4, 0, 3.4, 3.4, 'lente_azul'), plano(21.1, Y0 + 0.4, 0, 3.8, 3.8, 'lente_azul')], decals: [rot('ELCAN', 13.2, Y0 - 0.9, 2.2, 0.4, -1), rot('1x  4x', 11.3, Y0 + 1.2, 1.5, 0.3, 1)] }),
-  C('linterna', luz(40.6, -4.5, -2.5), [39.6, 50.3, -6.3, -2.4, -1.65, 1.65], 0.042, 22000, 'aluminio_negro', { extra: [plano(49.65, -4.5, 0, 2.5, 2.5, 'lente'), plano(49.4, -4.5, 0, 0.7, 0.7, 'led')] }), C('silenciador', tubo(64.4, 82.4, 2.2), [64.2, 82.6, -2.35, 2.35, -2.35, 2.35], 0.055, 46000, AN),
+  C('linterna', luz(40.6, -4.5, -2.5), [39.6, 50.3, -6.3, -2.4, -1.65, 1.65], 0.042, 22000, 'aluminio_negro', { extra: [plano(49.65, -4.5, 0, 2.5, 2.5, 'lente'), plano(49.4, -4.5, 0, 0.7, 0.7, 'led')] }), C('bipode', bipode(46.6, -2.66), cajaBipode(46.6, -2.66), 0.05, 46000, 'polimero_negro'), C('laser', en(laser, 11.4), caja([27.4, 38.3, 2.55, 6.1, -2.3, 2.4], 11.4), 0.042, 30000, 'coyote', { decals: [rot('AN/PEQ-15', 43.6, 6.89, 2.4, 0.34, -1, 'grabado')] }),
+  C('eotech', en(eotech, 2), caja([9.6, 20.0, 2.6, 10.1, -2.6, 2.6], 2), 0.044, 46000, 'aluminio_negro', { extra: [plano(14.2, 9.89, 0, 3.5, 3.9, 'vidrio'), plano(17.2, 9.89, 0, 3.5, 3.9, 'vidrio'), { sdf: en(anilloE, 2), b: caja([14.9, 15.1, 6.6, 7.7, -0.55, 0.55], 2), cell: 0.01, tris: 2500, mat: 'reticula' }, plano(17.0, 9.69, 0, 0.07, 0.07, 'reticula')], decals: [1, -1].map((s) => rot('EOTECH', 15.9, 11.29, 2.4, 0.42, s, 'pintura', { peso: 800 })) }),
+  C('silenciador', tubo(64.4, 82.4, 2.2), [64.2, 82.6, -2.35, 2.35, -2.35, 2.35], 0.055, 46000, AN),
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.42;

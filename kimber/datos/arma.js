@@ -36,7 +36,7 @@ const PIEZAS = [
   pieza('base', 'Base del cargador', 'Exterior', 'Polímero negro', 'Remate del cargador.', 'Cierra el cargador por abajo y ayuda a meterlo de un golpe.', [], [-2.2, -12.4, 0]),
 ];
 export const KIMBER = {
-  id: 'kimber', titulo: '2K11', marca: 'Kimber', lema: 'La 2K11 Target OI: corredera coyote con el dibujo en «S», gatillo con la «K» y embudo para recargar rápido.', modeloGLB: '/kimber/recursos/kimber.glb', E, incl: INCL, corre: 'corredera', dentro: 10, vainaReal: true,
+  id: 'kimber', titulo: '2K11', marca: 'Kimber', lema: 'La 2K11 Target OI: corredera coyote con el dibujo en «S», gatillo con la «K» y embudo para recargar rápido.', modeloGLB: '/kimber/recursos/kimber.glb', E, incl: INCL, corre: 'corredera', dentro: 10, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'extractor', 'tornillos', 'muelle', 'dorso'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'k11_20', bajo: -15.2, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.5, -5.3, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.98, -5.3), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },

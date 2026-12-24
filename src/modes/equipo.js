@@ -22,7 +22,7 @@ export class Equipo {
   /** Munición elegida para el calibre del cargador puesto. */
   get municion() { const l = W.municion?.[this.calibre]; return l?.find((m) => m.id === this.bala[this.calibre]) ?? l?.[0] ?? { golpe: 1, tono: 1, vol: 1, nombre: '9 mm' }; }
   /** Una pieza está montada si no es intercambiable o si es la elegida. */
-  montada(id) { for (const e of W.equipo) if (e.opciones.some(([v]) => v === id && this.app.parts.has(id))) return this.valor[e.id] === id; return true; }
+  montada(id) { const con = W.juntas?.[id]; if (con) return this.montada(con); /* pieza que va siempre con otra */ for (const e of W.equipo) if (e.opciones.some(([v]) => v === id && this.app.parts.has(id))) return this.valor[e.id] === id; return true; }
   mostrar() { for (const p of this.app.parts.values()) if (!['selector', 'cargador', 'base'].includes(p.id)) p.root.visible = this.montada(p.id); }
   /** Coloca culata y miras según lo elegido. */
   aplicar(dur = 0) {

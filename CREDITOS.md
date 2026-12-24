@@ -10,7 +10,7 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [G17 Handling 08](https://freesound.org/people/qubodup/sounds/844191/) | qubodup, a partir de Stoniac | CC0 | Botón del cargador de la 19X, de la 18C y de las 17 Gen6 y Gen5 |
 | [S&W M&P9 M2.0 handling](https://freesound.org/people/AnthonyChan0/sounds/427505/) | AnthonyChan0 | CC0 | Cargador, gatillo, percusión en vacío |
 | [Bouncing Shell Casings](https://freesound.org/people/GryffDavid/sounds/318964/) | GryffDavid | CC0 | Caída de los casquillos |
-| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm, MP40 y refuerzo de la Scorpion), 1911 (Kuna .40 y Colt 1911), Ruger Mark III (Scorpion .22 LR), AR-15 (disparos de la M4A1 y la SCAR), mezclas de la Staccato |
+| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm, MP40 y refuerzo de la Scorpion), 1911 (Kuna .40 y Colt 1911), Ruger Mark III (Scorpion .22 LR), AR-15 (5,56 de la M4A1 y la SCAR), Savage 10 (.300 Blackout de la SCAR), Tikka .30-06 (6,5 Creedmoor y refuerzo del 7,62 de la SCAR), mezclas de la Staccato |
 | [Five-seveN](https://freesound.org/people/vabadus/sounds/151073/) | vabadus | CC0 | Disparo de la Five-seveN, con la cola de la Walther PPQ |
 | [Disparo de .50 BMG](https://freesound.org/people/ajhartman42295/sounds/668071/) | ajhartman42295 | CC0 | Disparo de la M82 en .50 BMG y en .416 |
 | [Palanca de carga de una Barrett M82A1](https://freesound.org/people/qubodup/sounds/855599/) | qubodup | CC0 | Cerrojo de la M82 |
@@ -24,6 +24,11 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [Cal .9 Gunshot](https://freesound.org/s/157970/) | KNO SFX | CC0 | Disparo de la Beretta 93R |
 | [Beretta M9 hammer click](https://freesound.org/s/151068/) | vabadus | CC0 | Martillo de la Beretta 93R |
 | [Gun reloading 2](https://freesound.org/s/120152/) | KNO SFX | CC BY 3.0 | Cargador y corredera de la Beretta 93R |
+| [FN SCAR-H](https://freesound.org/people/areniporgen/sounds/702225/) | areniporgen | CC0 | Disparo de la SCAR en 7,62×51 |
+| [AR-15 Handling](https://freesound.org/people/CrenshawZ10/sounds/155018/) | CrenshawZ10 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Percutor en seco de la M4A1 y la SCAR. Recortado y filtrado |
+| [CMMG Banshee Mk4 300BLK Dry Fire](https://freesound.org/people/smill.and.welson/sounds/698423/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Percutor en seco de las armas largas. Recortado y filtrado |
+| [P38 Dry Fire](https://freesound.org/people/smill.and.welson/sounds/699773/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Percutor en seco de la Five-seveN. Recortado y filtrado |
+| [M9](https://freesound.org/people/DarkShroom/sounds/645317/) | DarkShroom | CC0 | Percutor en seco de la Beretta 93R |
 
 No hay grabación libre de una Glock 18: la 18C suena con disparos reales de una Glock 17, que comparte calibre, más cortos y secos en automático.
 
@@ -35,7 +40,7 @@ Tampoco encontré una de la MP40: dispara con un Carl Gustav M45, otro subfusil 
 
 Tampoco hay una grabación de la Luger P08: su manejo es de una 1911 real, y el disparo, una mezcla propia de Glock 17, Walther PPQ y 1911.
 
-No hay grabaciones libres de una Beretta 93R: suena con una pistola de 9 mm y con el manejo de una M9. No hay grabaciones libres de una Staccato, una M4A1 ni una SCAR: la M4A1 dispara con una AR-15 real, la SCAR con esa AR-15 mezclada con otras armas y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
+No hay grabaciones libres de una Beretta 93R: suena con una pistola de 9 mm y con el manejo de una M9. La SCAR suena distinta en cada calibre: 7,62×51 de una SCAR-H real, .300 Blackout de un rifle Savage real y 5,56 de una AR-15 real; del 6,5 Creedmoor no encontré ninguna, y usa un .30-06 real. No hay grabaciones libres de una Staccato ni una M4A1: la M4A1 dispara con una AR-15 real y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.
 
 ## Logotipos de los escenarios

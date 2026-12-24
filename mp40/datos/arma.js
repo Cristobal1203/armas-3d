@@ -34,7 +34,7 @@ const PIEZAS = [
   pieza('cargador', 'Cargador', 'Exterior', 'Acero pavonado', 'Tubo largo de chapa.', 'Guarda los cartuchos y los presenta de uno en uno.', [], [2, -7, 0]), pieza('base', 'Base del cargador', 'Exterior', 'Acero pavonado', 'Remate inferior del cargador.', 'Cierra el cargador por abajo.', [], [2, -9, 0]),
 ];
 export const MP40 = {
-  id: 'mp40', titulo: 'MP40', marca: 'Erma', lema: 'El subfusil alemán de 1940: chapa, baquelita, culata plegable y cerrojo abierto.', modeloGLB: '/mp40/recursos/mp40.glb', E, piezas: PIEZAS, vainaReal: true, municionReal: true,
+  id: 'mp40', titulo: 'MP40', marca: 'Erma', lema: 'El subfusil alemán de 1940: chapa, baquelita, culata plegable y cerrojo abierto.', modeloGLB: '/mp40/recursos/mp40.glb', E, piezas: PIEZAS, 
   // Dispara con el cerrojo atrás: no hay cartucho en la recámara mientras espera
   abierto: true, ejeGiro: 'x',
   precolocadas: ['nucleo', 'boton', 'gatillo', 'selector', 'tornillos', 'muelle', 'mira_delantera', 'mira_trasera', 'tuerca', 'barra'],
@@ -46,7 +46,7 @@ export const MP40 = {
   ] },
   MODOS: { seguro: { nombre: 'Seguro', giro: 0.5 }, auto: { nombre: 'Automático', giro: 0 } }, modo: 'auto',
   TIRO: { auto: { tiros: Infinity, cadencia: 60 / 500, ciclo: 0.118, golpe: 1.0 } }, rpm: 500, rpmNota: 'La publicada va de 500 a 550. Solo tiene automático: con un toque corto sale un tiro',
-  moviles: ['cerrojo', 'selector'], tira: ['cerrojo', 'selector'], recorrido: 14.9, comprime: { pieza: 'muelle', atras: 6.6, delante: 24 }, boca: [62.86, 0, 0], bocaLarga: [62.86, 0, 0], ventana: [34, 1.3, 1.9],
+  moviles: ['cerrojo', 'selector'], tira: ['cerrojo', 'selector'], eyector: true, recorrido: 14.9, comprime: { pieza: 'muelle', atras: 6.6, delante: 24 }, boca: [62.86, 0, 0], bocaLarga: [62.86, 0, 0], ventana: [34, 1.3, 1.9],
   acabados: { marron: null, negra: { baquelita: [0x4a4a4d, 0, 0.42] } },
   equipo: [
     { id: 'culata', nombre: 'Culata', valor: 'abierta', opciones: [['abierta', 'Abierta'], ['plegada', 'Plegada']] },

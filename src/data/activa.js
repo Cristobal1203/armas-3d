@@ -20,7 +20,7 @@ export { GLOCK };
 /** Pasa las medidas de las armas nuevas, en centímetros, a unidades de la escena. */
 function escena(a) {
   const k = a.E, loc = ([x, y, z]) => [x * k - a.pivote[0], y * k - a.pivote[1], z * k - a.pivote[2]];
-  return { ...a, CULOTE: a.calibres['50bmg'] ? 2 : 1, INCL: a.incl ?? 0, curva: true, corre: a.corre ?? 'cerrojo', recorrido: a.recorrido * k, boca: loc(a.boca), bocaLarga: loc(a.bocaLarga), ventana: loc(a.ventana), rodilla: a.rodilla && { ...a.rodilla, ...Object.fromEntries(['atras', 'medio', 'delante'].map((n) => [n, loc([...a.rodilla[n], 0])])) }, gases: a.gases?.map(([x, y]) => loc([x, y, 0])), vaina: a.vainaReal ? k : 0.56, ojo: loc([a.miras.ojo, a.miras.y, 0]), agarre: loc(a.agarre ?? [5, -8, 0]) };
+  return { ...a, CULOTE: a.calibres['50bmg'] ? 2 : 1, INCL: a.incl ?? 0, curva: true, corre: a.corre ?? 'cerrojo', recorrido: a.recorrido * k, boca: loc(a.boca), bocaLarga: loc(a.bocaLarga), ventana: loc(a.ventana), rodilla: a.rodilla && { ...a.rodilla, ...Object.fromEntries(['atras', 'medio', 'delante'].map((n) => [n, loc([...a.rodilla[n], 0])])) }, gases: a.gases?.map(([x, y]) => loc([x, y, 0])), vaina: k, ojo: loc([a.miras.ojo, a.miras.y, 0]), agarre: loc(a.agarre ?? [5, -8, 0]) };
 }
 const id = new URLSearchParams(globalThis.location?.search ?? '').get('arma');
 const NUEVAS = { kuna: KUNA, scorpion: SCORPION, fiveseven: FIVESEVEN, m82: M82, pitviper: PITVIPER, glock18: GLOCK18, glock17g6: GLOCK17G6, glock17g5: GLOCK17G5, kimber: KIMBER, luger: LUGER, staccato: STACCATO, m4a1: M4A1, scar: SCAR, beretta93r: BERETTA93R, colt1911: COLT1911, mp40: MP40 };

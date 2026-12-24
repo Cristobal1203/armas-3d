@@ -16,6 +16,7 @@ export const SONIDOS = {
     "casquillo_rueda": 4
   },
   "19x": {
+    "vacio": 2,
     "boton": 2,
     "atras": 2,
     "tope": 2,
@@ -23,6 +24,7 @@ export const SONIDOS = {
     "disparo_9mm": 1
   },
   "kuna": {
+    "vacio": 1,
     "boton": 1,
     "atras": 1,
     "tope": 1,
@@ -31,6 +33,7 @@ export const SONIDOS = {
     "disparo_40sw": 1
   },
   "scorpion": {
+    "vacio": 1,
     "boton": 1,
     "atras": 1,
     "tope": 1,
@@ -39,6 +42,7 @@ export const SONIDOS = {
     "disparo_22lr": 1
   },
   "fiveseven": {
+    "vacio": 1,
     "boton": 1,
     "atras": 2,
     "tope": 1,
@@ -94,6 +98,7 @@ export const SONIDOS = {
     "disparo_9mm_auto": 1
   },
   "m82": {
+    "vacio": 1,
     "boton": 1,
     "atras": 1,
     "tope": 1,
@@ -126,7 +131,7 @@ export const SONIDOS = {
     "riel": 5,
     "tope": 2,
     "adelante": 4,
-    "vacio": 4,
+    "vacio": 1,
     "rearme": 1,
     "selector": 2,
     "reten": 1,
@@ -134,6 +139,7 @@ export const SONIDOS = {
     "disparo_9mm": 1
   },
   "m4a1": {
+    "vacio": 3,
     "boton": 2,
     "atras": 1,
     "tope": 1,
@@ -143,6 +149,7 @@ export const SONIDOS = {
     "disparo_556_auto": 1
   },
   "scar": {
+    "vacio": 2,
     "boton": 2,
     "atras": 1,
     "tope": 1,
@@ -181,7 +188,7 @@ export const SONIDOS = {
     "tope": 2,
     "adelante": 1,
     "martillo": 1,
-    "vacio": 4,
+    "vacio": 1,
     "rearme": 1,
     "selector": 2,
     "reten": 1,

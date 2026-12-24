@@ -59,6 +59,7 @@ npm start
 | Recargar | `C`, o el botón «Recargar» |
 | Bajar el martillo sin disparar | Con el seguro puesto, arrastrarlo hacia delante, `K` o «Bajar martillo» (Pit Viper, Kimber, Staccato, Beretta 93R y Colt 1911) |
 | Soltar la corredera o el cerrojo cuando queda atrás | Clic en el retén del arma, `B`, o tirar con el ratón |
+| Dejarla atrás a mano, con munición o sin ella | Clic en el retén, `J` o «Dejar atrás». También con el botón derecho mientras se tira con el ratón. No en la Luger ni en la MP40, que no tienen ese mando |
 | Soltar el cargador | Clic en el botón de extracción del arma, o `V` |
 | Visor: abrir o cerrar las tapas (Kuna y M82) | `M`, el botón, o clic en cada tapa |
 | Visor: encender el punto, bajar y subir el brillo | `N`, `,` y `.`, o clic en los botones del visor |

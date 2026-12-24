@@ -35,7 +35,7 @@ const PIEZAS = [
   pieza('silenciador', 'Silenciador', 'Accesorios', AC, 'Cilindro que se pone en lugar del protector de rosca.', 'Reduce el ruido del disparo. En el juego lo vuelve más grave y apaga el destello.', [['Nombre en inglés', 'Suppressor'], GEN], [14, 1.6, 0], { opcional: true, sym: 'ejeX' }),
 ];
 export const FIVESEVEN = {
-  id: 'fiveseven', titulo: 'Five-seveN', marca: 'FN Herstal', lema: 'La pistola belga de 5,7×28 en coyote, con visor y seguro a los dos lados.', modeloGLB: '/fiveseven/recursos/fiveseven.glb', E, incl: INCL, corre: 'corredera', dentro: 9.4, vainaReal: true,
+  id: 'fiveseven', titulo: 'Five-seveN', marca: 'FN Herstal', lema: 'La pistola belga de 5,7×28 en coyote, con visor y seguro a los dos lados.', modeloGLB: '/fiveseven/recursos/fiveseven.glb', E, incl: INCL, corre: 'corredera', dentro: 9.4, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'desmontaje', 'mira_delantera', 'mira_trasera', 'placa', 'chapa', 'muelle'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'fn20', bajo: -13.9, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [10.4, -4.6, 0], origenMag: ORIGEN, lejos: 1.35, sube: subeCurvo(E, -0.9, -4.6), paso: 7.2,
   calibres: { '57': '5,7×28 mm' },

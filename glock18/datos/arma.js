@@ -45,7 +45,7 @@ const PIEZAS = [
 ];
 const mueve = ['corredera', 'selector', 'tapa', 'extractor', 'mira_delantera', 'mira_trasera'];
 export const GLOCK18 = {
-  id: 'glock18', titulo: 'Glock 18C', marca: 'Glock', lema: 'La Glock automática: selector en la corredera, cañón ranurado y corredera ventilada.', modeloGLB: '/glock18/recursos/glock18.glb', E, incl: INCL, corre: 'corredera', gases: [[13.75, 0.75], [14.45, 0.75], [15.3, 0.75], [16.1, 0.75]], dentro: 10.4, vainaReal: true,
+  id: 'glock18', titulo: 'Glock 18C', marca: 'Glock', lema: 'La Glock automática: selector en la corredera, cañón ranurado y corredera ventilada.', modeloGLB: '/glock18/recursos/glock18.glb', E, incl: INCL, corre: 'corredera', gases: [[13.75, 0.75], [14.45, 0.75], [15.3, 0.75], [16.1, 0.75]], dentro: 10.4, 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'palanca', 'boton', 'gatillo', 'extractor', 'mira_delantera', 'mira_trasera', 'muelle'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'g18_19', bajo: -17.8, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.8, -5.2, 0], origenMag: ORIGEN, lejos: 1.3, sube: subeCurvo(E, -0.95, -5.2), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },

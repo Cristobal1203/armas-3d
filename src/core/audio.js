@@ -56,7 +56,7 @@ export const sonido = {
     if (cola) { const n = ctx.currentTime + t; cola.gain.setTargetAtTime(cola.gain.value * 0.3, n, 0.03); }
     if (silenciado) { suena(b, 0.3 * vol, tono * 0.86, { corte: 950, eco: 0.35, t, varia: 0.006 }); pieza('adelante', 0.3, 1.15, { t: t + 0.012 }); } else cola = suena(b, (r ? 0.75 : 0.6) * vol, tono, { eco: r ? 0.45 : 1, t, varia: 0.006 });
   },
-  gatillo: () => pieza('gatillo', 0.4), rearme: () => pieza('rearme', 0.4), vacio: () => pieza(real.has('vacio') ? 'vacio' : 'percutor', 0.6), /** Cartuchos entrando uno a uno en el cargador: el latón resbala y el labio lo sujeta. */
+  gatillo: () => pieza('gatillo', 0.4), rearme: () => pieza('rearme', 0.4), vacio: () => pieza(real.has('vacio') ? 'vacio' : 'percutor', 0.8), /** Cartuchos entrando uno a uno en el cargador: el latón resbala y el labio lo sujeta. */
   cargar: (n = 1) => { if (real.has('cargar')) { for (let i = 0; i < n; i++) pieza('cargar', 0.6, 0.94 + Math.random() * 0.12, { t: i * 0.16 }); return; } for (let i = 0; i < n; i++) { const t = i * 0.13 + Math.random() * 0.02, k = 0.9 + Math.random() * 0.2; pieza(real.has('casquillo_c') ? 'casquillo_c' : 'cartucho', 0.12, 0.7 * k, { t, corte: 6000 }); pieza(real.has('traba') ? 'traba' : 'tope', 0.4, 1.15 * k, { t: t + 0.045 }); } },
   traba: (v = 0.6) => pieza(real.has('traba') ? 'traba' : 'tope', v), boton: () => pieza('boton', 0.55), reten: (t = 0, v = 0.6) => pieza('reten', v, 1, { t }), selector: () => pieza('selector', 0.6), pliegue: () => pieza('pliegue', 0.6), roce: () => pieza('roce', 0.5),
   sacar: () => pieza('sacar', 0.6), meter: () => pieza('meter', 0.75, 1, { eco: 0.3 }), atras: (k = 1) => pieza('atras', 0.55 * k), tope: () => pieza('tope', 0.55), /** `golpe`: segundos hasta que cierra. */

@@ -25,7 +25,7 @@ export class Visor {
   /** Sube o baja un nivel; bajar del 1 lo apaga y subir lo enciende, como en el visor real. */
   brillo(d) {
     if (!this.hay) return W.mirilla && this.app.mira.aumentar(d);
-    for (const [g, b] of this.botones) if (b.d === d) tween(0.2, (k) => (g.position.z = b.z + (W.vainaReal ? -Math.sign(b.z) : 1) * Math.sin(k * Math.PI) * 0.055), { key: `brillo:${g.name}`, easing: (t) => t, onDone: () => (g.position.z = b.z) });
+    for (const [g, b] of this.botones) if (b.d === d) tween(0.2, (k) => (g.position.z = b.z + (W.brilloZ ?? -Math.sign(b.z)) * Math.sin(k * Math.PI) * 0.055), { key: `brillo:${g.name}`, easing: (t) => t, onDone: () => (g.position.z = b.z) });
     if (!this.encendido) return d > 0 ? this.encender(true) : sonido.gatillo(); if (d < 0 && this.nivel === 1) return this.encender(false);
     this.nivel = Math.min(NIVELES, this.nivel + d); this.#luz(); sonido.gatillo(); this.app.ui.aviso(`Brillo del punto: ${this.nivel} de ${NIVELES}.`); this.app.ui.refresh();
   }

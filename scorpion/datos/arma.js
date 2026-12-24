@@ -44,12 +44,12 @@ export const SCORPION = {
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 's30', bajo: -11.1, pulsa: { boton: [0.16, 0, 0, 0] }, pivote: [5.4, -2.6, 0], origenMag: [19.75, -1.15], lejos: 1.85, sube: subeCurvo(E, -1.15, -4.3), paso: 8.2, calibres: { '9mm': '9×19 mm', '22lr': '.22 LR' },
   municion: {
     '9mm': [{ id: 'fmj', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 370, texto: 'La habitual para practicar.' }, { id: 'hp', nombre: '147 gr punta hueca, subsónica', tipo: 'hp', golpe: 0.9, tono: 0.93, vol: 0.82, gr: 147, vel: 300, texto: 'Pesada y lenta: no rompe la barrera del sonido.' }],
-    '22lr': [{ id: 'fmj', nombre: '40 gr de punta redonda', tipo: 'fmj', golpe: 0.22, tono: 1.5, vol: 0.45, gr: 40, vel: 330, texto: 'Bala de plomo, la más común.' }, { id: 'hp', nombre: '36 gr de punta hueca', tipo: 'hp', golpe: 0.22, tono: 1.55, vol: 0.45, gr: 36, vel: 350, texto: 'Más ligera y rápida, con la punta hueca.' }],
+    '22lr': [{ id: 'fmj', nombre: '40 gr de punta redonda', plomo: true, tipo: 'fmj', golpe: 0.22, tono: 1.5, vol: 0.45, gr: 40, vel: 330, texto: 'Bala de plomo, la más común.' }, { id: 'hp', nombre: '36 gr de punta hueca', tipo: 'hp', golpe: 0.22, tono: 1.55, vol: 0.45, gr: 36, vel: 350, texto: 'Más ligera y rápida, con la punta hueca.' }],
   },
   MODOS: { seguro: { nombre: 'Seguro', giro: 0.55 }, semi: { nombre: 'Semi', giro: 0 }, rafaga: { nombre: 'Ráfaga de 3', giro: -0.55 }, auto: { nombre: 'Automático', giro: -1.1 } }, modo: 'semi',
   TIRO: { semi: { tiros: 1, cadencia: 0.06, ciclo: 0.055, golpe: 2.2 }, rafaga: { tiros: 3, cadencia: 60 / 1150, ciclo: 0.048, golpe: 1.25 }, auto: { tiros: Infinity, cadencia: 60 / 1150, ciclo: 0.048, golpe: 1.0 } }, rpm: 1150, rpmNota: 'La publicada para la EVO 3 A1',
   limites: { '22lr': ['seguro', 'semi'] },
-  moviles: ['cerrojo'], tira: ['cerrojo', 'tirador'], recorrido: 3.4, boca: [43, 0, 0], bocaLarga: [58.2, 0, 0], ventana: [16.4, 1.2, 2.1],
+  brilloZ: 1, moviles: ['cerrojo'], tira: ['cerrojo', 'tirador'], eyector: true, recorrido: 3.4, boca: [43, 0, 0], bocaLarga: [58.2, 0, 0], ventana: [16.4, 1.2, 2.1],
   equipo: [
     { id: 'visor', nombre: 'Visor', valor: '', opciones: [['', 'Miras de serie'], ['visor', 'Punto rojo']] }, { id: 'boca', nombre: 'Boca', valor: 'bocacha', opciones: [['bocacha', 'Bocacha'], ['silenciador', 'Silenciador']] },
     { id: 'delante', nombre: 'Carril inferior', valor: '', opciones: [['', 'Nada'], ['linterna', 'Linterna'], ['tope', 'Tope de mano']] }, { id: 'culata', nombre: 'Culata', valor: 'abierta', opciones: [['abierta', 'Abierta'], ['plegada', 'Plegada']] },
