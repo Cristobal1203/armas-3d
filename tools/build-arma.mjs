@@ -46,6 +46,12 @@ const M = {
   naranja: mat('naranja', 0xf0560f, 0, 0.5), humo: claro('humo', 0x3a3732, 0.42, 0.2), vidrio: claro('vidrio', 0x5d86a8, 0.16, 0.04), lente: claro('lente', 0xdfe8f2, 0.2, 0.03), led: mat('led', 0xe8d27a, 0, 0.4), reticula: mat('reticula', 0xff2a1a, 0, 0.4).setEmissiveFactor([1, 0.05, 0.02]),
   pintura: tinta('pintura', 0xe9e9e4, 0.95, 0, 0.5), grabado_fino: tinta('grabado_fino', 0x606267, 0.8, 0.4, 0.62), grabado: tinta('grabado', 0x74767b, 0.75, 0.4, 0.6), rojo: tinta('rojo', 0xd23a2c, 0.95, 0, 0.5),
 };
+// Staccato HD: gris carbón del DLC y verde del elevador y del punto de mira
+if (id === 'staccato') Object.assign(M, { gris_hd: mat('gris_hd', 0x47494d, 0.72, 0.43, 'metal', 0.35), verde_hd: mat('verde_hd', 0x3fd04a, 0, 0.45) });
+// M4A1: anodizado mate de los cajones, cerrojo fosfatado y aluminio de los cargadores
+if (id === 'm4a1') Object.assign(M, { anodizado_m4: mat('anodizado_m4', 0x393b3f, 0.42, 0.56, 'metal', 0.45), acero_m4: mat('acero_m4', 0x6a6c70, 0.85, 0.42, 'metal', 0.4), aluminio_gris: mat('aluminio_gris', 0x666a6f, 0.5, 0.52, 'metal', 0.4) });
+// FN SCAR: arena anodizado, polímero coyote y arena claro, medidos en la foto del usuario
+if (id === 'scar') Object.assign(M, { arena_rugosa: mat('arena_rugosa', 0xa08760, 0, 0.8, 'polimero', 2.6), anodizado_scar: mat('anodizado_scar', 0xa1865f, 0.32, 0.5, 'metal', 0.4), polimero_scar: mat('polimero_scar', 0x9a7647, 0, 0.58, 'polimero', 0.5), polimero_arena: mat('polimero_arena', 0xb39a70, 0, 0.6, 'polimero', 0.6), acero_scar: mat('acero_scar', 0x55575b, 0.85, 0.4, 'metal', 0.4), acero_arena: mat('acero_arena', 0xa27d4c, 0.3, 0.5, 'metal', 0.35) });
 // Luger: pavonado azul oscuro, acero sin pavonar, aluminio y nogal con veta. Solo se crean para ella
 if (id === 'luger') {
   /** Veta de nogal inclinada como la empuñadura; se repite sin costura. */

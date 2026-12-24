@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { W } from '../data/activa.js';
 import { cargarGLB } from './ruta.js';
 import { Muelle } from './muelle.js';
+import { cerrado, fulminantes, mecanismo, escala, rotuloTapa } from './claro.js';
 import { montajeCurvo, enArmaCurvo } from './cargador-curvo.js';
-import { INCL, BALA, cartuchosDe, enTorre, reposo, helice, vueltas, hondura } from '../../19x/datos/cargadores.js';
+import { INCL, BALA, AROS, TORRE, caben, columna, cartuchosDe, enTorre, reposo, helice, vueltas, hondura } from '../../19x/datos/cargadores.js';
 
 /** Carga las piezas de los cargadores y les pone los materiales del arma, para que el color sea idéntico. */
 export async function cargarModelos(manager) { return (await cargarGLB('/19x/recursos/cargadores.glb', manager)).scene; }
@@ -21,9 +22,11 @@ export function montaje(spec, modelo) {
   const cuerpo = envuelve(modelo(spec.cuerpo)), placa = baja(modelo(spec.placa ?? 'placa'), hondura(spec)), pie = modelo(spec.base), base = baja(pie), elevador = envuelve(modelo('elevador')), malla = [];
   const pinta = (o, nombre) => o.traverse((q) => { if (q.isMesh) q.material = modelo.material(nombre); });
   pinta(elevador, spec.elevador); if (spec.claro) for (const o of spec.tambor ? [pie, cuerpo, placa] : [pie]) pinta(o, 'transparente');
-  const muelle = new THREE.Group(), resorte = new THREE.Mesh(new THREE.BufferGeometry(), modelo.material('acero_claro')); resorte.name = 'resorte'; resorte.frustumCulled = false; muelle.add(resorte); for (const z of spec.tambor?.centros ?? []) { const e = modelo('espiral'); e.position.set(0, spec.tambor.v, z); muelle.add(e); }
+  const muelle = new THREE.Group(), resorte = new THREE.Mesh(new THREE.BufferGeometry(), modelo.material('acero_claro')); resorte.name = 'resorte'; resorte.frustumCulled = false; muelle.add(resorte); const rotores = spec.claro ? (spec.tambor?.centros ?? []).map((z) => { const r = mecanismo(AROS, AROS.map(caben), BALA.r, z > 0 ? -1 : 1); r.g.position.set(BALA.u, spec.tambor.v, z); muelle.add(r.g); return r; }) : []; if (!spec.claro) for (const z of spec.tambor?.centros ?? []) { const e = modelo('espiral'); e.position.set(0, spec.tambor.v, z); muelle.add(e); }
   const plano = cartuchosDe(spec);
   const cartuchos = new THREE.Group(); modelo('cartucho').traverse((o) => { if (o.isMesh) { const im = new THREE.InstancedMesh(o.geometry, o.material, spec.cap); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); malla.push(im); cartuchos.add(im); } });
+  if (spec.claro) { const f = fulminantes(BALA.r, BALA.largo / 2, spec.cap); malla.push(f); cartuchos.add(f); if (spec.tambor) for (const z of spec.tambor.centros) placa.children[0].add(rotuloTapa(spec.cap, 1.66, spec.tambor.v - 2.92 - placa.children[0].position.y, z)); else cuerpo.add(escala(columna(spec.cap).map(([v]) => v), 5.45, 1.082)); }
+  const alambre = spec.claro ? cerrado(vueltas(L)) : (u) => u;
   Q.setFromAxisAngle(Z, 0.07); const giro = Q.clone();
   const vivo = new Muelle();
   const t = { spec, piezas: { base, placa, muelle, elevador, cartuchos, cuerpo }, n: -1, vivo,
@@ -35,10 +38,10 @@ export function montaje(spec, modelo) {
     },
     dibujar(todo) {
       const n = t.n, x = vivo.x; for (const im of malla) im.position.y = x; const r = reposo(enTorre(spec, n), L, hondura(spec)); t.baja = r.baja; elevador.children[0].position.y = r.baja + x;
-      const h = helice(r.arriba + x, r.abajo, vueltas(L), (u) => vivo.espira(u)), g = resorte.geometry;
+      const h = helice(r.arriba + x, r.abajo, vueltas(L), (u) => vivo.espira(alambre(u)), ...(spec.claro ? [44, 10, 0.052] : [])), g = resorte.geometry;
       if (g.index) { g.attributes.position.array.set(h.pos); g.attributes.normal.array.set(h.nor); g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; }
       else { g.setAttribute('position', new THREE.BufferAttribute(h.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(h.nor, 3)); g.setIndex(new THREE.BufferAttribute(h.idx, 1)); }
-      if (!todo) return; g.computeBoundingBox(); g.computeBoundingSphere(); const c = plano.slice(0, n);
+      if (!todo) return; rotores.forEach((m, k) => m.poner(Math.max(0, Math.ceil((n - TORRE - k) / rotores.length)))); g.computeBoundingBox(); g.computeBoundingSphere(); const c = plano.slice(0, n);
       for (const im of malla) { im.count = n; im.visible = n > 0; c.forEach(([v, z], i) => im.setMatrixAt(i, m4.compose(P.set(BALA.u, v, z), giro, UNO))); im.instanceMatrix.needsUpdate = true; if (n) { im.computeBoundingBox(); im.computeBoundingSphere(); } }
     } };
   t.poner(0); return t;

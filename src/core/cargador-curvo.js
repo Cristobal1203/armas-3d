@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { doblar, cartuchosDe, reposo, helice, perfiles, hondoTambor } from '../data/curvo.js';
+import { doblar, cartuchosDe, reposo, helice, perfiles, hondoTambor, enTorre, caben, espiras, deTubo, CARTUCHOS, TAMBOR } from '../data/curvo.js';
+import { cerrado, fulminantes, mecanismo, rotuloTapa } from './claro.js';
 import { Muelle } from './muelle.js';
 import { W } from '../data/activa.js';
 const m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), UNO = new THREE.Vector3(1, 1, 1), Z = new THREE.Vector3(0, 0, 1), formas = new Map();
@@ -23,17 +24,20 @@ export function montajeCurvo(spec, modelo) {
   if (spec.colorElevador !== 'polimero_negro') alza.traverse((o) => { if (o.isMesh) o.material = modelo.material(spec.colorElevador); });
   const resorte = new THREE.Mesh(new THREE.BufferGeometry(), modelo.liso('acero_claro')); resorte.name = 'resorte'; resorte.frustumCulled = false; muelle.add(resorte);
   if (spec.tinte) for (const o of [cuerpo, base, placa]) o.traverse((q) => { if (q.isMesh && /^polimero/.test(q.material.name)) q.material = HUMO; });
-  if (spec.espiral) for (const z of spec.zs) { const e = en(new THREE.Mesh(espiral(), CINTA), hondo); e.position.z = z; muelle.add(e); }
+  const rotores = spec.tinte && spec.zs ? spec.zs.map((z) => { const { r } = CARTUCHOS[spec.cal], m = mecanismo(TAMBOR.aros, TAMBOR.aros.map((A) => caben(r, A)), r, z > 0 ? -1 : 1), e = en(new THREE.Group(), hondo); e.position.z = z; e.add(m.g); muelle.add(e); placa.children[0].add(rotuloTapa(spec.cap, -2.435, -3.36, z)); return m; }) : [];
+  if (spec.espiral && !spec.tinte) for (const z of spec.zs) { const e = en(new THREE.Mesh(espiral(), CINTA), hondo); e.position.z = z; muelle.add(e); }
   const plano = cartuchosDe(spec), malla = [LATON, COBRE].map((mat, i) => { const im = new THREE.InstancedMesh(forma(spec.cal, 'fmj')[i], mat, spec.cap); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); cartuchos.add(im); return im; });
+  if (spec.claro && spec.cal !== '22lr') { const { r, largo } = CARTUCHOS[spec.cal], f = fulminantes(r, largo / 2, spec.cap); malla.push(f); cartuchos.add(f); }
+  const alambre = spec.claro ? cerrado(espiras(deTubo(spec))) : (u) => u;
   const vivo = new Muelle();
   const t = { spec, vivo, piezas: { base, placa, muelle, elevador, cartuchos, cuerpo }, n: -1, baja: 0,
     tipo(v) { forma(spec.cal, v).forEach((g, i) => (malla[i].geometry = g)); },
     gastar() { if (t.n < 1) return; t.poner(t.n - 1); vivo.empujar(0.42); t.dibujar(); }, mover(dt) { if (vivo.paso(dt)) t.dibujar(); },
     poner(n) { n = Math.max(0, Math.min(spec.cap, n)); if (n === t.n) return; t.n = n; t.dibujar(true); },
     dibujar(todo) {
-      const n = t.n, x = vivo.x, r = reposo(spec, n), h = helice(spec, r.arriba - x, r.abajo, (u) => vivo.espira(u)), g = resorte.geometry; en(alza, r.s - x); for (const im of malla) im.position.y = x; t.baja = alza.position.y;
+      const n = t.n, x = vivo.x, r = reposo(spec, n), h = helice(spec, r.arriba - x, r.abajo, (u) => vivo.espira(alambre(u)), ...(spec.claro ? [40, 10] : [])), g = resorte.geometry; en(alza, r.s - x); for (const im of malla) im.position.y = x; t.baja = alza.position.y;
       if (g.index) { g.attributes.position.array.set(h.pos); g.attributes.normal.array.set(h.nor); g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true; } else { g.setAttribute('position', new THREE.BufferAttribute(h.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(h.nor, 3)); g.setIndex(new THREE.BufferAttribute(h.idx, 1)); }
-      if (!todo) return; g.computeBoundingBox(); g.computeBoundingSphere();
+      if (!todo) return; const suelta = n - enTorre(spec, spec.cap); rotores.forEach((m, k) => m.poner(Math.max(0, Math.ceil((suelta - k) / rotores.length)))); g.computeBoundingBox(); g.computeBoundingSphere();
       for (const im of malla) { im.count = n; im.visible = n > 0; for (let i = 0; i < n; i++) { const c = plano[i]; im.setMatrixAt(i, m4.compose(P.set(c.x, c.y, c.z), Q.setFromAxisAngle(Z, c.a), UNO)); } im.instanceMatrix.needsUpdate = true; if (n) { im.computeBoundingBox(); im.computeBoundingSphere(); } } 
     } };
   t.poner(0); return t;

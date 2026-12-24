@@ -10,6 +10,7 @@ import { tween, cancel, updateTweens, ease, isActive, hayActivos } from './core/
 import { Visor } from './modes/visor.js';
 import { setSound, sonido, cargarSonidos } from './core/audio.js';
 import { Puzzle } from './modes/puzzle.js';
+import { Armado } from './modes/armado.js';
 import { Labels } from './modes/labels.js';
 import { Disparo } from './modes/disparo.js';
 import { UI } from './ui/ui.js';
@@ -22,7 +23,7 @@ import { montaje, enArma } from './core/cargador.js';
 const { MODOS, CARGADORES, INCL, piezasDe, primero } = W;
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast; THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
-const AJUSTES = { calidad: 'alta', sombras: true, ao: true, bloom: true, sonido: true, destello: true, fallos: 'pocas', fps: false, cronometro: true, luz: null };
+const AJUSTES = { calidad: 'alta', sombras: true, ao: true, bloom: true, sonido: true, destello: true, fallos: 'pocas', fps: false, cronometro: true, orden: true, luz: null };
 
 class App {
   constructor() {
@@ -37,7 +38,7 @@ class App {
     for (const p of this.parts.values()) for (const o of p.meshes) if (o.name !== 'resorte') o.geometry.boundsTree ?? o.geometry.computeBoundsTree();
     // Cargador puesto en el arma: cada modelo se monta la primera vez que se usa
     this.modelo = m.modelo; this.montajes = new Map([[primero, m.serie]]); m.serie.arma = { cargador: this.parts.get('cargador').nodo, base: this.parts.get('base').nodo }; this.cargador = primero; this.recamara = 1; this.#fichaCargador(m.serie.spec); this.equipo = new Equipo(this); this.visor = new Visor(this); this.equipo.calibrar(m.serie.spec);
-    this.physics = await Physics.create(new Map(this.piezas.map((p) => [p.id, p]))); this.puzzle = new Puzzle(this); this.labels = new Labels(this, document.getElementById('etiquetas'));
+    this.physics = await Physics.create(new Map(this.piezas.map((p) => [p.id, p]))); this.puzzle = new Puzzle(this); this.armado = new Armado(this); this.labels = new Labels(this, document.getElementById('etiquetas'));
     // Haz de la linterna, unido a la pieza para que la siga en todos los modos
     const L = this.parts.get('linterna') ?? { half: { x: 0 }, root: this.group }, haz = (this.haz = new THREE.SpotLight(0xfff4dc, 0, 0, 0.42, 0.7, 0)); haz.position.set(L.half.x - 0.1, W.curva ? 0 : -0.55, 0); haz.target.position.set(30, -9, 0); L.root.add(haz, haz.target);
     // Pasador del selector: se desliza de lado a lado, en cualquier modo
@@ -88,9 +89,11 @@ class App {
   }
   /** Regresa una pieza a su lugar con un rebote suave. */
   #volver(p, k, dur = 0.55) { const p0 = p.root.position.clone(), p1 = p.home.clone().addScaledVector(new THREE.Vector3(...p.explode), k); tween(dur, (t) => p.root.position.lerpVectors(p0, p1, t), { key: `p:${p.id}`, easing: ease.back }); }
-  setSep(k) { this.sep = k; if (this.mode === 'despiece') this.#separar(k, 0); }
+  /** Deja las piezas separadas `k` y el deslizador en su sitio, sin saltos. */
+  asentar(k, dur = 0.6) { this.sep = k; this.#separar(k, dur); }
+  setSep(k) { this.armado?.parar(false); this.sep = k; if (this.mode === 'despiece') this.#separar(k, 0); }
   menu(instant) {
-    this.equipo.deSerie(false); this.medir(); this.#reunir(2.6 - this.pie, instant ? 0 : 0.9); if (!instant) this.#separar(0); this.mode = 'menu'; this.select(null); this.stage.plato && (this.stage.plato.visible = true);
+    this.armado?.parar(false);     this.equipo.deSerie(false); this.medir(); this.#reunir(2.6 - this.pie, instant ? 0 : 0.9); if (!instant) this.#separar(0); this.mode = 'menu'; this.select(null); this.stage.plato && (this.stage.plato.visible = true);
     this.#encuadre([0.75, 0.24, -1]); this.rig.reset(instant ? 0 : 1.2); this.#desplazar(1); this.ui.setMode('menu');
   }
   /** Reserva sitio para el texto del menú (fracción) o para el panel lateral (píxeles). */
@@ -98,14 +101,14 @@ class App {
   #verPuestos() { this.equipo.mostrar(); if (this.parts.has('selector')) this.parts.get('selector').root.visible = this.conSelector; for (const k of ['cargador', 'base']) this.parts.get(k).root.visible = this.conCargador; }
   /** Altura extra para que un cargador largo no toque la mesa. */
   get sube() { return W.sube(this.montaje.spec); }
-  exhibicion() { this.equipo.deSerie(false); this.medir(); this.#reunir(this.vuelo); this.#separar(0); this.mode = 'exhibicion'; this.select(null); this.stage.plato.visible = true; this.#desplazar(0, 210, 1.1); this.#encuadre(); this.rig.reset(); this.ui.setMode('exhibicion'); }
+  exhibicion() { this.armado?.parar(false); this.equipo.deSerie(false); this.medir(); this.#reunir(this.vuelo); this.#separar(0); this.mode = 'exhibicion'; this.select(null); this.stage.plato.visible = true; this.#desplazar(0, 210, 1.1); this.#encuadre(); this.rig.reset(); this.ui.setMode('exhibicion'); }
   /** Primera persona: apuntar con las miras, disparar y recargar. */
-  primera() { this.equipo.deSerie(false); this.medir(); this.#reunir(2.6 - this.pie, 0); this.#separar(0, 0); cancel('grupo'); for (const p of this.parts.values()) { cancel(`p:${p.id}`); p.root.position.copy(p.home); } this.select(null); this.mode = 'mira'; this.stage.plato.visible = false; this.#desplazar(0); this.sx = this.sy = 0; this.mira.entrar(); this.ui.setMode('mira'); }
+  primera() { this.armado?.parar(false); this.equipo.deSerie(false); this.medir(); this.#reunir(2.6 - this.pie, 0); this.#separar(0, 0); cancel('grupo'); for (const p of this.parts.values()) { cancel(`p:${p.id}`); p.root.position.copy(p.home); } this.select(null); this.mode = 'mira'; this.stage.plato.visible = false; this.#desplazar(0); this.sx = this.sy = 0; this.mira.entrar(); this.ui.setMode('mira'); }
   #encuadre(dir) { this.pieVisto = this.pie; const d = this.mode === 'despiece', b = d ? this.caja(1) : this.caj, c = b.getCenter(new THREE.Vector3()), h = b.getSize(new THREE.Vector3()).multiplyScalar(0.5); this.rig.encuadrar([d ? c.x - this.centro.x : 0, this.alto + c.y, d ? c.z - this.centro.z : 0], d ? h.x * 0.95 : Math.hypot(h.x, h.z), h.y, dir ?? (d ? [0.42, 0.3, 1] : [0.75, 0.3, -1])); }
-  cargadores() { this.#reunir(2.6 - this.pie, 0); this.#separar(0, 0); this.group.visible = false; this.mode = 'cargadores'; this.select(null); this.stage.plato.visible = false; this.#desplazar(0, 210, 1.15); this.ui.setMode('cargadores'); this.coleccion.entrar(); }
-  despiece() { this.equipo.deSerie(false); this.medir(); this.#reunir(4.2 - this.caja(1).min.y); this.#separar(this.sep); this.mode = 'despiece'; this.select(null); this.stage.plato.visible = false; this.#desplazar(0, 210, 1.2); this.#encuadre(); this.rig.reset(); this.ui.setMode('despiece'); }
+  cargadores() { this.armado?.parar(false); this.#reunir(2.6 - this.pie, 0); this.#separar(0, 0); this.group.visible = false; this.mode = 'cargadores'; this.select(null); this.stage.plato.visible = false; this.#desplazar(0, 210, 1.15); this.ui.setMode('cargadores'); this.coleccion.entrar(); }
+  despiece() { this.armado?.parar(false); this.equipo.deSerie(false); this.medir(); this.#reunir(4.2 - this.caja(1).min.y); this.#separar(this.sep); this.mode = 'despiece'; this.select(null); this.stage.plato.visible = false; this.#desplazar(0, 210, 1.2); this.#encuadre(); this.rig.reset(); this.ui.setMode('despiece'); }
   /** Muestra la preparación del desafío. */
-  prepararReto() { this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.#reunir(11); this.equipo.deSerie(true); this.medir(); for (const k of ['selector', 'cargador', 'base']) if (this.parts.has(k)) this.parts.get(k).root.visible = true; /* el reto usa siempre las piezas de serie */ this.#separar(0); this.mode = 'preparar'; this.select(null); this.#desplazar(0); this.stage.plato.visible = false; this.#encuadre(); this.rig.reset(); this.ui.setMode('preparar'); }
+  prepararReto() { this.armado?.parar(false); this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.#reunir(11); this.equipo.deSerie(true); this.medir(); for (const k of ['selector', 'cargador', 'base']) if (this.parts.has(k)) this.parts.get(k).root.visible = true; /* el reto usa siempre las piezas de serie */ this.#separar(0); this.mode = 'preparar'; this.select(null); this.#desplazar(0); this.stage.plato.visible = false; this.#encuadre(); this.rig.reset(); this.ui.setMode('preparar'); }
   empezar(dif) {
     this.manos.parar(); if (this.mode === 'mira') this.mira.salir(); this.conCargador = true; if (this.cargador !== primero) this.montar(primero); this.equipo.deSerie(true); if (this.coleccion.raiz.visible) this.coleccion.salir(); this.group.visible = true; for (const k of ['selector', 'cargador', 'base']) if (this.parts.has(k)) this.parts.get(k).root.visible = true;
     this.disparo.parar(); if (this.puzzle.estado !== 'espera') this.puzzle.stopFx(); cancel('grupo'); this.select(null); this.mode = 'reconstruccion'; this.dif = dif; this.stage.plato.visible = false; this.#desplazar(0, 210, 1.62);
@@ -183,7 +186,7 @@ class App {
     // Zoom hacia el punto señalado: el centro de giro pasa a la superficie y la cámara se detiene justo antes de tocarla
     el.addEventListener('wheel', (e) => { if (this.mode === 'mira') { e.preventDefault(); return e.stopImmediatePropagation(); } if (this.puzzle.arrastre || e.deltaY >= 0) return; const h = alcance(e); if (!h) return; cancel('camara'); if (h.distance < 0.75) { e.preventDefault(); e.stopImmediatePropagation(); return; } this.rig.apoyar(h.point); }, { capture: true, passive: false });
     el.addEventListener('pointerdown', (e) => {
-      down = { x: e.clientX, y: e.clientY, b: e.button }; if (e.button === 0 && (this.mode === 'despiece' || (this.mode === 'cargadores' && this.coleccion.abierto))) { const p = pick(e); if (p) { this.rig.c.enabled = false; cancel(`p:${p.clave ?? p.id}`); const w = p.world(); this.libre = { p, n: this.stage.camera.getWorldDirection(new THREE.Vector3()), w, d: null }; } return; }
+      down = { x: e.clientX, y: e.clientY, b: e.button }; if (e.button === 0 && (this.mode === 'despiece' || (this.mode === 'cargadores' && this.coleccion.abierto))) { const p = pick(e); if (p) { if (this.armado.activo) return; this.rig.c.enabled = false; cancel(`p:${p.clave ?? p.id}`); const w = p.world(); this.libre = { p, n: this.stage.camera.getWorldDirection(new THREE.Vector3()), w, d: null }; } return; }
       if (this.mode === 'mira') { down = null; if (e.button === 0) this.disparo.apretar(); if (e.button === 2) this.mira.apuntar(); return; }
       if (e.button === 0 && this.mode === 'exhibicion') {
         const h = alcance(e), p = h?.object.userData.part; let si = false;
@@ -221,7 +224,7 @@ class App {
       if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), g = { q: ['y', 15], e: ['y', -15], w: ['x', -15], s: ['x', 15], a: ['z', 15], d: ['z', -15] }[k];
       if (k === 'escape' && this.mode === 'mira' && !this.ui.modal && !this.ui.limpio) return this.exhibicion(); if (k === 'escape') { if (this.ui.limpio) return this.ui.escape(); if (this.mode === 'cargadores' && this.coleccion.activo && !this.sel && !this.ui.modal) return this.coleccion.ver(null); return this.ui.escape(); } if (this.mode === 'menu' || this.mode === 'preparar' || this.ui.modal) return;
       if (this.mode === 'reconstruccion' && g) { this.puzzle.girar(...g); return e.preventDefault(); }
-      if (k === 'h' && this.mode === 'reconstruccion') this.puzzle.pista(); if (k === ' ' && this.mode === 'reconstruccion' && this.sel) { this.puzzle.enderezar(this.sel); return e.preventDefault(); } if (k === 'g' && this.mode !== 'reconstruccion') return this.mode === 'mira' ? this.exhibicion() : this.primera(); if (k === 'b') this.manos.montar(); if (this.mode === 'mira' && ['r', 'f', 't', '+', '-', '='].includes(k)) return; if (k === ' ' && this.tirando) { document.activeElement?.blur?.(); this.disparo.apretar(); return e.preventDefault(); } if (k === 'o') this.ui.limpiar(); if (k === 't') this.ui.etiquetas(); if (k === 'r') this.rig.reset(); if (k === 'f' && this.sel) this.focus(this.sel); if (k === 'l' && !e.repeat && this.mode !== 'cargadores') this.setLinterna(!this.linterna); if (k === 'x' && this.mode !== 'cargadores') this.ciclarModo(true); if (k === 'z') this.setSelector(!this.conSelector); if (this.mode !== 'cargadores' && this.mode !== 'reconstruccion' && (this.visor.hay || this.visor.conTapas) && !e.repeat) { if (k === 'm' && this.visor.conTapas) this.visor.tapar(); if (k === 'n') this.visor.encender(); if (k === ',' || k === '.') this.visor.brillo(k === '.' ? 1 : -1); } if (k === 'u') this.ui.municion(); if (k === 'c') this.recargar(); if (k === 'v') this.setCargador(!this.conCargador); if (k === '+' || k === '=') this.acercar(0.72); if (k === '-') this.acercar(1.4);
+      if (k === 'h' && this.mode === 'reconstruccion') this.puzzle.pista(); if (k === ' ' && this.mode === 'reconstruccion' && this.sel) { this.puzzle.enderezar(this.sel); return e.preventDefault(); } if (k === 'g' && this.mode !== 'reconstruccion') return this.mode === 'mira' ? this.exhibicion() : this.primera(); if (k === 'b') this.manos.montar(); if (this.mode === 'mira' && ['r', 'f', 't', '+', '-', '='].includes(k)) return; if (k === ' ' && this.tirando) { document.activeElement?.blur?.(); this.disparo.apretar(); return e.preventDefault(); } if (k === 'o') this.ui.limpiar(); if (k === 't') this.ui.etiquetas(); if (k === 'r') this.rig.reset(); if (k === 'f' && this.sel) this.focus(this.sel); if (k === 'l' && !e.repeat && this.mode !== 'cargadores') this.setLinterna(!this.linterna); if (k === 'x' && this.mode !== 'cargadores') this.ciclarModo(true); if (k === 'z') this.setSelector(!this.conSelector); if (this.mode !== 'cargadores' && this.mode !== 'reconstruccion' && (this.visor.hay || this.visor.conTapas || this.mira.telescopio) && !e.repeat) { if (k === 'm' && this.visor.conTapas) this.visor.tapar(); if (k === 'n') this.visor.encender(); if (k === ',' || k === '.') this.visor.brillo(k === '.' ? 1 : -1); } if (k === 'u') this.ui.municion(); if (k === 'c') this.recargar(); if (k === 'v') this.setCargador(!this.conCargador); if (k === '+' || k === '=') this.acercar(0.72); if (k === '-') this.acercar(1.4);
       if (this.mode === 'reconstruccion' && '123'.includes(k)) this.puzzle.setTool(['mano', 'mover', 'girar'][k - 1]);
     });
     addEventListener('resize', () => this.stage.resize());

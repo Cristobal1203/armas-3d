@@ -1,0 +1,50 @@
+# Colt M4A1
+
+Maqueta visual, no funcional. Carabina con guardamanos de carriles, culata deslizante y asa de mira.
+
+- Origen: Estados Unidos. Colt; el Ejército adoptó la M4 en 1994
+- Calibres: 5,56×45 mm
+- Modos de tiro: Seguro, Semi, Automático
+- Cadencia del automático: 800 disparos por minuto. Dentro de los 700–950 publicados
+
+## Cargadores
+
+- STANAG de 30: El de dotación: chapa de aluminio con nervios verticales y elevador tostado.
+- STANAG de 20: Corto y recto, como los primeros del M16. Sobresale muy poco.
+- PMAG de 30 con ventana: De polímero, con una ventana a cada lado para ver cuántos cartuchos quedan.
+- PMAG de 40: El mismo cuerpo, más largo: diez cartuchos más.
+
+## Munición
+
+- 5,56×45 mm, M855 de 62 gr, ≈ 905 m/s
+- 5,56×45 mm, M193 de 55 gr, ≈ 945 m/s
+- 5,56×45 mm, 77 gr de punta abierta, ≈ 810 m/s
+
+## Accesorios
+
+Visor o EOTech, miras de hierro, silenciador, empuñadura vertical, linterna, láser y lanzagranadas M203. El M203 y el láser son solo decorativos: no hacen nada.
+
+## Montaje
+
+Sigue el desmontaje de limpieza del manual del Ejército de EE. UU. No separa el cerrojo por dentro.
+
+## Aproximado
+
+- El disparo es de una AR-15 real. El manejo usa grabaciones de otras armas.
+- El número de serie es inventado.
+
+El interior es simplificado.
+
+## Fuentes
+
+- <https://en.wikipedia.org/wiki/M4_carbine>
+- <https://archive.org/details/a2-m4-m4a1-technical>
+
+Las formas y los colores salen de tus fotos.
+
+## Archivos
+
+- `datos`: piezas, cargadores, textos, cifras y orden de armado (`montaje.js`)
+- `modelado`: código que genera el modelo (`npm run recursos:m4a1` desde la carpeta del proyecto)
+- `recursos`: modelo 3D, sonidos y portada
+- `referencias`: tus fotos

@@ -69,11 +69,13 @@ export function columna(n) {
   }
   return out;
 }
-const TORRE = 17, AROS = [3.78, 2.98];
+export const TORRE = 17, AROS = [3.78, 2.98];
+/** Cuántos cartuchos caben en un círculo de radio `R`. */
+export const caben = (R) => Math.floor((2 * Math.PI) / (2 * Math.asin((BALA.r + 0.006) / R)));
 /** Todos los cartuchos del modelo, del primero al último: la torre y luego los aros de cada tambor. */
 export function cartuchosDe(s) {
   if (!s.tambor) return columna(s.cap); const { centros, v } = s.tambor, out = columna(TORRE), por = centros.map(() => []);
-  for (const [k, z] of centros.entries()) for (const R of AROS) { const n = Math.floor((2 * Math.PI) / (2 * Math.asin((BALA.r + 0.006) / R))); for (let i = 0; i < n; i++) { const a = Math.PI / 2 + (z > 0 ? -1 : 1) * (i / n) * 2 * Math.PI; por[k].push([v + R * Math.sin(a), z + R * Math.cos(a)]); } }
+  for (const [k, z] of centros.entries()) for (const R of AROS) { const n = caben(R); for (let i = 0; i < n; i++) { const a = Math.PI / 2 + (z > 0 ? -1 : 1) * (i / n) * 2 * Math.PI; por[k].push([v + R * Math.sin(a), z + R * Math.cos(a)]); } }
   for (let i = 0; out.length < s.cap; i++) out.push(por[i % por.length][Math.floor(i / por.length)]);
   return out;
 }

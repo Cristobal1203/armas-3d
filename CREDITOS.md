@@ -10,12 +10,12 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [G17 Handling 08](https://freesound.org/people/qubodup/sounds/844191/) | qubodup, a partir de Stoniac | CC0 | Botón del cargador de la 19X, de la 18C y de las 17 Gen6 y Gen5 |
 | [S&W M&P9 M2.0 handling](https://freesound.org/people/AnthonyChan0/sounds/427505/) | AnthonyChan0 | CC0 | Cargador, gatillo, percusión en vacío |
 | [Bouncing Shell Casings](https://freesound.org/people/GryffDavid/sounds/318964/) | GryffDavid | CC0 | Caída de los casquillos |
-| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm y refuerzo de la Scorpion), 1911 (Kuna .40), Ruger Mark III (Scorpion .22 LR) |
+| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm y refuerzo de la Scorpion), 1911 (Kuna .40), Ruger Mark III (Scorpion .22 LR), AR-15 (disparos de la M4A1 y la SCAR), mezclas de la Staccato |
 | [Five-seveN](https://freesound.org/people/vabadus/sounds/151073/) | vabadus | CC0 | Disparo de la Five-seveN, con la cola de la Walther PPQ |
 | [Disparo de .50 BMG](https://freesound.org/people/ajhartman42295/sounds/668071/) | ajhartman42295 | CC0 | Disparo de la M82 en .50 BMG y en .416 |
 | [Palanca de carga de una Barrett M82A1](https://freesound.org/people/qubodup/sounds/855599/) | qubodup | CC0 | Cerrojo de la M82 |
 | [Cartucho .50 entrando en un cargador](https://freesound.org/people/qubodup/sounds/855580/) | qubodup | CC0 | Carga de cartuchos de la M82 |
-| [Springfield Armoury 1911 Lightweight Operator handling](https://freesound.org/people/AnthonyChan0/sounds/487500/) | AnthonyChan0 | CC0 | Corredera, martillo, cargador y mandos de la Pit Viper y la Kimber; cierre, cargador y mandos de la Luger |
+| [Springfield Armoury 1911 Lightweight Operator handling](https://freesound.org/people/AnthonyChan0/sounds/487500/) | AnthonyChan0 | CC0 | Corredera, martillo, cargador y mandos de la Pit Viper, la Kimber y la Staccato; cierre, cargador y mandos de la Luger |
 | [1911 .45 Inserting Magazine Chambering Round](https://freesound.org/people/shelbyshark/sounds/508242/) | shelbyshark | CC0 | Cargador de la Pit Viper, la Kimber y la Luger |
 | [Glock 17 9mm](https://freesound.org/people/gsparrysound/sounds/591428/) | gsparrysound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5. Recortado, filtrado y mezclado |
 | [Glock 17](https://freesound.org/people/gezortenplotz/sounds/34982/) | gezortenplotz | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5. Recortado, filtrado y mezclado |
@@ -30,4 +30,5 @@ Tampoco la hay de la Pit Viper: dispara con la Walther PPQ, también de 9 mm, co
 
 Tampoco hay una grabación de la Luger P08: su manejo es de una 1911 real, y el disparo, una mezcla propia de Glock 17, Walther PPQ y 1911.
 
+No hay grabaciones libres de una Staccato, una M4A1 ni una SCAR: la M4A1 dispara con una AR-15 real, la SCAR con esa AR-15 mezclada con otras armas y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.

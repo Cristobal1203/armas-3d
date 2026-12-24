@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { cargarGLB } from './ruta.js';
 import { W } from '../data/activa.js';
+import { PLASTICO, pulir } from './claro.js';
 import { cargarModelos, vestirModelos, montaje, enArma } from './cargador.js';
 
 export const PIVOTE = new THREE.Vector3(...W.pivote);
@@ -8,13 +9,14 @@ export const AZUL = new THREE.Color(0x5f9bff), LATON = new THREE.Color(0xe0b872)
 
 /** Añade un brillo de contorno (Fresnel) controlable por pieza. */
 function conBorde(mat, uni) {
-  const m = mat.clone();
+  const m = mat.clone(), claro = PLASTICO[mat.name];
   m.onBeforeCompile = (s) => {
     s.uniforms.uRim = uni;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fr = max(0.0, 1.0 - abs(dot(normalize(vViewPosition), normalize(vNormal)))); diffuseColor.rgb = max(diffuseColor.rgb, 0.0);\ntotalEmissiveRadiance += uRim * (0.05 + 1.5 * pow(fr, 2.6));');
+    if (claro) s.fragmentShader = pulir(s.fragmentShader, claro);
   };
-  m.customProgramCacheKey = () => 'borde';
+  m.customProgramCacheKey = () => (claro ? `borde-${mat.name}` : 'borde');
   return m;
 }
 
@@ -39,7 +41,7 @@ export class Part {
       if (!o.isMesh) return;
       o.castShadow = o.receiveShadow = !o.material.transparent; o.userData.part = this; this.meshes.push(o); this.tris += (o.geometry.index.count / 3) * (o.isInstancedMesh ? o.count : 1);
       for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) o.material[k].anisotropy = aniso;
-      const mat = conBorde(o.userData.base ??= o.material, this.rim); if (mat.name === 'transparente') Object.assign(mat, { opacity: 0.15, roughness: 0.06, envMapIntensity: 2.6, side: THREE.DoubleSide }); if (mat.transparent) { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.depthWrite = false; }
+      const mat = conBorde(o.userData.base ??= o.material, this.rim); if (mat.name === 'transparente') { Object.assign(mat, { roughness: 0.07, envMapIntensity: 1.2, side: THREE.DoubleSide }); mat.color.setHex(PLASTICO.transparente.color); } if (mat.transparent) { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.depthWrite = false; }
       o.material = mat;
     });
   }

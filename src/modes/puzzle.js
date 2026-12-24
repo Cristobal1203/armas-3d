@@ -5,6 +5,7 @@ import { AZUL, LATON, VERDE, ROJO } from '../core/model.js';
 import { W } from '../data/activa.js';
 import { DIFICULTADES, evaluar, precision, puntuar } from './score.js';
 import { sonido } from '../core/audio.js';
+import { PLAN, UNE, LUGAR, pasoDe, enAparte, via, recorre, union } from './orden.js';
 
 export const CENTRO = new THREE.Vector3(0, 11.5, -7);
 const Q = new THREE.Quaternion(), V = new THREE.Vector3(), PLANAS = new Set(W.planas);
@@ -45,11 +46,14 @@ export class Puzzle {
 
   get activas() { return [...this.app.piezas].filter((p) => !this.previas.has(p.id)); }
   get puestas() { return this.activas.filter((p) => this.info.get(p.id).estado === 'puesta').length; }
+  /** Paso del manual que toca ahora; -1 si se juega en orden libre o ya no quedan. */
+  get paso() { if (!this.orden) return -1; for (let i = 0; i < PLAN.pasos.length; i++) if (i === UNE ? !this.unido : this.activas.some((p) => pasoDe(p.id) === i && !this.colocada(p))) return i; return -1; }
+  toca(p) { return !this.orden || pasoDe(p.id) === this.paso; }
   colocada(p) { return this.info.get(p.id)?.estado === 'puesta'; }
 
   /** Reparte las piezas por la mesa y arranca el desafío. */
   start(dif, cronometro) {
-    const { app } = this; this.stopFx(); this.dif = dif; this.d = DIFICULTADES[dif]; this.cronometro = cronometro; this.previas = new Set(dif === 'aprendiz' ? W.precolocadas : []);
+    const { app } = this; this.stopFx(); this.orden = app.cfg.orden !== false; this.unido = !this.orden; for (const p of app.piezas) { const i = this.info.get(p.id); i.meta.copy(p.home).add(CENTRO); if (this.orden && enAparte(p.id)) i.meta.add(LUGAR); i.ghost.position.copy(i.meta); i.ghost.quaternion.identity(); } this.dif = dif; this.d = DIFICULTADES[dif]; this.cronometro = cronometro; this.previas = new Set(dif === 'aprendiz' ? W.precolocadas : []);
     this.t = 0; this.errores = 0; this.precisiones = new Map(); this.ayudas = new Map(); this.guia = null; this.estado = 'reparto'; app.physics.clear(); app.select(null); this.ghosts.visible = true;
     app.group.updateMatrixWorld(true);
     for (const p of app.piezas) { p.root.getWorldPosition(V); p.root.getWorldQuaternion(Q); p.root.userData.w = [V.clone(), Q.clone()]; }
@@ -65,13 +69,13 @@ export class Puzzle {
       }
       tween(0.95, (k, l) => { p.root.position.lerpVectors(p0, p1, k); p.root.position.y += Math.sin(l * Math.PI) * (previa ? 0 : 6); p.root.quaternion.slerpQuaternions(q0, q1, k); }, { key: `p:${p.id}`, delay: previa ? 0 : i++ * 0.05, onDone: () => { if (!previa) { inf.estado = 'mesa'; app.physics.add(p); } } });
     }
-    tween(0.01, () => {}, { key: 'arranque', delay: i * 0.05 + 1.15, onDone: () => { this.estado = 'jugando'; app.ui.refresh(); } });
+    tween(0.01, () => {}, { key: 'arranque', delay: i * 0.05 + 1.15, onDone: () => { this.estado = 'jugando'; this.#unir(); app.ui.refresh(); } });
     app.ui.refresh();
   }
-  stopFx() { for (const k of ['arranque', 'ola', 'chispas', 'resultado']) cancel(k); this.chispas.visible = false; this.app.rig.c.autoRotate = false; }
+  stopFx() { for (const k of ['unir', 'arranque', 'ola', 'chispas', 'resultado']) cancel(k); this.chispas.visible = false; this.app.rig.c.autoRotate = false; }
   /** Abandona el modo y deja las piezas libres para otro. */
   exit() {
-    this.stopFx(); this.#fin(); this.tc.detach(); this.app.physics.clear(); this.ghosts.visible = false; this.camino.visible = false; this.guia = null; this.anillo.material.opacity = 0; this.estado = 'espera';
+    this.stopFx(); this.uniendo = false; this.#fin(); this.tc.detach(); this.app.physics.clear(); this.ghosts.visible = false; this.camino.visible = false; this.guia = null; this.anillo.material.opacity = 0; this.estado = 'espera';
     for (const [id, i] of this.info) { i.estado = 'fuera'; cancel(`p:${id}`); }
   }
   #fin() { this.arrastre = null; this.gizmo = false; this.app.rig.c.enabled = true; this.app.canvas.classList.remove('agarrando'); }
@@ -110,7 +114,7 @@ export class Puzzle {
   // ---- Ayudas ----
   /** Señala una pieza pendiente y dibuja el camino hasta su silueta. */
   pista() {
-    if (this.estado !== 'jugando') return; let p = this.app.sel; if (!p || this.colocada(p)) p = this.activas.filter((q) => !this.colocada(q)).sort((a, b) => b.radius - a.radius)[0]; if (!p) return;
+    if (this.estado !== 'jugando') return; let p = this.app.sel; if (!p || this.colocada(p) || !this.toca(p)) p = this.activas.filter((q) => !this.colocada(q) && this.toca(q)).sort((a, b) => b.radius - a.radius)[0]; if (!p) return;
     this.app.select(p); this.guia = p; p.flash(LATON, 2.5); tween(5, () => {}, { key: 'guia', onDone: () => (this.guia = null) }); this.app.ui.aviso(`Lleva «${p.nombre}» siguiendo la línea.`);
   }
   #editable(p) { return p && this.estado === 'jugando' && ['mesa', 'aire'].includes(this.info.get(p.id).estado); }
@@ -121,9 +125,19 @@ export class Puzzle {
   }
   /** Coloca la pieza automáticamente; no suma precisión. */
   colocar(p) {
-    if (!this.#editable(p)) return; this.ayudas.set(p.id, 0); cancel(`p:${p.id}`); cancel(`r:${p.id}`); this.tc.detach(); this.app.physics.remove(p); this.info.get(p.id).estado = 'reparto';
-    const p0 = p.root.position.clone(), q0 = p.root.quaternion.clone(), m = this.info.get(p.id).meta;
-    tween(0.7, (k, l) => { p.root.position.lerpVectors(p0, m, k); p.root.position.z += Math.sin(l * Math.PI) * 5; p.root.quaternion.slerpQuaternions(q0, Q.identity(), k); }, { key: `p:${p.id}`, onDone: () => this.#encajar(p, { dist: 0, ang: 0 }) });
+    if (!this.#editable(p)) return; if (!this.toca(p)) return this.#espera(); this.ayudas.set(p.id, 0); cancel(`p:${p.id}`); cancel(`r:${p.id}`); this.tc.detach(); this.app.physics.remove(p); this.info.get(p.id).estado = 'reparto';
+    const p0 = p.root.position.clone(), q0 = p.root.quaternion.clone(), ruta = this.#ruta(p), m = this.orden ? ruta[0] : this.info.get(p.id).meta;
+    tween(0.7, (k, l) => { p.root.position.lerpVectors(p0, m, k); p.root.position.z += Math.sin(l * Math.PI) * 5; p.root.quaternion.slerpQuaternions(q0, Q.identity(), k); }, { key: `p:${p.id}`, onDone: () => this.#encajar(p, { dist: 0, ang: 0 }, this.orden && ruta) });
+  }
+  /** Camino de entrada de la pieza, en la escena, terminado en su sitio. */
+  #ruta(p) { const { meta } = this.info.get(p.id); return [...via(p.id).map((q) => q.add(meta)), meta.clone()]; }
+  #espera() { const s = PLAN.pasos[this.paso]; sonido.fallo(); this.app.ui.aviso(s?.une ? 'Espera a que se unan las dos partes.' : `Todavía no: ahora toca «${s?.t}».`); }
+  /** Cuando todo lo anterior está puesto, el conjunto armado aparte se une al resto. */
+  #unir() {
+    if (!this.orden || this.unido || this.paso !== UNE || this.uniendo) return; const l = this.app.piezas.filter((p) => enAparte(p.id)), h = new Map(l.map((p) => [p, p.home.clone()])); this.uniendo = true; this.app.ui.refresh();
+    tween(2, (k) => { for (const p of l) { union(h.get(p), k, p.root.position, p.root.quaternion); p.root.position.add(CENTRO); } }, { key: 'unir', delay: 0.6, onDone: () => {
+      for (const p of l) { const i = this.info.get(p.id); i.meta.copy(p.home).add(CENTRO); i.ghost.position.copy(i.meta); p.root.position.copy(i.meta); p.root.quaternion.identity(); p.flash(VERDE, 1.6); } sonido.adelante(); this.unido = true; this.uniendo = false; if (this.puestas === this.activas.length) this.#completar(); this.app.ui.refresh();
+    } });
   }
   #prof(v) { const c = this.app.stage.camera; return V.copy(v).sub(c.position).dot(c.getWorldDirection(new THREE.Vector3())); }
   move(ndc) {
@@ -138,19 +152,23 @@ export class Puzzle {
   }
   #resolver(p, caer) {
     const m = this.#medir(p), r = evaluar(m, this.dif), inf = this.info.get(p.id);
+    if (r === 'encaja' && !this.toca(p)) { this.#espera(); p.flash(LATON, 1.2); if (caer) { inf.estado = 'mesa'; this.app.physics.release(p); } return this.app.ui.refresh(); }
     if (r === 'encaja') return this.#encajar(p, m);
     if (r === 'girar') { this.errores++; sonido.fallo(); p.flash(ROJO, 1.4); this.app.ui.aviso(`Está en su zona, pero le faltan ${Math.round(m.ang)}° de giro.`); }
     if (r === 'zona-ajena') { this.errores++; sonido.fallo(); p.flash(ROJO, 1.4); this.app.ui.aviso('Esa zona es de otra pieza.'); }
     if (caer && r !== 'girar') { inf.estado = 'mesa'; this.app.physics.release(p); } else inf.estado = 'aire'; // con giro pendiente queda suspendida
     this.app.ui.refresh();
   }
-  #encajar(p, m) {
+  #encajar(p, m, entera) {
     const inf = this.info.get(p.id), p0 = p.root.position.clone(), q0 = p.root.quaternion.clone(); inf.estado = 'puesta'; this.app.physics.remove(p); this.tc.detach();
     this.precisiones.set(p.id, precision(m, this.dif) * (this.ayudas.get(p.id) ?? 1)); if (this.guia === p) this.guia = null; cancel(`r:${p.id}`); if (this.app.sel === p) this.app.select(null);
-    tween(0.42, (k) => { p.root.position.lerpVectors(p0, inf.meta, k); p.root.quaternion.copy(q0).slerp(Q.identity(), Math.min(k, 1)); }, { key: `p:${p.id}`, easing: ease.back, onDone: () => { p.root.position.copy(inf.meta); p.root.quaternion.identity(); p.flash(VERDE, 2.2); sonido.encaje(); } });
+    // Entra por su lado real: la ruta completa si se coloca sola, o solo el último tramo si la trae la mano
+    let ruta = entera; if (this.orden && !ruta) { const r = this.#ruta(p), u = r.at(-2).sub(inf.meta); ruta = [p0, inf.meta.clone().addScaledVector(u.normalize(), 2.6), inf.meta.clone()]; }
+    if (ruta) tween(entera ? 0.9 : 0.6, (k) => { recorre(ruta, k, p.root.position); p.root.quaternion.copy(q0).slerp(Q.identity(), Math.min(1, k * 1.8)); }, { key: `p:${p.id}`, onDone: () => { p.root.position.copy(inf.meta); p.root.quaternion.identity(); p.flash(VERDE, 2.2); sonido.encaje(); this.#unir(); } });
+    else tween(0.42, (k) => { p.root.position.lerpVectors(p0, inf.meta, k); p.root.quaternion.copy(q0).slerp(Q.identity(), Math.min(k, 1)); }, { key: `p:${p.id}`, easing: ease.back, onDone: () => { p.root.position.copy(inf.meta); p.root.quaternion.identity(); p.flash(VERDE, 2.2); sonido.encaje(); } });
     this.onda.position.copy(inf.meta); this.onda.material.color.copy(VERDE);
     tween(0.7, (k) => { this.onda.scale.setScalar(p.radius * 0.4 + k * 7); this.onda.material.opacity = (1 - k) * 0.9; }, { key: 'onda', delay: 0.25, easing: ease.out });
-    if (this.puestas === this.activas.length) this.#completar(); this.app.ui.refresh();
+    if (this.puestas === this.activas.length && this.unido) this.#completar(); this.app.ui.refresh();
   }
   resultado() { return puntuar({ precisiones: [...this.precisiones.values()], total: this.activas.length, errores: this.errores, segundos: this.t, dif: this.dif, cronometro: this.cronometro }); }
   #completar() {
@@ -200,14 +218,14 @@ export class Puzzle {
       r.quaternion.slerp(a.giro, k); this.#sobreMesa(a.part);
     } else if (foco) m = this.#medir(foco);
     // Aprendiz: imán, encaja sin necesidad de soltar
-    if (a && this.d.autogiro && m.dist < this.d.radio * 0.55) { this.#fin(); return this.#encajar(a.part, m); }
+    if (a && this.d.autogiro && this.toca(a.part) && m.dist < this.d.radio * 0.55) { this.#fin(); return this.#encajar(a.part, m); }
     this.app.physics.step(dt);
     const cam = this.guia && this.estado === 'jugando'; this.camino.visible = !!cam;
     if (cam) { const A = this.guia.root.position, B = this.info.get(this.guia.id).meta, at = this.camino.geometry.attributes.position, f = (performance.now() / 1400) % 1; for (let i = 0; i < 26; i++) { const t = (i + f) / 26; at.setXYZ(i, A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t + Math.sin(t * Math.PI) * 4, A.z + (B.z - A.z) * t); } at.needsUpdate = true; }
-    const listo = m && evaluar(m, this.dif) === 'encaja'; this.lectura = m && { ...m, listo };
+    const listo = m && this.toca(foco) && evaluar(m, this.dif) === 'encaja', turno = this.paso; this.lectura = m && { ...m, listo };
     for (const [id, i] of this.info) {
-      const mia = foco?.id === id, on = i.estado !== 'puesta', to = !on ? 0 : mia && this.d.siluetas === 2 ? 1.15 : this.d.siluetas === 2 ? (foco ? 0.1 : 0.2) : 0.13;
-      i.mat.uniforms.k.value += (to - i.mat.uniforms.k.value) * k * 0.6; i.ghost.visible = i.mat.uniforms.k.value > 0.004; i.mat.uniforms.c.value.lerp(mia && listo ? VERDE : AZUL, k);
+      const mia = foco?.id === id, on = i.estado !== 'puesta', to = !on ? 0 : mia && this.d.siluetas === 2 ? 1.15 : this.d.siluetas === 2 ? (foco ? 0.1 : 0.2) : 0.13, vale = !this.orden || pasoDe(id) === turno ? (this.orden && !foco && on ? 2.2 : 1) : 0.22;
+      i.mat.uniforms.k.value += (to * vale - i.mat.uniforms.k.value) * k * 0.6; i.ghost.visible = i.mat.uniforms.k.value > 0.004; i.mat.uniforms.c.value.lerp(mia && listo ? VERDE : AZUL, k);
     }
     const an = this.anillo, ver = foco && this.d.siluetas === 2 ? 0.85 : 0; an.material.opacity += (ver - an.material.opacity) * k * 0.6;
     if (foco) { an.position.copy(this.info.get(foco.id).meta); an.scale.setScalar(foco.radius * 0.35 + 0.5 + Math.min(m.dist, 9) * 0.28); an.material.color.copy(listo ? VERDE : AZUL); foco.glow(listo ? VERDE : AZUL, listo ? 0.9 : 0.55); }

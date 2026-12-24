@@ -132,5 +132,44 @@ export const SONIDOS = {
     "reten": 1,
     "traba": 1,
     "disparo_9mm": 1
+  },
+  "m4a1": {
+    "boton": 2,
+    "atras": 1,
+    "tope": 1,
+    "adelante": 2,
+    "selector": 2,
+    "disparo_556": 1,
+    "disparo_556_auto": 1
+  },
+  "scar": {
+    "boton": 2,
+    "atras": 1,
+    "tope": 1,
+    "adelante": 2,
+    "selector": 2,
+    "disparo_762": 1,
+    "disparo_762_auto": 1,
+    "disparo_65cm": 1,
+    "disparo_556": 1,
+    "disparo_556_auto": 1,
+    "disparo_300blk": 1,
+    "disparo_300blk_auto": 1
+  },
+  "staccato": {
+    "boton": 2,
+    "sacar": 3,
+    "meter": 3,
+    "atras": 3,
+    "riel": 5,
+    "tope": 2,
+    "adelante": 4,
+    "martillo": 2,
+    "vacio": 4,
+    "rearme": 1,
+    "selector": 2,
+    "reten": 1,
+    "traba": 1,
+    "disparo_9mm": 1
   }
 };

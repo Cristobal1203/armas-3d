@@ -6,6 +6,8 @@ export const CARTUCHOS = {
   '9mm_uno': { r: 0.49, largo: 2.95, nombre: '9×19 mm', hu: 1.74, uno: true, nariz: 0.5 },
   // hu: media profundidad del cargador; k: tamaño de labios y relieves
   '57': { r: 0.397, largo: 4.05, nombre: '5,7×28 mm', hu: 2.35 }, '50bmg': { r: 1.021, largo: 13.84, nombre: '.50 BMG', hu: 7.9, k: 2 }, '416': { r: 1.021, largo: 11.81, nombre: '.416 Barrett', hu: 7.9, k: 2 },
+  '556': { r: 0.479, largo: 5.74, nombre: '5,56×45 mm', hu: 3.12 }, '300blk': { r: 0.4775, largo: 5.74, nombre: '.300 Blackout', hu: 3.12 },
+  '762': { r: 0.598, largo: 7.11, nombre: '7,62×51 mm', hu: 3.95 }, '65cm': { r: 0.598, largo: 7.18, nombre: '6,5 Creedmoor', hu: 3.95 },
 };
 /** Punto del eje y su inclinación a una profundidad `s`, desplazado `u` hacia delante. */
 export function doblar(R, s, u = 0) { const a = s / R; return { x: R - (R - u) * Math.cos(a), y: -(R - u) * Math.sin(a), a }; }
@@ -27,17 +29,19 @@ export function columna(cal, n) {
 export const TORRE = 15;
 export const TAMBOR = { r: 5.05, dentro: 4.75, s: 13.4, aros: [4.18, 3.1] };
 /** Profundidad del centro del tambor: en las pistolas queda por debajo de la empuñadura. */
+/** Cuántos cartuchos de radio `r` caben en un círculo de radio `A`. */
+export const caben = (r, A) => Math.floor((2 * Math.PI) / (2 * Math.asin((r + 0.005) / A)));
 export const hondoTambor = (c) => c.hondo ?? TAMBOR.s;
 export const enTorre = (c, n) => (c.zs ? Math.min(n, c.torre ?? TORRE) : n);
 /** Colocación de cada cartucho, del primero al último: { x, y, z, a }. */
 export function cartuchosDe(o0) {
   const c = deTubo(o0), sube = CARTUCHOS[c.cal].nariz ?? 0, pon = ([s, z]) => { const q = doblar(c.R, s, 0); return { ...q, a: q.a + sube, z, s }; }; if (!c.zs) return columna(c.cal, c.cap).map(pon);
   const out = columna(c.cal, c.torre ?? TORRE).map(pon), o = doblar(c.R, hondoTambor(c)), { r } = CARTUCHOS[c.cal], por = c.zs.map(() => []);
-  c.zs.forEach((zc, k) => { for (const A of TAMBOR.aros) { const n = Math.floor((2 * Math.PI) / (2 * Math.asin((r + 0.005) / A))); for (let i = 0; i < n; i++) { const t = Math.PI / 2 + (zc > 0 ? -1 : 1) * (i / n) * 2 * Math.PI, w = A * Math.sin(t); por[k].push({ x: o.x - w * Math.sin(o.a), y: o.y + w * Math.cos(o.a), z: zc + A * Math.cos(t), a: o.a }); } } });
+  c.zs.forEach((zc, k) => { for (const A of TAMBOR.aros) { const n = caben(r, A); for (let i = 0; i < n; i++) { const t = Math.PI / 2 + (zc > 0 ? -1 : 1) * (i / n) * 2 * Math.PI, w = A * Math.sin(t); por[k].push({ x: o.x - w * Math.sin(o.a), y: o.y + w * Math.cos(o.a), z: zc + A * Math.cos(t), a: o.a }); } } });
   for (let i = 0; out.length < c.cap; i++) out.push(por[i % por.length][Math.floor(i / por.length)]); return out;
 }
 /** Profundidad del elevador y extremos del muelle con `n` cartuchos en la columna. */
-export function reposo(o0, n) { const c = deTubo(o0), k = enTorre(c, n), l = columna(c.cal, k), s = k ? l[k - 1][0] + CARTUCHOS[c.cal].r : 0.42; return { s, arriba: s + 0.72 * kk(c.cal), abajo: c.zs ? c.L + 2.4 : c.L - 0.08 - (c.pie ?? 0.16) }; }
+export function reposo(o0, n) { const c = deTubo(o0), k = enTorre(c, n), l = columna(c.cal, k), s = k ? l[k - 1][0] + CARTUCHOS[c.cal].r : 0.42; return { s, arriba: s + 0.72 * kk(c.cal), abajo: c.zs ? (c.tinte ? hondoTambor(c) - TAMBOR.aros[0] - 0.75 : c.L + 2.4) : c.L - 0.08 - (c.pie ?? 0.16) }; }
 export const espiras = (c) => 7 + Math.round(c.L * 0.55);
 /** Cuánto baja el cargador respecto a su origen. */
 export const fondo = (c) => (c.zs ? hondoTambor(c) + TAMBOR.r + 0.4 : -doblar(c.R, c.L + (c.alto ?? 1.1), -hu(c.tubo ?? c.cal)).y + 0.3);
@@ -52,7 +56,7 @@ export function helice(o0, s0, s1, forma = (u) => u, S = 26, N = 7, g = 0.055 * 
   return { pos, nor, idx };
 }
 // Vainas de cuello estrecho: largo de la vaina, hombro [altura, radio], cuello [altura, radio] y radio de la bala.
-const CUELLO = { '57': { v: 2.89, h: [2.17, 0.395], c: [2.42, 0.319], q: 0.285 }, '50bmg': { v: 9.93, h: [7.63, 0.907], c: [8.33, 0.711], q: 0.649 }, '416': { v: 8.31, h: [6.25, 0.927], c: [6.95, 0.582], q: 0.528 } };
+const CUELLO = { '57': { v: 2.89, h: [2.17, 0.395], c: [2.42, 0.319], q: 0.285 }, '50bmg': { v: 9.93, h: [7.63, 0.907], c: [8.33, 0.711], q: 0.649 }, '416': { v: 8.31, h: [6.25, 0.927], c: [6.95, 0.582], q: 0.528 }, '556': { v: 4.47, h: [3.65, 0.45], c: [3.96, 0.322], q: 0.285 }, '300blk': { v: 3.47, h: [2.75, 0.458], c: [2.88, 0.424], q: 0.391 }, '762': { v: 5.12, h: [3.96, 0.577], c: [4.35, 0.438], q: 0.391 }, '65cm': { v: 4.88, h: [3.79, 0.587], c: [4.14, 0.375], q: 0.335 } };
 function botella(cal, tipo) {
   const { r, largo } = CARTUCHOS[cal], o = CUELLO[cal], h = largo / 2, k = r / 0.49, b = -h + o.v, l = largo - o.v, q = o.q, hueca = tipo === 'hp', G = 14;
   const p = r * 0.42, vaina = [[0, -h], [p, -h], [p, -h + 0.03 * k], [p + 0.02 * k, -h + 0.03 * k], [p + 0.02 * k, -h], [r - 0.03 * k, -h], [r, -h + 0.03 * k], [r, -h + 0.11 * k], [r - 0.08 * k, -h + 0.16 * k], [r - 0.08 * k, -h + 0.25 * k], [r - 0.004, -h + 0.33 * k], [o.h[1], -h + o.h[0]], [o.c[1], -h + o.c[0]], [o.c[1], b], [q, b]];

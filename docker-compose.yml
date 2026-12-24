@@ -21,6 +21,9 @@ services:
       - ./glock17g5/recursos:/app/dist/glock17g5/recursos:ro
       - ./kimber/recursos:/app/dist/kimber/recursos:ro
       - ./luger/recursos:/app/dist/luger/recursos:ro
+      - ./staccato/recursos:/app/dist/staccato/recursos:ro
+      - ./m4a1/recursos:/app/dist/m4a1/recursos:ro
+      - ./scar/recursos:/app/dist/scar/recursos:ro
     restart: unless-stopped
 volumes:
   datos:

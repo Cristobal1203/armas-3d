@@ -1,13 +1,13 @@
 # Proyecto armas 3D
 
-Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN, Barrett M82A1, TTI Pit Viper, Glock 18C, Glock 17 Gen6, Glock 17 Gen5, Kimber 2K11 y Luger P08. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
+Catálogo de maquetas 3D interactivas: Glock 19X, Springfield Armory Kuna, CZ Scorpion EVO 3, FN Five-seveN, Barrett M82A1, TTI Pit Viper, Glock 18C, Glock 17 Gen6, Glock 17 Gen5, Kimber 2K11, Luger P08, Staccato HD, Colt M4A1 y FN SCAR, agrupadas por categorías. Cada arma tiene cinco modos: exhibición, primera persona, despiece, cargadores y reconstrucción (un rompecabezas).
 
 | Carpeta | Contenido |
 | --- | --- |
-| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82`, `pitviper`, `glock18`, `glock17g6`, `glock17g5`, `kimber`, `luger` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
+| `19x`, `kuna`, `scorpion`, `fiveseven`, `m82`, `pitviper`, `glock18`, `glock17g6`, `glock17g5`, `kimber`, `luger`, `staccato`, `m4a1`, `scar` | Todo lo de cada arma: datos, modelo 3D, código que lo genera y fotos de referencia. Cada una tiene su `LEEME.md` |
 | `src`, `server`, `tools`, `tests`, `public` | Lo que comparten todas |
 
-Es una representación **visual y no funcional**. Las piezas internas son volúmenes macizos y decorativos, y las zonas de encaje son abstractas: las piezas se colocan en cualquier orden, sin relación con un montaje real. Las marcas que aparecen pertenecen a sus propietarios; se reproducen solo como referencia visual para uso personal.
+Es una representación **visual y no funcional**. Las piezas internas son volúmenes macizos y decorativos, y los encajes son abstractos. El orden de armado y desarmado sigue el desmontaje de limpieza de los manuales de usuario; en el rompecabezas se puede desactivar y colocar las piezas en cualquier orden. Las marcas que aparecen pertenecen a sus propietarios; se reproducen solo como referencia visual para uso personal.
 
 ## Ejecutar con Docker
 
@@ -99,7 +99,7 @@ Recargar (`C`) cambia el cargador, pero no despeja el fallo: después hay que ti
 
 ## Cargadores
 
-La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres, la M82 dos, la Pit Viper, la Kimber y la Luger tres cada una y las Glock 18C, 17 Gen6 y 17 Gen5 nueve cada una, con los tambores de 50 y 100, negros y transparentes; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En Reconstrucción siempre se usa el de serie.
+La 19X tiene nueve, la Kuna cuatro, la Scorpion ocho, la Five-seveN tres, la M82 dos, la Pit Viper, la Kimber y la Luger tres cada una, la Staccato y la M4A1 cuatro, la SCAR seis y las Glock 18C, 17 Gen6 y 17 Gen5 nueve cada una, con los tambores de 50 y 100, negros y transparentes; están descritos en el `LEEME.md` de cada una. Pulsa uno para abrirlo. «Desarmar» lo separa en seis piezas: cuerpo, cartuchos, elevador, muelle, placa interior y base. Arrastra cada pieza hasta su sitio para armarlo a mano, o usa «Armar». Armado, la pieza que eliges sale para verla, y «Rotación automática» lo hace girar. «Reto de armado» reparte las piezas al azar y cronometra cuánto tardas; guarda tu mejor tiempo por modelo. Desde el arma, «Abrir cargador» te lleva al que está puesto. «Cartuchos» lo llena o lo vacía y «Poner en el arma» lo monta en la maqueta. En los transparentes se ven el resorte, los cartuchos y, en los tambores, el muelle espiral con su empujador. En Reconstrucción siempre se usa el de serie.
 
 Al elegir una pieza, la ficha explica su función y sus datos. Los textos están en la carpeta `datos` de cada arma.
 
@@ -121,7 +121,7 @@ Hasta 4000 puntos por colocar las piezas, 4000 por precisión y 2000 por tiempo;
 - `server`: servidor web y API de récords
 - `tests`: pruebas automáticas (`npm test`) y guiones de navegador; `node tools/foto.mjs` los ejecuta en un Edge sin ventana
 
-Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven`, `recursos:m82`, `recursos:pitviper`, `recursos:glock18`, `recursos:glock17g6`, `recursos:glock17g5`, `recursos:kimber` y `recursos:luger`, solo una.
+Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:scorpion`, `recursos:fiveseven`, `recursos:m82`, `recursos:pitviper`, `recursos:glock18`, `recursos:glock17g6`, `recursos:glock17g5`, `recursos:kimber`, `recursos:luger`, `recursos:staccato`, `recursos:m4a1` y `recursos:scar`, solo una.
 
 ## Rendimiento
 

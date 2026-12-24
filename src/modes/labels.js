@@ -17,7 +17,7 @@ export class Labels {
   update(on, dt) {
     this.host.classList.toggle('visible', on); if (!on) return; const cam = this.app.stage.camera, v = new THREE.Vector3(), w = innerWidth, h = innerHeight, put = [];
     for (const it of this.items) {
-      it.p.world(v); v.y += Math.min(it.p.half.y, 1.3) * 0.6; v.project(cam); it.x = (v.x * 0.5 + 0.5) * w; it.y = (0.5 - v.y * 0.5) * h; it.vis = !(p0(it.p)) && v.z < 1 && it.x > 0 && it.x < w && it.y > 0 && it.y < h; it.w ||= it.b.offsetWidth || 80;
+      it.p.world(v); v.y += Math.min(it.p.half.y, 1.3) * 0.6; v.project(cam); it.x = (v.x * 0.5 + 0.5) * w; it.y = (0.5 - v.y * 0.5) * h; it.vis = !(p0(it.p)) && (it.p.mag || this.app.armado?.rotula(it.p) !== false) && v.z < 1 && it.x > 0 && it.x < w && it.y > 0 && it.y < h; it.w ||= it.b.offsetWidth || 80;
     }
     for (const it of [...this.items].sort((a, b) => b.y - a.y)) {
       it.el.classList.toggle('activa', this.app.sel === it.p); it.el.style.display = it.vis ? '' : 'none'; if (!it.vis) continue; let s = 26;

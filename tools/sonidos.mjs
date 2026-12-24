@@ -57,6 +57,12 @@ ARMAS.kimber = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 1], ['c45a', 1.53
 // La Luger no tiene grabaciones libres: manejo de 1911, sin martillo ni retén, y su propia mezcla de 9 mm
 const { martillo: _m, ...MANEJO } = M1911;
 ARMAS.luger = { ...MANEJO, disparo_9mm: [[['g17b', 19.15, 0.8, 0.8], ['ppqb', 6.43, 0.5, 0.6], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
+// M4A1: disparo de una AR-15 real; el manejo, de las otras armas largas y pistolas de armazón metálico
+ARMAS.m4a1 = { boton: [['s1911', 40.2, 0.1], ['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['barm', 0.45, 0.3], ['evo', 77.47, 0.24]], selector: [['s1911', 24.74, 0.16], ['s1911', 19.22, 0.16]], disparo_556: [[['ar15b', 5.65, 0.9, 1], ['ar15a', 3.91, 0.5, 0.5]]], disparo_556_auto: [[['ar15b', 5.65, 0.26, 1], ['ar15a', 3.91, 0.12, 0.5]]] };
+// FN SCAR: sin grabaciones libres; mezclas de una AR-15 real con otras armas, más graves en 7,62 y 6,5
+{ const { disparo_556, disparo_556_auto, ...MANEJO_L } = ARMAS.m4a1, g = ['c45b', 0.93, 0.5, 0.75]; ARMAS.scar = { ...MANEJO_L, disparo_762: [[['ar15b', 0.7, 0.9, 1], g]], disparo_762_auto: [[['ar15b', 0.7, 0.28, 1], ['c45b', 0.93, 0.16, 0.7]]], disparo_65cm: [[['ar15b', 0.7, 0.9, 1], ['m45a', 2.24, 0.15, 0.6]]], disparo_556: [[['ar15a', 3.91, 0.5, 1], ['ar15b', 5.65, 0.6, 0.6]]], disparo_556_auto: [[['ar15a', 3.91, 0.24, 1], ['ar15b', 5.65, 0.14, 0.6]]], disparo_300blk: [[['ar15a', 0.55, 0.45, 0.8], ['m45a', 2.24, 0.15, 0.5]]], disparo_300blk_auto: [[['ar15a', 0.55, 0.22, 0.8], ['m45a', 2.24, 0.12, 0.5]]] }; }
+// La Staccato HD es una 2011: manejo de 1911 y su propia mezcla de 9 mm
+ARMAS.staccato = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.85], ['g17b', 19.15, 0.6, 0.35], ['c45a', 1.53, 0.085, 0.45], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
 /** Un trozo que empieza 2 ms antes del primer golpe, sin graves de manipulación y con final suave. */
 function trozo([n, t, dur], disparo) {
   const x = graba(n), a = Math.max(0, Math.round(t * SR)), len = Math.round((dur + 0.03) * SR), s = new Float32Array(len), k = Math.exp((-2 * Math.PI * (disparo ? 35 : 110)) / SR); let y = 0, u = x[a] ?? 0, p = 0;

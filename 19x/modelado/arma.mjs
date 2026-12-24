@@ -11,6 +11,7 @@ const P = {
   hole: profile([[7.1, -1.6, 0.4], [10.55, -1.62, 0.55], [10.98, -2.5, 0.5], [10.93, -3.45, 0.5], [10.55, -4.0, 0.3], [8.3, -4.04, 0.6], [7.2, -3.75, 0.5], [6.83, -2.6, 0.6]]),
   back: profile([[-3, -3.15], [1.62, -3.15, 0.15], [0.75, -5.9, 4], [-0.52, -9.3, 0.15], [-0.52, -9.5, 0.08], [-3, -9.5]]),
   mag: profile([[5.9, -1.15, 0.3], [3.45, -10.62], [0.1, -10.62], [2.45, -1.3, 0.3]]),
+  magAlto: profile([[6.1, -0.5, 0.05], [5.87, -1.5, 0.05], [2.34, -1.5, 0.05], [2.5, -0.5, 0.05]]),   // une el hueco del cargador con el canal de la corredera
   magCut: profile([[5.95, -1.06, 0.3], [3.4, -11.2], [0.0, -11.2], [2.38, -1.15, 0.3]]),
   base: profile([[3.88, -10.52, 0.05], [3.92, -10.9, 0.08], [3.15, -11.25, 0.1], [-0.42, -11.25, 0.1], [-0.5, -10.95, 0.08], [-0.45, -10.52, 0.05]]),
   trigger: profile([[7.3, -0.95, 0.2], [8.4, -0.95, 0.2], [8.3, -1.8, 0.3], [8.12, -2.4, 0.6], [8.85, -3.5, 0.08], [8.62, -3.84, 0.08], [8.0, -3.76, 0.15], [7.62, -2.7, 0.6], [7.0, -2.45, 0.08], [7.15, -1.7, 0.2]]),
@@ -96,6 +97,7 @@ function frame(x, y, z) {
   d = smax(d, -span(x, y, z, 0.35, 16.2, -0.78, 0.6, -0.9, 0.9, 0.08), 0.05);   // canal decorativo
   if (x > 15) { d = smax(d, -Math.max(lobulo(y, z) - 0.035, 16.68 - x), 0.02); d = Math.max(d, -cylX(x, y, z, 15, 19, -0.22, 0, 0.42)); }   // alojamiento del lóbulo
   d = Math.max(d, -extrude(P.magCut(x, y), z, 1.09, 0.28));
+  d = Math.max(d, -extrude(P.magAlto(x, y), z, 0.86, 0.1));
   d = Math.max(d, -Math.max(P.back(x, y) - 0.0, -z - 9));                       // hueco del lomo
   d = Math.max(d, -extrude(P.catchL(x, y) - 0.045, az - 1.6, 0.4, 0.01));      // rebaje de retenes
   d = Math.max(d, -span(palX(x, y), y, z, -0.18, 0.18, -1.2, -0.34, -3, 3, 0.05));
@@ -159,7 +161,7 @@ function core(x, y, z) {
   let d = span(x, y, z, 0.55, 5.9, -0.7, 0.1, -0.78, 0.78, 0.12);
   for (let i = 0; i < 5; i++) d = Math.max(d, -span(x, y, z, 1.2 + i * 0.9, 1.65 + i * 0.9, -0.12, 1, -0.5, 0.5, 0.08));
   for (let i = 0; i < 2; i++) d = Math.max(d, -span(x, y, Math.abs(z), 1, 5.5, -0.52 + i * 0.24, -0.42 + i * 0.24, 0.72, 2, 0.02));
-  return d;
+  return smax(d, x - 2.2, 0.06);                                               // termina antes del hueco del cargador, que queda a la vista
 }
 
 /** Frente del gatillo a la altura `y`: positivo por detrás. */

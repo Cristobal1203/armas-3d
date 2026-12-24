@@ -52,7 +52,7 @@ export const M82 = {
   },
   MODOS: { seguro: { nombre: 'Seguro', giro: -0.7 }, semi: { nombre: 'Semi', giro: 0 } }, modo: 'semi',
   TIRO: { semi: { tiros: 1, cadencia: 0.17, ciclo: 0.15, golpe: 3.4 } }, rpm: null, rpmNota: 'Semiautomática: un tiro por pulsación',
-  moviles: ['cerrojo', 'manivela'], tira: ['cerrojo', 'manivela'], recorrido: 16.5, arrastra: { piezas: ['canon', 'freno', 'silenciador'], max: 0.7 }, boca: [145.6, 0, 0], bocaLarga: [171, 0, 0], ventana: [60, 0.6, 2.4], frenoLados: true,
+  moviles: ['cerrojo', 'manivela'], tira: ['cerrojo', 'manivela'], recorrido: 26.3, comprime: { pieza: 'muelle', atras: 6.8, delante: 43.8 }, arrastra: { piezas: ['canon', 'freno', 'silenciador'], max: 0.7 }, boca: [145.6, 0, 0], bocaLarga: [171, 0, 0], ventana: [60, 0.6, 2.4], frenoLados: true,
   equipo: [
     { id: 'visor', nombre: 'Mira', valor: 'visor', opciones: [['visor', 'Telescópica'], ['', 'Sin mira']] },
     { id: 'boca', nombre: 'Boca', valor: 'freno', opciones: [['freno', 'Freno de boca'], ['silenciador', 'Silenciador']] },

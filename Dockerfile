@@ -17,6 +17,9 @@ COPY glock17g6 ./glock17g6
 COPY glock17g5 ./glock17g5
 COPY kimber ./kimber
 COPY luger ./luger
+COPY staccato ./staccato
+COPY m4a1 ./m4a1
+COPY scar ./scar
 RUN npm run build
 
 FROM node:24-alpine

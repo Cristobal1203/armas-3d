@@ -21,7 +21,7 @@ export class Mira {
   }
   /** Altura exacta de lo que se usa para apuntar: el punto del visor montado o las miras de serie. */
   #linea() {
-    let y = OJO.y; for (const id of ['visor', 'aems']) { const p = this.app.parts.get(id); if (!p?.root.visible) continue; for (const m of p.meshes) if (m.material.name === 'reticula') { m.geometry.computeBoundingBox(); m.geometry.boundingBox.getCenter(V).applyMatrix4(m.matrixWorld); this.app.group.worldToLocal(V); y = V.y; } } if (this.telescopio) y = W.mirilla.y * W.E - W.pivote[1]; this.ojo.set(OJO.x, y, 0); this.tubo = W.mirilla && this.ojo.clone().setX(W.mirilla.x * W.E - W.pivote[0]);
+    let y = OJO.y; for (const id of ['visor', 'aems', 'eotech']) { const p = this.app.parts.get(id); if (!p?.root.visible) continue; for (const m of p.meshes) if (m.material.name === 'reticula') { m.geometry.computeBoundingBox(); m.geometry.boundingBox.getCenter(V).applyMatrix4(m.matrixWorld); this.app.group.worldToLocal(V); y = V.y; } } if (this.telescopio) y = W.mirilla.y * W.E - W.pivote[1]; this.ojo.set(OJO.x, y, 0); this.tubo = W.mirilla && this.ojo.clone().setX(W.mirilla.x * W.E - W.pivote[0]);
   }
   /** Lleva puesta la mira telescópica. */
   get telescopio() { return !!W.mirilla && this.app.parts.get(W.mirilla.pieza).root.visible; }
