@@ -38,13 +38,13 @@ class App {
     this.group = m.group; this.group.rotation.order = 'YZX'; this.parts = m.parts; this.piezas = [...m.parts.values()].filter((p) => !p.opcional); this.stage.scene.add(this.group); this.group.position.y = 11;
     for (const p of this.parts.values()) for (const o of p.meshes) if (o.name !== 'resorte') o.geometry.boundsTree ?? o.geometry.computeBoundsTree();
     // Cargador puesto en el arma: cada modelo se monta la primera vez que se usa
-    this.modelo = m.modelo; this.montajes = new Map([[primero, m.serie]]); m.serie.arma = { cargador: this.parts.get('cargador').nodo, base: this.parts.get('base').nodo }; this.cargador = primero; this.recamara = 1; this.#fichaCargador(m.serie.spec); this.equipo = new Equipo(this); this.visor = new Visor(this); this.equipo.calibrar(m.serie.spec);
+    this.modelo = m.modelo; this.montajes = new Map([[primero, m.serie]]); m.serie.arma = { cargador: this.parts.get('cargador').nodo, base: this.parts.get('base').nodo }; this.cargador = primero; this.recamara = W.abierto ? 0 : 1; this.#fichaCargador(m.serie.spec); this.equipo = new Equipo(this); this.visor = new Visor(this); this.equipo.calibrar(m.serie.spec);
     this.physics = await Physics.create(new Map(this.piezas.map((p) => [p.id, p]))); this.puzzle = new Puzzle(this); this.armado = new Armado(this); this.labels = new Labels(this, document.getElementById('etiquetas'));
     // Haz de la linterna, unido a la pieza para que la siga en todos los modos
     const L = this.parts.get('linterna') ?? { half: { x: 0 }, root: this.group }, haz = (this.haz = new THREE.SpotLight(0xfff4dc, 0, 0, 0.42, 0.7, 0)); haz.position.set(L.half.x - 0.1, W.curva ? 0 : -0.55, 0); haz.target.position.set(30, -9, 0); L.root.add(haz, haz.target);
     // Pasador del selector: se desliza de lado a lado, en cualquier modo
     if (W.quitaSelector) { const S = this.parts.get('selector'); this.pasador = new THREE.Group(); S.root.children[0].add(this.pasador); this.pasador.add(S.root.getObjectByName('selector_pasador')); this.pasador.position.z = MODOS[this.modo].lado; } else this.equipo.girar(this.modo);
-    m.serie.poner(m.serie.spec.cap - 1); this.disparo = new Disparo(this); this.manos = new Manos(this); this.mira = new Mira(this); this.coleccion = new Cargadores(this, m.modelo); this.centro = { x: 0, y: 0, z: 0 }; this.equipo.aplicar(0); this.medir();
+    m.serie.poner(m.serie.spec.cap - (W.abierto ? 0 : 1)); this.disparo = new Disparo(this); this.manos = new Manos(this); this.mira = new Mira(this); this.coleccion = new Cargadores(this, m.modelo); this.centro = { x: 0, y: 0, z: 0 }; this.equipo.aplicar(0); this.medir();
     this.ui = new UI(this); this.disparo.vestir(); setSound(this.cfg.sonido); this.sonidos = cargarSonidos(); if (this.cfg.luz) this.stage.aplicarLuz(this.cfg.luz); this.applyQuality(); this.#input();
     this.escenario = new Escenario(this); this.menu(true); this.group.updateMatrixWorld(true); this.stage.calentar(); this.despertar(4000); for (const e of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'change', 'input', 'resize', 'focus']) addEventListener(e, () => this.despertar(), { capture: true, passive: true }); bar.style.width = '100%';
     this.last = performance.now(); this.stage.renderer.setAnimationLoop(() => this.frame()); setTimeout(() => document.getElementById('carga').classList.add('fuera'), 250); setTimeout(() => this.escenario.precargar(), 900);
@@ -151,7 +151,7 @@ class App {
   /** Sale el cartucho de la recámara, disparado o a mano. */
   gastar() { this.recamara = 0; this.ui.balas(); }
   /** Al cerrarse, sube a la recámara el siguiente cartucho del cargador. */
-  alimentar() { if (this.recamara || !this.conCargador || this.montaje.n < 1) return false; this.montaje.gastar(); this.recamara = 1; this.ui.balas(); return true; }
+  alimentar() { if (W.abierto || this.recamara || !this.conCargador || this.montaje.n < 1) return false; this.montaje.gastar(); this.recamara = 1; this.ui.balas(); return true; }
   /** Un cartucho del cargador que se pierde sin llegar a la recámara. */
   perder() { this.montaje.gastar(); this.ui.balas(); }
   /** Acerca (f < 1) o aleja (f > 1) hacia el centro de la vista. */
@@ -171,7 +171,7 @@ class App {
   }
   /** Cambia el modo del selector y desliza su pasador. `mirar` acerca la cámara a la parte trasera. */
   setModo(m, mirar) {
-    if (!MODOS[m]) return; if (W.limites?.[this.equipo.calibre] && !W.limites[this.equipo.calibre].includes(m)) return this.ui.aviso(`En ${W.calibres[this.equipo.calibre]} solo existe la carabina semiautomática.`); if (!this.conSelector) return this.ui.aviso('Pon el selector para cambiar de modo (tecla Z).'); if (m !== this.modo) this.disparo.parar(true); if (m !== this.modo) { this.modo = m; sonido.selector(); this.equipo.girar(m, 0.22); this.parts.get('selector').flash(LATON, 0.5);
+    if (!MODOS[m]) return; if (W.limites?.[this.equipo.calibre] && !W.limites[this.equipo.calibre].includes(m)) return this.ui.aviso(`En ${W.calibres[this.equipo.calibre]} solo existe la carabina semiautomática.`); if (!this.conSelector) return this.ui.aviso('Pon el selector para cambiar de modo (tecla Z).'); if (m !== this.modo) this.disparo.parar(true); if (m !== this.modo) { if (W.abierto && m === 'seguro' && this.tirando && !this.disparo.abierta) this.disparo.quedar(); this.modo = m; sonido.selector(); this.equipo.girar(m, 0.22); this.parts.get('selector').flash(LATON, 0.5);
       if (this.pasador) { const a = this.pasador.position.z, b = MODOS[m].lado; tween(0.3, (t) => (this.pasador.position.z = a + (b - a) * t), { key: 'pasador', easing: ease.back }); } this.ui?.aviso(`Selector: ${MODOS[m].nombre}`); }
     if (mirar && this.mode === 'exhibicion') { this.auto = false; const p = this.parts.get('selector'), d = new THREE.Vector3(...(W.curva ? [-0.15, 0.05, -1] : [-1, 0.3, -0.3])).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.group.rotation.y); this.rig.fly(p.world(), d.toArray(), 13, 0.9); }
     this.ui.refresh();

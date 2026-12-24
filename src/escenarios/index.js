@@ -16,4 +16,6 @@ export const ESCENARIOS = {
   'm4a1': { nombre: 'Polígono nocturno', carga: () => import('./m4a1.js') },
   'scar': { nombre: 'Hangar del desierto', carga: () => import('./scar.js') },
   'beretta93r': { nombre: 'Galería de arcos', carga: () => import('./beretta93r.js') },
+  'colt1911': { nombre: 'Fábrica de Nueva Inglaterra', carga: () => import('./colt1911.js') },
+  'mp40': { nombre: 'Taller de estampación', carga: () => import('./mp40.js') },
 };

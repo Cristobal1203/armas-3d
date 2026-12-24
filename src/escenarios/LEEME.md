@@ -19,6 +19,8 @@ Cada arma tiene su propio sitio, en un archivo independiente que solo se descarg
 | `m4a1.js` | Colt M4A1: polígono militar de noche |
 | `scar.js` | FN SCAR: hangar abierto al desierto |
 | `beretta93r.js` | Beretta 93R: arcos italianos con mármol y terracota |
+| `colt1911.js` | Colt 1911: fábrica de ladrillo con ventanales, tornos y poleas |
+| `mp40.js` | MP40: taller de estampación con prensas y puente grúa. Sin logotipo: no hay uno libre |
 
 ## Cómo funciona
 

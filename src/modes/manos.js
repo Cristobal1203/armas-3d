@@ -17,7 +17,7 @@ export class Manos {
 
   // ---- Corredera y cerrojo ----
   cogerCorredera(p, ndc, punto) {
-    const { app } = this, D = app.disparo; if (D.activo || isActive('cierre')) return false; const x0 = D.abierta ? FIJA : D.fallo ? W.recorrido * D.fallo.d : 0;
+    const { app } = this, D = app.disparo; if (D.activo || isActive('cierre') || (W.abierto && app.tiro === 'seguro')) return false; const x0 = D.abierta ? FIJA : D.fallo ? W.recorrido * D.fallo.d : 0;
     this.tiron = { p, o: punto.clone(), dir: this.#mundo(new THREE.Vector3(-1, 0, 0)), d: x0, x0, abierta: !!D.abierta, movida: false, topo: !!D.abierta, max: x0, v: 0, t: performance.now() }; const a = this.#enEje(ndc, punto, this.tiron.dir); this.tiron.a0 = a ?? 0; return true;
   }
   tirar(ndc) {
@@ -27,13 +27,13 @@ export class Manos {
   /** Al llegar atrás sale el cartucho que hubiera, como al vaciar la recámara a mano. */
   #abrir(T) { const { app } = this; if (app.disparo.fallo) { T.expulso = true; app.disparo.despejar(); return; } if (T.abierta || T.expulso || !app.recamara) return; T.expulso = true; app.disparo.expulsar(true); app.gastar(); }
   soltarCorredera() {
-    const { app } = this, T = this.tiron, D = app.disparo; this.tiron = null; if (!T.movida) return false; if (D.fallo) { const a = T.d, b = W.recorrido * D.fallo.d; if (Math.abs(a - b) > 0.1) sonido.traba(); tween(0.07, (t) => D.correr(a + (b - a) * t, true), { key: 'cierre', onDone: () => { D.correr(0, true); D.correr(b); } }); return true; } const vacio = app.conCargador && !app.balas; if (vacio && T.topo) { D.quedar(); if (D.resuelto) D.resuelto = false; else app.ui.aviso('Se queda abierta: el cargador está vacío.'); return true; }
+    const { app } = this, T = this.tiron, D = app.disparo; this.tiron = null; if (!T.movida) return false; if (D.fallo) { const a = T.d, b = W.recorrido * D.fallo.d; if (Math.abs(a - b) > 0.1) sonido.traba(); tween(0.07, (t) => D.correr(a + (b - a) * t, true), { key: 'cierre', onDone: () => { D.correr(0, true); D.correr(b); } }); return true; } if (W.abierto && (T.abierta ? T.d > W.recorrido * 0.5 : T.topo)) { D.quedar(); app.ui.aviso(D.resuelto ? 'Despejada y montada: ya puedes disparar.' : app.balas ? 'Montada: al apretar el gatillo, el cerrojo avanza y dispara.' : 'Montada, pero sin cartuchos. Recarga con la tecla C.'); D.resuelto = false; return true; } const vacio = !W.abierto && app.conCargador && !app.balas; if (vacio && T.topo) { D.quedar(); if (D.resuelto) D.resuelto = false; else app.ui.aviso('Se queda abierta: el cargador está vacío.'); return true; }
     if (T.abierta || D.abierta) this.reten(0); D.abierta = false; if (T.topo || T.abierta) D.subir(); const d0 = T.d, k = d0 / W.recorrido, dur = 0.03 + 0.06 * k; if (k > 0.03) sonido.adelante(0.35 + 0.65 * k, dur); tween(dur, (t) => D.correr(d0 * (1 - t), true), { key: 'cierre', easing: (t) => t * t, onDone: () => { D.correr(0, true); D.giro.v -= 0.7 * k; app.montaje.vivo.sacudir(5 * k); } });
     if (D.resuelto) D.resuelto = false; else if (T.expulso) app.ui.aviso(app.recamara ? 'Has sacado un cartucho y ha subido el siguiente.' : 'Has sacado el cartucho de la recámara: ha quedado vacía.'); app.ui.refresh(); return true;
   }
   /** Con el teclado: suelta la corredera si está abierta; si no, tira de ella y la deja volver. */
   montar() {
-    const { app } = this, D = app.disparo; if (!app.tirando || this.ocupado || D.activo || isActive('cierre')) return; if (D.abierta) { D.cerrar(); if (!app.balas) app.ui.aviso('Cerrada con la recámara vacía. Recarga con la tecla C.'); return app.ui.refresh(); } app.select(null);
+    const { app } = this, D = app.disparo; if (!app.tirando || this.ocupado || D.activo || isActive('cierre')) return; if (W.abierto && D.abierta && app.tiro === 'seguro') return app.ui.aviso('Está en «Seguro»: la palanca está en su muesca. Cambia de modo con la tecla X.'); if (W.abierto && D.abierta && app.balas) return app.ui.aviso('Ya está montada: al apretar el gatillo, el cerrojo avanza y dispara.'); if (D.abierta) { D.cerrar(); if (!app.balas) app.ui.aviso('Cerrada con la recámara vacía. Recarga con la tecla C.'); return app.ui.refresh(); } app.select(null);
     const R = W.recorrido, x0 = D.fallo ? R * D.fallo.d : 0, T = (this.tiron = { d: x0, max: 0, movida: true, abierta: false }); for (const q of D.tira) cancel(`p:${q.id}`); sonido.atras(); tween(0.2, (k) => { T.d = x0 + (R - x0) * k; D.correr(T.d, true); }, { key: 'tiron', easing: ease.inOut, onDone: () => { sonido.tope(); T.topo = true; this.#abrir(T); D.subir(); tween(0.07, () => {}, { key: 'tiron', onDone: () => { this.tiron = T; this.soltarCorredera(); } }); } });
   }
 
@@ -84,7 +84,7 @@ export class Manos {
     app.ui.refresh(); return true;
   }
   /** Qué falta para disparar tras meter un cargador a mano. */
-  #recamara() { const { app } = this, c = W.corre === 'cerrojo'; return app.recamara ? ' Queda uno más en la recámara.' : !app.montaje.n ? '' : app.disparo.abierta ? ` Suelta ${c ? 'el cerrojo' : 'la corredera'}: ${[...app.parts.keys()].some((k) => /^reten/.test(k)) ? 'pulsa el retén, ' : ''}tira hacia atrás o usa la tecla B.` : ` Tira ${c ? 'del cerrojo' : 'de la corredera'} para cargar (tecla B).`; }
+  #recamara() { const { app } = this, c = W.corre === 'cerrojo'; return app.recamara ? ' Queda uno más en la recámara.' : !app.montaje.n ? '' : W.abierto && app.disparo.abierta ? ' Lista para disparar.' : app.disparo.abierta ? ` Suelta ${c ? 'el cerrojo' : 'la corredera'}: ${[...app.parts.keys()].some((k) => /^reten/.test(k)) ? 'pulsa el retén, ' : ''}tira hacia atrás o usa la tecla B.` : ` Tira ${c ? 'del cerrojo' : 'de la corredera'} para cargar (tecla B).`; }
   #metido() { this.#ponMag(0); for (const p of this.P) p.flash(LATON, 0.5); const D = this.app.disparo; D.giro.v += 1.3; D.lado.v += 0.5; this.app.montaje.vivo.sacudir(9); }
 
   /** Deja una copia del cargador en el aire: cae, bota, rueda y desaparece. */

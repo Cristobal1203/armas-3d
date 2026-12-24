@@ -11,6 +11,8 @@ import { abrirAlma } from '../core/alma.js';
 export const TIRO = W.TIRO;
 /** Dónde queda enganchada tras el último cartucho: un poco antes del tope. */
 export const FIJA = W.recorrido * 0.94;
+/** Armas de cerrojo abierto: esperan con el cerrojo atrás y el cartucho no entra hasta apretar el gatillo. `ABIERTO`: punto del ciclo en que llega atrás. */
+const ABIERTO = !!W.abierto, MITAD = 0.5;
 /** Fallos de tiro del juego: `d` es la parte del recorrido en la que se queda atascada; `peso`, lo frecuente que es. */
 export const FALLOS = {
   percusion: { nombre: 'Cartucho fallido', d: 0, peso: 0.36, aviso: 'Cartucho fallido: ha sonado el golpe, pero no dispara. Tira hacia atrás para sacarlo (tecla B).' },
@@ -74,7 +76,7 @@ export class Disparo {
   }
   /** Vainas y cartuchos sueltos con la forma del calibre puesto. */
   vestir() {
-    const { calibre: c, municion } = this.app.equipo, k = `${c}|${REAL ? municion.id : municion.tipo}`; if (!W.vainaReal || k === this.traje) return; this.traje = k; const p = perfiles(c, municion.tipo), v = p.vaina, sube = -(v[0][1] + v.at(-1)[1]) / 2, [q, b] = v.at(-1), viejas = [this.vainas.geometry, this.balas.geometry];
+    const { calibre: c, municion } = this.app.equipo, k = `${c}|${REAL ? municion.id : municion.tipo}`; if (!W.vainaReal || k === this.traje) return; this.traje = k; const p = perfiles(c, municion.tipo, municion), v = p.vaina, sube = -(v[0][1] + v.at(-1)[1]) / 2, [q, b] = v.at(-1), viejas = [this.vainas.geometry, this.balas.geometry];
     const torno = (l) => new THREE.LatheGeometry(l.map(([r, y]) => new THREE.Vector2(r, y + sube)), 24); this.boquilla.scale.setScalar(CARTUCHOS[c].r * W.E * 1.12); const R = REAL && vestido(c, municion); if (R) { const mueve = (g) => g.translate(0, sube, 0); this.vainas.geometry = mueve(vacia(R.vaina, q, b, v[0][1] + 0.35)); this.balas.geometry = mueve(R.bala.clone()); for (const [o, m] of [[this.vainas, R.mv], [this.balas, R.mb]]) { o.material = m; } for (const g of [...this.trabados, this.sube, this.saca]) { g.children[0].material = R.mv; g.children[1].material = R.mb; } } else this.vainas.geometry = torno([...v, [q, b - 0.05], [q, v[0][1] + 0.6 * W.CULOTE], [0, v[0][1] + 0.6 * W.CULOTE]]); if (!R) this.balas.geometry = torno(p.bala); for (const g of viejas) g.dispose();
     for (const g of [...this.trabados, this.sube, this.saca]) { g.children[0].geometry = this.vainas.geometry; g.children[1].geometry = this.balas.geometry; } this.alza = Math.max(0, CARTUCHOS[c].r * W.E - 0.37);
   }
@@ -91,6 +93,7 @@ export class Disparo {
     const a = this.app; if (!a.tirando || this.pulsado || a.manos.ocupado) return; this.pulsado = true; if (a.sel) a.select(null);
     if (a.tiro === 'seguro') { sonido.gatillo(); return a.ui.aviso('Está en «Seguro». Cambia de modo con la tecla X.'); }
     if (this.fallo) { this.pendientes = 0; sonido.gatillo(); return a.ui.aviso(FALLOS[this.fallo.tipo].aviso, 6000); }
+    if (ABIERTO) return this.#avanzar();
     const nada = (t) => {
       this.pendientes = 0; if (!this.martillo) { sonido.vacio(); return a.ui.aviso(t); }
       if (a.recamara || this.abierta) { sonido.gatillo(); return a.ui.aviso(t); } // no hay caída: el martillo sigue atrás
@@ -103,12 +106,28 @@ export class Disparo {
     if (this.martillo && !this.armado && !this.pendientes) { sonido.gatillo(); return a.ui.aviso(`El martillo está abajo: échalo atrás con el ratón o la tecla K, o tira de la corredera.`); }
     if (!this.pendientes) { sonido.gatillo(); this.pendientes = TIRO[a.tiro].tiros; this.serie = 0; this.espera = Math.max(0, this.espera); }
   }
+  /** Cerrojo abierto: el gatillo lo suelta, y avanza empujando un cartucho si lo hay. */
+  #avanzar() {
+    const a = this.app; if (!this.abierta) { sonido.gatillo(); return a.ui.aviso('El cerrojo está delante: tira de la palanca hacia atrás para montarla (tecla B).'); }
+    if (a.balas < 1) { this.cerrar(); return a.ui.aviso(a.conCargador ? 'Cargador vacío: el cerrojo se ha cerrado sin disparar. Recarga con la tecla C.' : 'Sin cargador: el cerrojo se ha cerrado sin disparar. Pon uno con la tecla V.'); }
+    cancel('cierre'); sonido.gatillo(); this.abierta = false; this.pendientes = TIRO[a.tiro].tiros; this.serie = 0; this.ciclo = TIRO[a.tiro].ciclo; this.t = MITAD; this.espera = this.ciclo * (1 - MITAD); this.va = this.mitad = this.expulsada = this.subiendo = true;
+  }
+  /** Vaivén a cerrojo abierto: atrás, y otra vez delante solo si hay que seguir. */
+  #cicloAbierto(h) {
+    const { app } = this, R = W.recorrido; this.t += h / this.ciclo; const t = Math.min(this.t, 1), s = t < 0.42 ? ease.out(t / 0.42) : t < MITAD ? 1 : 1 - ((t - MITAD) / (1 - MITAD)) ** 1.5;
+    if (t > 0.26 && !this.expulsada) { this.expulsada = true; this.expulsar(); }
+    if (t >= MITAD && !this.mitad) {
+      this.mitad = true; if (!this.falla) { if (this.pendientes > 0 && app.balas > 0) this.va = this.subiendo = true; else if (this.pulsado && app.balas < 1) this.cae = true; else { this.t = -1; this.abierta = true; this.correr(FIJA); sonido.reten(); return app.ui.refresh(); } }
+    }
+    if (this.falla && t > MITAD && s <= FALLOS[this.falla].d) { const f = this.falla; this.falla = null; this.t = -1; return this.#atascar(f); }
+    this.correr(t < 1 ? R * s : 0); if (t < 1) return; this.t = -1; if (this.cae) { this.cae = false; sonido.adelante(0.8); app.ui.aviso('Cargador vacío: el cerrojo se queda delante. Recarga (tecla C) y vuelve a montarla (tecla B).', 5000); app.ui.refresh(); }
+  }
   /** La ráfaga termina lo empezado; en automático se detiene al soltar, tras un tiro como mínimo. */
-  soltar() { if (!this.pulsado) return; this.pulsado = false; if (this.pendientes === Infinity) this.pendientes = this.hecho ? 0 : 1; this.hecho = false; if (this.app.tiro === 'semi' && !this.fallo) sonido.rearme(); }
+  soltar() { if (!this.pulsado) return; this.pulsado = false; if (this.pendientes === Infinity) this.pendientes = this.hecho && !this.va ? 0 : 1; this.hecho = false; if (this.app.tiro === 'semi' && !this.fallo) sonido.rearme(); }
   /** Corta el efecto y deja las piezas en su sitio exacto. */
   parar(conserva = false) {
     if (conserva && (this.abierta || this.fallo)) { this.pulsado = this.hecho = false; this.pendientes = 0; return; } // cambiar de modo no arregla un atasco
-    this.limpiar(); if (this.abierta) this.cerrar(0); if (!this.activo && !this.dedo && !this.giro.x) return; this.pulsado = this.hecho = false; this.pendientes = 0; this.espera = 0; this.ultima = this.sigue = false;
+    this.limpiar(); if (this.abierta) this.cerrar(0); if (!this.activo && !this.dedo && !this.giro.x) return; this.pulsado = this.hecho = false; this.pendientes = 0; this.espera = 0; this.ultima = this.sigue = this.va = this.cae = false;
     if (this.t >= 0) { this.t = -1; this.correr(0); } this.temblor = 0; if (this.dedo) { this.dedo = 0; this.#dedo(); }
     this.giro.x = this.giro.v = this.atras.x = this.atras.v = this.lado.x = this.lado.v = 0;
   }
@@ -186,7 +205,7 @@ export class Disparo {
   probarSeguro() { const g = this.gatillo; if (!this.lengua || this.dedo || isActive('mando:gatillo')) return; sonido.traba(0.4); tween(0.34, (k) => (g.root.rotation.z = -0.014 * Math.min(1, Math.sin(k * Math.PI) * 1.6)), { key: 'mando:gatillo', easing: (t) => t, onDone: () => (g.root.rotation.z = 0) }); this.app.ui.aviso('Bloqueado: sin pulsar la lengüeta central, el gatillo no se mueve.'); }
 
   /** Se pulsa el retén, que hace clic; un instante después corre hacia delante y golpea al cerrarse. */
-  cerrar(dur = 0.075) { if (!this.abierta) return; this.abierta = false; cancel('cierre'); this.subir(); this.app.manos?.reten(0, dur); if (!dur) return this.correr(0); const c0 = this.corrida, clic = 0.05; sonido.reten(0, 0.95); sonido.adelante(1, clic + dur); this.app.ui.refresh(); tween(dur, (k) => this.correr(c0 * (1 - k)), { key: 'cierre', delay: clic, easing: (t) => t * t, onDone: () => { this.correr(0); this.giro.v -= 0.7; this.atras.v -= 2; this.app.montaje.vivo.sacudir(4); } }); }
+  cerrar(dur = 0.075) { if (!this.abierta) return; this.abierta = false; if (ABIERTO && this.app.modo === 'seguro') this.app.setModo('auto'); cancel('cierre'); this.subir(); this.app.manos?.reten(0, dur); if (!dur) return this.correr(0); const c0 = this.corrida, clic = 0.05; sonido.reten(0, 0.95); sonido.adelante(1, clic + dur); this.app.ui.refresh(); tween(dur, (k) => this.correr(c0 * (1 - k)), { key: 'cierre', delay: clic, easing: (t) => t * t, onDone: () => { this.correr(0); this.giro.v -= 0.7; this.atras.v -= 2; this.app.montaje.vivo.sacudir(4); } }); }
 
   #listo() { return !isActive('grupo') && !isActive('cierre') && !this.app.manos.ocupado && ![...this.app.parts.keys()].some((id) => isActive(`p:${id}`)); }
   /** Primero se hunde la lengüeta del seguro, si la tiene; después retrocede el gatillo. */
@@ -199,8 +218,8 @@ export class Disparo {
   }
 
   #tiro(retraso) {
-    const falla = this.#sorteo(); if (this.martillo) { this.armado = true; this.soltarMartillo(); } if (falla === 'percusion') return this.#atascar(falla);
-    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas) { this.pendientes = 0; this.ultima = true; /* también sin cargador: en el juego se queda atrás */ if (!app.conCargador) app.ui.aviso(`Era el cartucho de la recámara: ${CERROJO ? 'el cerrojo' : 'la corredera'} queda atrás. Pon un cargador (tecla V) y ${CERROJO ? 'suéltalo' : 'suéltala'} con la tecla B.`); } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
+    const falla = this.#sorteo(); if (ABIERTO) { this.app.perder(); this.t = -1; this.va = this.mitad = false; this.correr(0); } if (this.martillo) { this.armado = true; this.soltarMartillo(); } if (falla === 'percusion') return this.#atascar(falla);
+    const { app } = this, k = TIRO[app.tiro], m = app.equipo.municion, g = k.golpe * m.golpe * (app.equipo.silenciado ? 0.82 : 1); this.t = Math.min(0.3, retraso / k.ciclo); this.ciclo = k.ciclo; this.expulsada = false; this.hecho = true; this.total++; this.serie++; this.pendientes--; app.gastar(); this.sigue = !falla && app.alimentar(); if (!app.balas && ABIERTO) this.pendientes = 0; else if (!app.balas) { this.pendientes = 0; this.ultima = true; /* también sin cargador: en el juego se queda atrás */ if (!app.conCargador) app.ui.aviso(`Era el cartucho de la recámara: ${CERROJO ? 'el cerrojo' : 'la corredera'} queda atrás. Pon un cargador (tecla V) y ${CERROJO ? 'suéltalo' : 'suéltala'} con la tecla B.`); } if (falla) { this.falla = falla; this.pendientes = 0; this.ultima = false; this.expulsada = falla === 'chimenea'; }
     const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; if (!calma) { this.giro.v += g * (0.92 + Math.random() * 0.16); this.atras.v += g * 4.5; this.lado.v += (Math.random() - 0.4) * g * 0.3; this.temblor = m.golpe > 0.5 ? 1 : 0.35; }
     this.calor = Math.min(1, this.calor + 0.12); const sil = app.equipo.silenciado;
     if (app.cfg.destello && !calma && !sil) { this.brillo = m.golpe > 0.5 ? 1 : 0.4; this.fuego.material.rotation = Math.random() * 6.3; this.tam = (2.6 + Math.random() ** 2 * 4) * (m.golpe > 0.5 ? 1 : 0.5); /* cada fogonazo es distinto; la mayoría, pequeños */ }
@@ -236,7 +255,11 @@ export class Disparo {
     const h = Math.min(dt, 0.05), { app } = this; this.ahora += dt; this.espera -= dt;
     // Los tiros caen a su hora exacta aunque el fotograma llegue tarde: así la cadencia no depende de la pantalla
     if (this.pendientes > 0 && app.tirando && this.#listo()) { let n = 0; while (this.pendientes > 0 && this.espera <= 0 && n++ < 4) { if (this.t >= 0 && !this.expulsada) { this.expulsada = true; this.expulsar(); } const late = this.serie ? Math.min(-this.espera, 0.1) : 0; this.#tiro(late); const paso = TIRO[app.tiro].cadencia * (0.985 + Math.random() * 0.03); this.espera = (this.serie > 1 || late ? this.espera : 0) + paso; } } else if (this.espera < 0) this.espera = 0;
-    if (this.t >= 0) {
+    if (ABIERTO) { // al volver a exhibición o a primera persona aparece montada; en los demás modos, cerrada
+      const v = app.tirando && !isActive('p:cerrojo'); if (v && !this.lista) { this.lista = true; if (!this.fallo) this.abierta = true; } else if (!app.tirando && this.lista) { this.lista = false; this.cerrar(0); }
+      if (this.abierta && !isActive('cierre') && !app.manos.tiron && this.corrida !== FIJA) this.correr(FIJA);
+    }
+    if (this.t >= 0 && ABIERTO) this.#cicloAbierto(h); else if (this.t >= 0) {
       this.t += h / this.ciclo; const t = Math.min(this.t, 1), s = t < 0.35 ? ease.out(t / 0.35) : t < 0.45 ? 1 : 1 - ((t - 0.45) / 0.55) ** 2;
       if (t > 0.3 && !this.expulsada) { this.expulsada = true; this.expulsar(); }
       if (this.sigue && t >= 0.4) { this.sigue = false; this.subiendo = true; }
@@ -267,7 +290,7 @@ export class Disparo {
     if (hay || this.chispas.visible) P.needsUpdate = C.needsUpdate = true; this.chispas.visible = hay;
   }
   /** Vaina pequeña, sonido más agudo. */
-  get #tono() { return { '22lr': 1.35, '40sw': 0.88, '57': 1.12, '50bmg': 0.6, '416': 0.62 }[this.app.equipo.calibre] ?? 1; }
+  get #tono() { return { '22lr': 1.35, '40sw': 0.88, '45acp': 0.84, '57': 1.12, '50bmg': 0.6, '416': 0.62 }[this.app.equipo.calibre] ?? 1; }
   #caida(dt) {
     let hay = false, suenan = 0; if (!this.app.tirando) for (const c of this.capsulas) c.vida = Math.min(c.vida, 0.4);
     this.capsulas.forEach((c, i) => {

@@ -21,6 +21,8 @@ COPY staccato ./staccato
 COPY m4a1 ./m4a1
 COPY scar ./scar
 COPY beretta93r ./beretta93r
+COPY colt1911 ./colt1911
+COPY mp40 ./mp40
 RUN npm run build
 
 FROM node:24-alpine

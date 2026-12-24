@@ -59,3 +59,9 @@ Las formas y los colores salen de tus fotos.
 - `modelado`: código que genera el modelo (`npm run recursos:scar` desde la carpeta del proyecto)
 - `recursos`: modelo 3D, sonidos y portada
 - `referencias`: tus fotos
+
+## Cartuchos
+
+Vaina con las medidas publicadas (planos C.I.P.): reborde, ranura, cuerpo, hombro, cuello y largo. Están en `FINAS`, en `src/data/curvo.js`. Cada carga tiene en `datos/arma.js` su `bala`: largo total, largo de la ojiva y diámetro de la punta, en milímetros. El dibujo (marcas del culote, fulminante, moleteado y recocido) está en `src/core/cartucho.js`.
+
+La .300 de 125 gr mide 53,3 mm según la hoja de datos del fabricante. Aproximado, a partir de fotos: los demás largos por carga, la forma de cada ojiva y las marcas del culote.

@@ -65,6 +65,10 @@ ARMAS.m4a1 = { boton: [['s1911', 40.2, 0.1], ['g19', 26.94, 0.1]], atras: [['evo
 ARMAS.staccato = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.85], ['g17b', 19.15, 0.6, 0.35], ['c45a', 1.53, 0.085, 0.45], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
 // Beretta 93R: disparo, martillo y recarga de Beretta de 9 mm reales; el resto del manejo, de 1911
 ARMAS.beretta93r = { ...M1911, meter: [['berr', 4.58, 0.26], ['berr', 5.31, 0.13]], adelante: [['berr', 6.41, 0.42]], martillo: [['berh', 0.07, 0.11]], disparo_9mm: [[['berd', 0.2, 0.85, 1], ['ppqa', 1.07, 0.5, 0.35]]], disparo_9mm_auto: [[['berd', 0.2, 0.2, 1], ['ppqa', 1.07, 0.12, 0.4]]] };
+// Colt 1911: manejo y disparo de 1911 reales del .45
+ARMAS.colt1911 = { ...M1911, disparo_45acp: [[['c45a', 1.53, 0.95, 1], ['c45b', 0.93, 0.5, 0.45]]] };
+// MP40: sin grabaciones libres verificadas; disparo de otro subfusil de 9 mm a cerrojo abierto (Carl Gustav M45) y manejo de armas parecidas
+ARMAS.mp40 = { boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]], reten: [['s1911', 391.44, 0.07]], disparo_9mm: [[['m45a', 2.24, 0.75, 1]]], disparo_9mm_auto: [[['m45a', 2.24, 0.3, 1]]] };
 /** Un trozo que empieza 2 ms antes del primer golpe, sin graves de manipulación y con final suave. */
 function trozo([n, t, dur], disparo) {
   const x = graba(n), a = Math.max(0, Math.round(t * SR)), len = Math.round((dur + 0.03) * SR), s = new Float32Array(len), k = Math.exp((-2 * Math.PI * (disparo ? 35 : 110)) / SR); let y = 0, u = x[a] ?? 0, p = 0;

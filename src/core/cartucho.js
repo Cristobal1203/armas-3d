@@ -21,12 +21,49 @@ function culote({ culote: [arriba = '', abajo = ''] = [], cruz, sello }) {
 }
 /** Lo pintado y el plástico no brillan como el metal: una textura de dos valores lo separa sin otro material. */
 let mate; const metalico = () => { if (!mate) { mate = new THREE.DataTexture(new Uint8Array([255, 70, 255, 255, 255, 150, 0, 255]), 2, 1); mate.needsUpdate = true; } return mate; };
+/** Fusil: a la izquierda el culote grabado; a la derecha, el costado con las vetas del estirado y alguna mancha. */
+function chapa(b, F) {
+  const N = 512, c = document.createElement('canvas'); c.width = 2 * N; c.height = N; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 2 * N, N); const t = culote({ ...b, sello: null }).image; g.drawImage(t, 0, 0);
+  g.save(); g.translate(N / 2, N / 2); const aro = (r, w, s) => { g.strokeStyle = s; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }, p = F * 0.46 * N; if (b.sello) aro(p + 4, 11, b.sello); if (b.cruz || b.engaste) { aro(p + 21, 5, 'rgba(70,50,20,.75)'); aro(p + 26, 3, 'rgba(255,255,255,.9)'); }
+  g.globalAlpha = 0.1; for (let i = 0; i < 26; i++) aro(p + 14 + azar(i) * (0.45 * N - p - 16), 0.8, i % 3 ? '#6b4e22' : '#fff'); g.restore();
+  g.save(); g.beginPath(); g.rect(N, 0, N, N); g.clip(); for (let i = 0; i < 240; i++) { const x = N + azar(i) * N, y = azar(i + 300) * N, l = 40 + azar(i + 600) * 260; g.fillStyle = i % 2 ? 'rgba(90,62,24,.03)' : 'rgba(255,255,255,.35)'; g.fillRect(x, y, 0.6 + azar(i + 900) * 1.6, l); }
+  for (let i = 0; i < 22; i++) { const x = N + azar(i + 40) * N, y = azar(i + 80) * N, r = 12 + azar(i + 120) * 46, d = g.createRadialGradient(x, y, 0, x, y, r); d.addColorStop(0, 'rgba(122,84,40,.10)'); d.addColorStop(1, 'rgba(122,84,40,0)'); g.fillStyle = d; g.fillRect(x - r, y - r, 2 * r, 2 * r); } g.restore();
+  const o = new THREE.CanvasTexture(c); o.colorSpace = THREE.SRGBColorSpace; o.anisotropy = 8; return o;
+}
+const azar = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+/** Vaina y bala de fusil, con sus medidas publicadas y los detalles de cada carga. */
+function vestidoFusil(cal, b) {
+  const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo, b), { base, lado, F, hombro, largo } = p.fina, y0 = p.vaina[5][1], boca = p.vaina.at(-1)[1], punta = Math.max(...p.bala.map(([, y]) => y)), c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
+  const lb = cantos(base, 0.004), ll = denso(cantos(lado, 0.004), 0.22), lv = [...lb, ...ll], K = 56, G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), K), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, n = lv.length;
+  for (let i = 0; i < P.count; i++) {
+    const j = i % n, [R, y] = lv[j], g = Math.floor(i / n) / K, th = g * 2 * Math.PI; c.copy(LATON);
+    if (j < lb.length) { if (R < F - 0.002) c.copy(fulm); else if (R < F + 0.005) c.copy(OSCURO); const f = R > 1e-6 ? Math.min(0.46, (R / r) * 0.46) / R : 0; uv.setXY(i, 0.25 + P.getZ(i) * f * 0.5, 0.5 - P.getX(i) * f); }
+    else {
+      if (b.recocido) { const w = 0.05 * Math.sin(th * 2 + 1) + 0.03 * Math.sin(th * 5), t = S(hombro - 0.62 + w, hombro - 0.12 + w, y), a = Math.exp(-(((y - hombro + 0.42 - w) / 0.13) ** 2)); c.lerp(RECOCIDO, 0.55 * t).lerp(AZULADO, 0.4 * a); }
+      if (y > y0 + 0.1 && y < y0 + 0.3 && R < r - 0.012) c.multiplyScalar(0.6); if (y > boca - 0.004) c.multiplyScalar(0.8); uv.setXY(i, 0.51 + 0.48 * g, 0.02 + (0.96 * (y - y0)) / largo);
+    }
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  G.setAttribute('color', new THREE.BufferAttribute(col, 3)); const mapa = chapa(b, F / r), mv = new THREE.MeshStandardMaterial({ name: 'laton_real', vertexColors: true, metalness: 1, roughness: 0.29, map: mapa, bumpMap: mapa, bumpScale: 0.7, side: THREE.DoubleSide });
+  // ---- Bala: moleteado junto a la boca, punta pintada o de plástico ----
+  const corte = b.punta ? punta - (b.largoPunta ?? 0.42) : Infinity, moleta = b.tipo === 'fmj', fijo = (y) => Math.exp(-(((y - boca - 0.024) / 0.044) ** 4)); let l = denso(cantos(p.bala, 0.003), 0.09);
+  if (moleta) l = [...l.filter(([, y]) => y <= boca - 0.01), ...[0, 0.014, 0.03, 0.046, 0.058, 0.068, 0.078].map((e) => [p.bala[0][0], boca + e]), ...l.filter(([, y]) => y > boca + 0.09)];
+  if (b.punta) { const i = l.findIndex(([, y]) => y > corte); if (i > 0) { const [a, d] = [l[i - 1], l[i]], t = (corte - a[1]) / (d[1] - a[1]), x = a[0] + (d[0] - a[0]) * t, e = b.tipo === 'pico' ? 0.006 : 0; l.splice(i, 0, [x, corte - 0.002], [x - e, corte + 0.001]); } }
+  const J = 64, m = l.length, B = new THREE.LatheGeometry(l.map(([a, y]) => new THREE.Vector2(Math.max(0, a - (moleta ? 0.011 * fijo(y) : 0)), y)), J), cb = new Float32Array(B.attributes.position.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), cima = l.reduce((k, [, y], i) => (y > l[k][1] ? i : k), 0);
+  for (let i = 0; i < cb.length / 3; i++) {
+    const j = i % m, y = l[j][1], g = Math.floor(i / m), pinta = y > corte; c.copy(pinta ? tinta : COBRE); if (moleta) { const f = fijo(y); c.multiplyScalar(1 - f * (g % 2 ? 0.42 : 0.05)); }
+    if (b.tipo === 'hp' && j > cima + 2) c.copy(OSCURO); if (y < boca + 0.006) c.multiplyScalar(0.6); if (!pinta && y > corte - 0.006) c.multiplyScalar(0.5); cb.set([c.r, c.g, c.b], i * 3); ub.setXY(i, pinta ? 0.75 : 0.25, 0.5);
+  }
+  B.setAttribute('color', new THREE.BufferAttribute(cb, 3)); const q = metalico();
+  return { vaina: G, bala: B, mv, mb: new THREE.MeshStandardMaterial({ name: 'cobre_real', vertexColors: true, metalness: 1, roughness: 0.9, metalnessMap: q, roughnessMap: q, side: THREE.DoubleSide }) };
+}
 const hechos = new Map();
 /** Vaina y bala, sin girar (eje Y, base abajo), con su material. */
 export function vestido(cal, b) {
-  const k = `${cal}|${b.id}`; if (hechos.has(k)) return hechos.get(k);
+  const k = `${cal}|${b.id}`; if (hechos.has(k)) return hechos.get(k); if (b.bala) { const o = vestidoFusil(cal, b); hechos.set(k, o); return o; }
   const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo), base = p.vaina[0][1], [q, boca] = p.vaina.at(-1), punta = Math.max(...p.bala.map(([, y]) => y)), fusil = b.recocido, pr = r * 0.42;
-  if (cal === '9mm' && b.tipo === 'fmj') { const l = punta - boca; p.bala = [[0.451, boca - 0.03], ...Array.from({ length: 23 }, (_, i) => { const t = 0.18 + (0.82 * i) / 22; return [0.451 * Math.sqrt(Math.max(0, 1 - ((t - 0.18) / 0.82) ** 2.3)), boca + l * t]; })]; }
+  const PIST = cal === '9mm' || cal === '45acp', qb = cal === '45acp' ? 0.574 : 0.451;
+  if (PIST && b.tipo === 'fmj') { const l = punta - boca; p.bala = [[qb, boca - 0.03], ...Array.from({ length: 23 }, (_, i) => { const t = 0.18 + (0.82 * i) / 22; return [qb * Math.sqrt(Math.max(0, 1 - ((t - 0.18) / 0.82) ** 2.3)), boca + l * t]; })]; }
   // ---- Vaina ----
   const lv = denso(cantos(p.vaina), 0.12), G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), 48), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, c = new THREE.Color(), hombro = fusil ? p.vaina.at(-4)[1] : 0, fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
   for (let i = 0; i < P.count; i++) {
@@ -35,7 +72,7 @@ export function vestido(cal, b) {
     else if (fusil) { const t = S(hombro - 0.75, hombro - 0.1, y), a = Math.exp(-(((y - hombro + 0.55) / 0.16) ** 2)); c.lerp(RECOCIDO, 0.8 * t).lerp(AZULADO, 0.55 * a); }
     if (!enBase && y < base + 0.27 * (r / 0.49) && R < r - 0.02) c.multiplyScalar(0.62);        // fondo de la ranura del extractor
     if (y > boca - 0.012) c.multiplyScalar(0.55); col.set([c.r, c.g, c.b], i * 3);
-    const f = R > 1e-6 ? (enBase ? Math.min(0.46, (R / r) * 0.46) : 0.495) / R : 0; uv.setXY(i, 0.5 + z * f, 0.5 + x * f);
+    const f = R > 1e-6 ? (enBase ? Math.min(0.46, (R / r) * 0.46) : 0.495) / R : 0; uv.setXY(i, 0.5 + z * f, 0.5 - x * f);
   }
   G.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const mv = new THREE.MeshStandardMaterial({ name: 'laton_real', vertexColors: true, metalness: 1, roughness: 0.25, map: culote(b), side: THREE.DoubleSide });
@@ -46,8 +83,8 @@ export function vestido(cal, b) {
   for (let i = 0; i < Q.count; i++) {
     const y = Q.getY(i), x = Q.getX(i), z = Q.getZ(i), R = Math.hypot(x, z), pinta = b.punta && y > corte; c.copy(pinta ? tinta : COBRE);
     if (moleta && Math.abs(y - boca - 0.035) < 0.02) c.multiplyScalar(0.6 + 0.18 * Math.sign(Math.sin(Math.atan2(z, x) * 24)));
-    if (hueca && R < filo - 0.006 && y < punta + 0.001 && i % lb.length > lb.length * 0.5) c.copy(cal === '9mm' ? PLOMO : OSCURO).multiplyScalar(0.4 + 0.6 * S(punta - largo * 0.3, punta, y));
-    if (hueca && cal === '9mm' && y > punta - largo * 0.42 && Math.abs(Math.sin(Math.atan2(z, x) * 3)) < 0.12) c.multiplyScalar(0.45);       // cortes de la camisa
+    if (hueca && R < filo - 0.006 && y < punta + 0.001 && i % lb.length > lb.length * 0.5) c.copy(PIST ? PLOMO : OSCURO).multiplyScalar(0.4 + 0.6 * S(punta - largo * 0.3, punta, y));
+    if (hueca && PIST && y > punta - largo * 0.42 && Math.abs(Math.sin(Math.atan2(z, x) * 3)) < 0.12) c.multiplyScalar(0.45);       // cortes de la camisa
     if (y < boca + 0.012) c.multiplyScalar(0.6); cb.set([c.r, c.g, c.b], i * 3); ub.setXY(i, pinta ? 0.75 : 0.25, 0.5);
   }
   B.setAttribute('color', new THREE.BufferAttribute(cb, 3)); const m = metalico();
