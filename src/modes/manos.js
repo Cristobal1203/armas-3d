@@ -9,7 +9,7 @@ const E = new THREE.Vector3(), E2 = new THREE.Vector3(), V = new THREE.Vector3()
 const EJE = new THREE.Vector3(-Math.sin(W.INCL), -Math.cos(W.INCL), 0), DENTRO = W.dentro ?? (W.curva ? 5.2 : 8.6);
 export class Manos {
   constructor(app) { this.app = app; this.tiron = null; this.mag = null; this.recarga = null; this.caidos = []; this.P = ['cargador', 'base'].map((k) => app.parts.get(k)); }
-  get ocupado() { return !!(this.tiron || this.mag || this.recarga); }
+  get ocupado() { return !!(this.tiron || this.mag || this.recarga || this.martillo); }
   #rayo(ndc) { RAYO.setFromCamera(ndc, this.app.stage.camera); return RAYO.ray; }
   /** Avance del ratón a lo largo de un eje del arma que pasa por `o`. */
   #enEje(ndc, o, dir) { const r = this.#rayo(ndc), w = V.copy(o).sub(r.origin), b = dir.dot(r.direction), d = dir.dot(w), e = r.direction.dot(w), k = 1 - b * b; return k < 1e-3 ? null : (b * e - d) / k; }
@@ -36,6 +36,16 @@ export class Manos {
     const { app } = this, D = app.disparo; if (!app.tirando || this.ocupado || D.activo || isActive('cierre')) return; if (D.abierta) { D.cerrar(); if (!app.balas) app.ui.aviso('Cerrada con la recámara vacía. Recarga con la tecla C.'); return app.ui.refresh(); } app.select(null);
     const R = W.recorrido, x0 = D.fallo ? R * D.fallo.d : 0, T = (this.tiron = { d: x0, max: 0, movida: true, abierta: false }); for (const q of D.tira) cancel(`p:${q.id}`); sonido.atras(); tween(0.2, (k) => { T.d = x0 + (R - x0) * k; D.correr(T.d, true); }, { key: 'tiron', easing: ease.inOut, onDone: () => { sonido.tope(); T.topo = true; this.#abrir(T); D.subir(); tween(0.07, () => {}, { key: 'tiron', onDone: () => { this.tiron = T; this.soltarCorredera(); } }); } });
   }
+
+  // ---- Martillo ----
+  /** Puede moverse a mano: hacia atrás siempre; hacia delante, solo con el seguro puesto. */
+  #puedeMartillo() { const { app } = this, D = app.disparo; if (!D.martillo || !app.tirando || this.ocupado || D.activo || D.abierta || D.fallo || isActive('cierre') || isActive('martillo')) return false; if (D.armado && app.tiro !== 'seguro') { app.ui.aviso('Pon antes el seguro (tecla X) para bajar el martillo sin disparar.'); return false; } return true; }
+  cogerMartillo(ndc, punto) { if (!this.#puedeMartillo()) return false; const D = this.app.disparo, dir = this.#mundo(new THREE.Vector3(1, 0, 0)); this.martillo = { o: punto.clone(), dir, k0: D.caido, a0: this.#enEje(ndc, punto, dir) ?? 0, movida: false }; return true; }
+  moverMartillo(ndc) { const M = this.martillo, a = this.#enEje(ndc, M.o, M.dir); if (a === null) return; const d = a - M.a0; if (!M.movida && Math.abs(d) < 0.08) return; if (!M.movida) { M.movida = true; this.app.select(null); this.app.auto = false; } this.app.disparo.llevarMartillo(M.k0 - d / 1.15); }
+  /** Al soltarlo va al lado más cercano; sin arrastrar, un clic lo cambia de sitio. */
+  soltarMartillo() { const M = this.martillo, D = this.app.disparo; this.martillo = null; this.#deja(M.movida ? D.caido > 0.55 : M.k0 < 0.5); }
+  #deja(atras) { const { app } = this; app.disparo.dejarMartillo(atras); app.ui.aviso(atras ? 'Martillo atrás.' : 'Martillo abajo, con el seguro puesto. Para disparar habrá que echarlo atrás.'); }
+  alternarMartillo() { if (this.#puedeMartillo()) this.#deja(!this.app.disparo.armado); }
 
   // ---- Cargador ----
   /** Coloca el cargador a `k` de su sitio por el eje, desplazado `ex` y girado `q` sobre su centro. */
@@ -111,7 +121,7 @@ export class Manos {
     tween(0.13, (k) => this.#ponMag(DENTRO * 0.92 * k), { key: 'p:cargador', delay: 0.13, easing: (t) => 0.2 * t + 0.8 * t * t, onDone: () => { sonido.sacar(); this.#caer(this.#mundo(new THREE.Vector3(-4, -12, s * 34)).setY(fp ? -4 : 1), 1.4); app.guardarResto(); for (const p of this.P) p.root.visible = false; entrar(); } });
   }
   /** Interrumpe lo que hubiera a medias y deja todo en su sitio. */
-  parar() { for (const k of ['pose', 'cierra', 'tiron']) cancel(k); const D = this.app.disparo; for (const id in W.pulsa) { cancel(`mando:${id}`); const p = this.app.parts.get(id); if (p) p.root.scale.z = 1; } for (const q in D.pose) D.pose[q] = 0; if (this.tiron) { this.tiron = null; D.correr(0, true); } if (this.recarga || this.mag) { cancel('p:cargador'); this.#ponMag(0); this.app.conCargador = true; if (this.recarga && this.app.cargador !== (this.recarga.id ?? this.app.cargador)) this.app.montar(this.recarga.id); } this.recarga = this.mag = null; }
+  parar() { this.martillo = null; for (const k of ['pose', 'cierra', 'tiron']) cancel(k); const D = this.app.disparo; for (const id in W.pulsa) { cancel(`mando:${id}`); const p = this.app.parts.get(id); if (p) p.root.scale.z = 1; } for (const q in D.pose) D.pose[q] = 0; if (this.tiron) { this.tiron = null; D.correr(0, true); } if (this.recarga || this.mag) { cancel('p:cargador'); this.#ponMag(0); this.app.conCargador = true; if (this.recarga && this.app.cargador !== (this.recarga.id ?? this.app.cargador)) this.app.montar(this.recarga.id); } this.recarga = this.mag = null; }
   update(dt) {
     const h = Math.min(dt, 0.05), X = 38, Z = 24, suelo = this.app.mode === 'mira' ? -14 : 0;
     this.caidos = this.caidos.filter((c) => {

@@ -24,6 +24,7 @@ services:
       - ./staccato/recursos:/app/dist/staccato/recursos:ro
       - ./m4a1/recursos:/app/dist/m4a1/recursos:ro
       - ./scar/recursos:/app/dist/scar/recursos:ro
+      - ./beretta93r/recursos:/app/dist/beretta93r/recursos:ro
     restart: unless-stopped
 volumes:
   datos:

@@ -1,0 +1,2 @@
+// Iniciales de DWM, el fabricante, como letrero: no es su monograma histórico
+export default '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0H26Q50 0 50 24V46Q50 70 26 70H0Z M13 12V58H25Q37 58 37 46V24Q37 12 25 12Z" fill="#fff" fill-rule="evenodd"/><path d="M60 0H74L82 46 92 8H104L114 46 122 0H136L122 70H107L98 34 89 70H74Z" fill="#fff"/><path d="M148 0H164L181 40 198 0H214V70H201V26L186 60H176L161 26V70H148Z" fill="#fff"/></svg>';

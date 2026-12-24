@@ -78,3 +78,5 @@ body[data-modo=mira] :is(#piezas, #marcador, #ficha, #etiquetas) { opacity: 0; v
 #catalogo section { scroll-margin-top: 48px; } #catalogo h2 { margin: 0; padding: 30px clamp(20px, 4vw, 64px) 14px; font-size: 21px; font-weight: 700; color: var(--niebla); }
 @media (max-width: 760px) { #catalogo section { scroll-margin-top: 84px; } }
 @media (prefers-reduced-motion: reduce) { #catalogo { scroll-behavior: auto; } }
+/* Con escenario detrás, la barra y los paneles se oscurecen para que se lean también sobre un cielo claro */
+#barra { transition: opacity .35s, visibility .35s, transform .35s, background-color .35s; } body.escena #barra { background: linear-gradient(rgb(20 21 23 / .82), rgb(20 21 23 / .5) 70%, transparent); padding-bottom: 26px; } body.escena { --panel: rgb(33 35 38 / .88); }

@@ -47,10 +47,10 @@ export const STACCATO = {
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'martillo', 'mira_delantera', 'mira_trasera', 'extractor', 'tornillos', 'muelle', 'placa_optica'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'hd_18', bajo: -15, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [8.6, -5.2, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.95, -5.2), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },
-  municion: { '9mm': [
-    { id: 'fmj', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 360, texto: 'La habitual para practicar.' },
-    { id: 'match', nombre: '124 gr encamisada', tipo: 'fmj', golpe: 1.05, tono: 0.98, vol: 1.02, gr: 124, vel: 345, texto: 'Muy usada en tiro deportivo.' },
-    { id: 'hp', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.9, tono: 0.94, vol: 0.9, gr: 147, vel: 295, texto: 'Pesada y lenta: no llega a la velocidad del sonido.' },
+  municionReal: true, municion: { '9mm': [
+    { id: 'fmj', culote: ['9mm', 'LUGER'], fulminante: 'niquel', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 360, texto: 'La habitual para practicar.' },
+    { id: 'match', culote: ['9mm', 'LUGER'], fulminante: 'niquel', nombre: '124 gr encamisada', tipo: 'fmj', golpe: 1.05, tono: 0.98, vol: 1.02, gr: 124, vel: 345, texto: 'Muy usada en tiro deportivo.' },
+    { id: 'hp', culote: ['9mm', 'LUGER +P'], fulminante: 'niquel', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.9, tono: 0.94, vol: 0.9, gr: 147, vel: 295, texto: 'Pesada y lenta: no llega a la velocidad del sonido.' },
   ] },
   MODOS: { seguro: { nombre: 'Seguro', giro: 0.24 }, semi: { nombre: 'Semi', giro: 0 } }, modo: 'semi',
   TIRO: { semi: { tiros: 1, cadencia: 0.07, ciclo: 0.06, golpe: 2.4 } }, rpm: null, rpmNota: 'Semiautomática: un tiro por pulsación',

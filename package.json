@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Catálogo de armas en 3D, visual y no funcional, con exhibición, despiece y rompecabezas",
   "scripts": {
-    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6 && npm run recursos:glock17g5 && npm run recursos:kimber && npm run recursos:luger && npm run recursos:staccato && npm run recursos:m4a1 && npm run recursos:scar",
+    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6 && npm run recursos:glock17g5 && npm run recursos:kimber && npm run recursos:luger && npm run recursos:staccato && npm run recursos:m4a1 && npm run recursos:scar && npm run recursos:beretta93r",
     "dev": "vite",
     "build": "vite build",
     "build:web": "vite build --mode web --outDir dist-web --emptyOutDir",
@@ -24,7 +24,8 @@
     "recursos:luger": "node tools/build-arma.mjs luger",
     "recursos:staccato": "node tools/build-arma.mjs staccato",
     "recursos:m4a1": "node tools/build-arma.mjs m4a1",
-    "recursos:scar": "node tools/build-arma.mjs scar"
+    "recursos:scar": "node tools/build-arma.mjs scar",
+    "recursos:beretta93r": "node tools/build-arma.mjs beretta93r"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

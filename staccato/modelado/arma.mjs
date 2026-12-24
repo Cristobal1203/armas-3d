@@ -1,15 +1,17 @@
 // Aspecto exterior de la Staccato HD P4.5. Volúmenes visuales: el interior es macizo y simplificado, sin mecanismo.
-import { abs, max, min, hypot, atan2, sin, cos, PI, span, cylX, extrude, smin, smax, clamp, pz, discoZ, discoY, capsula, rect, hunde, alza, tornillo, resorteX, rot } from '../../tools/util.mjs';
+import { abs, max, min, hypot, atan2, sin, cos, PI, span, cylX, extrude, smin, smax, clamp, pz, discoZ, discoY, capsula, rect, hunde as rebaje, alza, tornillo, resorteX, rot } from '../../tools/util.mjs';
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { exterior } from '../../src/data/curvo.js';
 import { CARGADORES, INCL, ORIGEN, ESTRELLA } from '../datos/arma.js';
+/** Rebajes con el canto algo redondeado: más fino que la malla, el borde sale dentado. */
+const hunde = (d, p, h, k = 0.025) => rebaje(d, p, h, max(k, 0.04));
 // Contornos en puntos de la foto lateral izquierda, pasados a centímetros con el eje del cañón en y = 0.
 const K = 0.0395, X = (p) => (492 - p) * K, Y = (q) => (205 - q) * K, px = (l, r = 0.06) => pz(l.map(([a, b, q = r]) => [X(a), Y(b), q]), r);
 const CI = cos(INCL), SI = sin(INCL), Z9 = exterior('9mm') + 0.06, enMag = (x, y) => { const a = x - ORIGEN[0], b = y - ORIGEN[1]; return [a * CI - b * SI, -a * SI - b * CI]; };
 const hueco = (x, y, z) => { const [u, s] = enMag(x, y), h = s < 1.7 ? Z9 - (1.7 - s) * 0.42 : Z9; return max(rect(u, z, -1.93, 1.93, -h, h, 0.2), 0.35 - s); };
 /** Grano irregular de la empuñadura, de 0 a 1. */
 const azar = (i, j) => { const h = sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
-const grano = (a, b, p = 0.095) => { const u = a / p, v = b / p, i = Math.floor(u), j = Math.floor(v); let m = 9; for (let n = -1; n < 2; n++) for (let k = -1; k < 2; k++) m = min(m, hypot(i + n + 0.2 + azar(i + n, j + k) * 0.6 - u, j + k + 0.2 + azar(j + k + 40, i + n) * 0.6 - v)); return clamp(1.25 - m * 1.9, 0, 1); };
+const grano = (a, b, p = 0.088) => { const u = a / p, v = b / p, i = Math.floor(u), j = Math.floor(v); let m = 9; for (let n = -1; n < 2; n++) for (let k = -1; k < 2; k++) m = min(m, hypot(i + n + 0.2 + azar(i + n, j + k) * 0.6 - u, j + k + 0.2 + azar(j + k + 40, i + n) * 0.6 - v)); return clamp(1.12 - m * 1.75, 0, 1) ** 1.3; };
 
 // ---- Corredera ----
 const bisel = (y, z) => abs(z) * 0.674 + y * 0.738 - 1.283, SPLIT = X(60), SUELO = Y(236);
@@ -70,7 +72,7 @@ function empunadura(x, y, z) {
   const az = abs(z), [u, s] = enMag(x, y), palma = 0.1 * max(0, 1 - ((y + 5.6) / 4.2) ** 2), w = 1.45 + palma - 0.5 * clamp((x - 5.4) / 1.4, 0, 1); let d = smax(GP(x, y), az - w, 0.4); d = smin(d, extrude(GD(x, y), z, 0.58, 0.12), 0.15); d = smax(d, -HG(x, y), 0.05);
   d = hunde(d, max(hypot(x - X(362), y - Y(318)) - 0.75, 0.6 - az), 0.12, 0.12);                                  // rebaje del botón
   const q = PTX(x, y); d = hunde(d, max(abs(q) - 0.03, 0.95 - az), 0.05, 0.02);
-  if (az > 0.85 && q < -0.05 && hypot(x - TOR[0], y - TOR[1]) > 0.5) d += 0.045 * min(1, (-q - 0.05) * 9) * (1 - grano(u, s));
+  if (az > 0.85 && q < -0.05 && hypot(x - TOR[0], y - TOR[1]) > 0.5) d += 0.055 * min(1, (-q - 0.05) * 9) * (1 - grano(u, s));
   const f = max(frente(x, y), dorsoL(x, y)); if (f > -0.25 && az < 1.05) d += 0.04 * min(1, (1.05 - az) * 8) * (1 - grano(z, s));
   d = hunde(d, max(hypot(x - TOR[0], y - TOR[1]) - 0.46, 0.9 - az), 0.07, 0.02); d = smax(d, -hueco(x, y, z), 0.02);
   d = smax(d, -max(hypot(x - X(352), y - Y(318)) - 0.36, z + 1.0), 0.02); return smax(d, -max(hypot(x - X(352), y - Y(318)) - 0.36, 1.0 - z), 0.02);
@@ -117,12 +119,14 @@ const LY = -4.35; function linterna(x, y, z) {
 const tornillos = (x, y, z) => { const w = abs(z), r = hypot(x - TOR[0], y - TOR[1]); let d = smax(max(r - 0.43, 1.2 - w), abs(w - 1.35) - 0.14, 0.04); return smax(d, -max(r - 0.2 - 0.03 * cos(6 * atan2(y - TOR[1], x - TOR[0])), 1.4 - w), 0.01); };
 const pasadores = (x, y, z) => { const w = abs(z), c = [X(228), Y(287)]; let d = discoZ(x, y, z, ...c, 0.2, -0.64, 0.64, 0.03); d = smax(d, -max(hypot(x - c[0], y - c[1]) - 0.1, 0.52 - w), 0.01); return min(d, tornillo(x, y, w, X(526), Y(488), 0.18, 1.72, 0.3)); };
 
-const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), T = 'gris_hd', B = 'dlc';
+/** Uso: los cantos del metal y del anodizado se aclaran más que los del polímero. */
+const uso = (m) => (/gris_hd/.test(m) ? 0.5 : /polimero|goma|arena/.test(m) ? 0.13 : /negro|dlc|coyote/.test(m) ? 0.42 : undefined);
+const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, desgaste: uso(mat), ...o, ...(o.extra && { extra: o.extra.map((e) => (e.plano ? e : { desgaste: uso(e.mat), ...e })) }) }), T = 'gris_hd', B = 'dlc';
 const plano = (x, y, w, h, mat, r = 0.2) => ({ mat, plano: { x, y, z: 0, w, h, r } }), star = (x, y, w, s, m, o = {}) => rot('', x, y, w, w, s, m, { svg: ESTRELLA, vb: [0, 0, 100, 100], ...o });
 const G = 'grabado', YL = Y(246.3);
 export const PARTS = [
   C('armazon', armazon, [1, 18.5, -2.95, -1.2, -1.25, 1.25], 0.028, 95000, T, { alcance: 3.2, decals: [rot('20', X(91), YL, 0.44, 0.3, -1, G), star(X(103), YL, 0.42, -1, G), rot('11', X(113.5), YL, 0.3, 0.3, -1, G), rot('HD', X(131), YL, 0.5, 0.3, -1, G), rot('STACCATO', X(128), YL, 1.75, 0.27, 1, G), star(X(100), YL, 0.4, 1, G), rot('HD', X(88), YL, 0.46, 0.27, 1, G)] }),
-  C('empunadura', empunadura, [-2.3, 11.8, -11.4, -1.6, -1.65, 1.65], 0.028, 330000, 'polimero_liso', { rugoso, matRugoso: 'polimero_punteado', decals: [star(...EST, 1.25, 1, G), star(...EST, 1.25, -1, G)] }),
+  C('empunadura', empunadura, [-2.3, 11.8, -11.4, -1.6, -1.65, 1.65], 0.025, 380000, 'polimero_liso', { rugoso, matRugoso: 'polimero_punteado', decals: [star(...EST, 1.25, 1, G), star(...EST, 1.25, -1, G)] }),
   C('brocal', brocal, [-2.3, 4.3, -12.3, -10.3, -1.9, 1.9], 0.026, 36000, 'polimero_liso'),
   C('cola', cola, [-2.3, 1.8, -3.6, -1.15, -1.25, 1.25], 0.028, 20000, T),
   C('corredera', corredera, [-0.1, 17.2, -1.4, 1.35, -1.25, 1.25], 0.0215, 230000, T),

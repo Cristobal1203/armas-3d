@@ -20,6 +20,7 @@ COPY luger ./luger
 COPY staccato ./staccato
 COPY m4a1 ./m4a1
 COPY scar ./scar
+COPY beretta93r ./beretta93r
 RUN npm run build
 
 FROM node:24-alpine

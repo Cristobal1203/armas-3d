@@ -91,7 +91,7 @@ export class Stage {
     const plato = (this.plato = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [11, 0], [11.4, 0.08], [11.5, 0.2], [11.5, 0.42], [11.4, 0.52], [11.1, 0.56], [10.7, 0.56], [10.6, 0.5], [0, 0.5]].map((q) => new THREE.Vector2(...q)), 128), new THREE.MeshStandardMaterial({ color: 0x0d0e10, metalness: 0.5, roughness: 0.6, side: THREE.DoubleSide })));
     plato.receiveShadow = plato.castShadow = true; mesa.add(plato);
     // Suelo que se funde con el fondo
-    const suelo = new THREE.Mesh(new THREE.CircleGeometry(420, 64), new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.95 }));
+    const suelo = (this.suelo = new THREE.Mesh(new THREE.CircleGeometry(420, 64), new THREE.MeshStandardMaterial({ color: 0x2a2d31, roughness: 0.95 })));
     suelo.rotation.x = -Math.PI / 2; suelo.position.y = -46; this.scene.add(suelo);
   }
 

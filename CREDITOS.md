@@ -21,6 +21,9 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [Glock 17](https://freesound.org/people/gezortenplotz/sounds/34982/) | gezortenplotz | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5. Recortado, filtrado y mezclado |
 | [Glock 17, gatillo y manejo](https://freesound.org/people/Stoniac/sounds/842732/) | Stoniac | CC0 | Corredera y percusión en vacío de la 18C y de las 17 Gen6 y Gen5 |
 | [Recarga de una Glock 17](https://freesound.org/people/KNO_SFX/sounds/121765/) | KNO SFX | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cargador de la 18C y de las 17 Gen6 y Gen5. Recortado y filtrado |
+| [Cal .9 Gunshot](https://freesound.org/s/157970/) | KNO SFX | CC0 | Disparo de la Beretta 93R |
+| [Beretta M9 hammer click](https://freesound.org/s/151068/) | vabadus | CC0 | Martillo de la Beretta 93R |
+| [Gun reloading 2](https://freesound.org/s/120152/) | KNO SFX | CC BY 3.0 | Cargador y corredera de la Beretta 93R |
 
 No hay grabación libre de una Glock 18: la 18C suena con disparos reales de una Glock 17, que comparte calibre, más cortos y secos en automático.
 
@@ -30,5 +33,20 @@ Tampoco la hay de la Pit Viper: dispara con la Walther PPQ, también de 9 mm, co
 
 Tampoco hay una grabación de la Luger P08: su manejo es de una 1911 real, y el disparo, una mezcla propia de Glock 17, Walther PPQ y 1911.
 
-No hay grabaciones libres de una Staccato, una M4A1 ni una SCAR: la M4A1 dispara con una AR-15 real, la SCAR con esa AR-15 mezclada con otras armas y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
+No hay grabaciones libres de una Beretta 93R: suena con una pistola de 9 mm y con el manejo de una M9. No hay grabaciones libres de una Staccato, una M4A1 ni una SCAR: la M4A1 dispara con una AR-15 real, la SCAR con esa AR-15 mezclada con otras armas y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.
+
+## Logotipos de los escenarios
+
+Son marcas registradas de sus propietarios. Se usan solo para identificar al fabricante; este proyecto no está asociado a ninguno.
+
+| Marca | Origen | Licencia |
+| --- | --- | --- |
+| Glock | [Glock Logo 2017.svg](https://commons.wikimedia.org/wiki/File:Glock_Logo_2017.svg) | Dominio público |
+| Beretta | [Beretta logo.svg](https://commons.wikimedia.org/wiki/File:Beretta_logo.svg) | Dominio público |
+| Colt | [Colt logo.svg](https://commons.wikimedia.org/wiki/File:Colt_logo.svg) | Dominio público |
+| Barrett | [Barrett Firearms Manufacturing logo.svg](https://commons.wikimedia.org/wiki/File:Barrett_Firearms_Manufacturing_logo.svg) | Dominio público |
+| Springfield Armory | [Springfield Armory Inc logo.svg](https://en.wikipedia.org/wiki/File:Springfield_Armory_Inc_logo.svg), sin la bandera | Dominio público |
+| FN | [FN Logo.png](https://commons.wikimedia.org/wiki/File:FN_Logo.png), pasado a vectores | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es) |
+| Taran Tactical, Kimber, Staccato y CZ | Las marcas que ya llevan los modelos, dibujadas para este proyecto | — |
+| DWM (Luger) | Las iniciales del fabricante; no es su monograma histórico | — |

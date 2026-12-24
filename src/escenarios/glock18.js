@@ -1,0 +1,21 @@
+// Glock 18C: túnel octogonal con anillos de luz ámbar y un gran ventilador al fondo, guiño a su corredera ventilada.
+import * as THREE from 'three';
+import { SUELO as S, polvo } from './obra.js';
+import MARCA from './logos/glock.js';
+export default function (o) {
+  o.ambiente = [0x4c525c, 0x2c2926, 1]; const A = 0xffa95a, F = 0xcfdcf0, R = 330, Y = 95, oct = (r, k = 0.62) => [[r, -r * k], [r, r * k], [r * k, r], [-r * k, r], [-r, r * k], [-r, -r * k], [-r * k, -r], [r * k, -r]].map(([x, y]) => [x, y * 0.6 + Y]);
+  o.mat('panel', { color: 0x565a60, tex: 'metal', escala: 260, metal: 0.35, rough: 0.95 }); o.mat('anillo', { color: 0x36393e, metal: 0.5, rough: 0.8, tex: 'metal', escala: 180 }); o.mat('rejilla', { color: 0x46494e, tex: 'chapa', escala: 140, metal: 0.5, rough: 0.8, env: 0.9 }); o.mat('suelo', { color: 0x4a4d52, tex: 'pulido', escala: 360, rough: 0.5, env: 1 }); o.mat('ambar', { color: A, luz: 2.6 }); o.mat('fria', { color: F, luz: 2.2 }); o.mat('goma', { color: 0x1a1b1d, tex: 'goma', escala: 90 }); o.mat('papel', { color: 0xd4d2ca, rough: 0.9 }); o.mat('tinta', { color: 0x232428, rough: 0.9 });
+  o.perfil('panel', oct(R + 22), 1900, [0, 0, 560], { huecos: [oct(R)], tramos: 38 }); o.caja('suelo', [0, S - 4, 560], [640, 10, 1900]); o.perfil('panel', oct(R + 20), 16, [0, 0, -350]);
+  for (let i = 0; i < 12; i++) { const z = -300 + i * 150; o.perfil('anillo', oct(R + 4), 30, [0, 0, z], { huecos: [oct(R - 26)] }); if (i % 2) { o.perfil('ambar', oct(R - 25.5), 3, [0, 0, z], { huecos: [oct(R - 28)] }); for (const s of [-1, 1]) o.lampara([s * 250, Y, z], { color: A, i: 1.7, radio: 100 }); o.lampara([0, Y + 150, z], { color: A, i: 1.3, radio: 110 }); } else { o.tira('fria', [0, Y + 168, z], [200, 3, 8], { color: F, i: 2.3, radio: 150 }); } }
+  // Conductos de ventilación a los lados y pasarela central
+  for (const s of [-1, 1]) { o.tubo('anillo', [s * 236, Y + 118, 560], [24, 1850], { r: [Math.PI / 2, 0, 0], lados: 18 }); for (let i = 0; i < 10; i++) o.tubo('panel', [s * 236, Y + 118, -270 + i * 185], [27, 9], { r: [Math.PI / 2, 0, 0], lados: 18 }); o.caja('rejilla', [s * 210, S + 5, 560], [130, 8, 1860]); o.caja('ambar', [s * 143, S + 4, 560], [2, 2, 1820], { paso: 500 }); } o.caja('goma', [0, S + 1.6, 560], [276, 1.6, 1860]);
+  for (const s of [-1, 1]) { o.caja('anillo', [s * 128, -40, 235], [12, 118, 150], { paso: 25 }); o.caja('goma', [s * 128, 21, 235], [16, 4, 154]); } o.caja('anillo', [0, -14, 190], [244, 7, 44]); o.caja('goma', [0, -9.6, 190], [238, 1.6, 40]);
+  o.caja('anillo', [0, Y + 140, 620], [9, 9, 900]); for (const [z, x] of [[560, 0], [760, -66], [960, 70]]) { o.caja('anillo', [x, Y + 130, z], [170, 5, 5]); o.tubo('anillo', [x, 128, z], [1, 190]); o.caja('papel', [x, 34, z], [54, 84, 1.4], { paso: 20 }); o.diana('tinta', 'papel', x, 38, z, 0.95); }
+  // Ventilador
+  { const z = 1440; o.pon('anillo', new THREE.TorusGeometry(168, 16, 12, 48), [0, Y, z]); o.tubo('anillo', [0, Y, z + 20], [30, 40], { r: [Math.PI / 2, 0, 0] }); o.caja('fria', [0, Y, z + 66], [330, 330, 2], { paso: 400 }); o.lampara([0, Y, z - 60], { color: F, i: 1.6, radio: 210 }); const g = new THREE.BufferGeometry(), p = [], ix = []; for (let k = 0; k < 7; k++) { const a = (k * 2 * Math.PI) / 7, n = p.length / 3; for (const [r, d, h] of [[26, -0.2, -8], [26, 0.42, 8], [160, 0.34, 12], [160, -0.12, -12]]) p.push(Math.cos(a + d) * r, Math.sin(a + d) * r, h); ix.push(n, n + 1, n + 2, n, n + 2, n + 3); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, o.suelto(new THREE.MeshBasicMaterial({ color: 0x101113, side: THREE.DoubleSide }))); m.position.set(0, Y, z + 20); o.mueve(m, (t, q) => (q.rotation.z = -t * 0.8)); }
+  for (const s of [-1, 1]) o.caja('anillo', [s * 26, -52, 0], [8, 97, 30], { bajo: true, paso: 16 }); o.caja('ambar', [0, -4.5, 0], [60, 1.4, 1.4], { bajo: true }); polvo(o, { color: 0xffc890, fuerza: 0.4 });
+  // Logotipo de la casa
+  o.letrero({ svg: MARCA, panel: 'rejilla', marco: 'anillo', logo: 'ambar', p: [-196, 98, 440], ancho: 50, cuelga: 280 });
+  o.letrero({ svg: MARCA, panel: 'panel', marco: 'anillo', logo: 'ambar', p: [120, 60, -334], ancho: 110, mira: 1 });
+  return { fondo: 0x1c1c1e, niebla: [600, 2400], lejos: 2600, limites: [-225, 225, -88, 215, -290, 290] };
+}

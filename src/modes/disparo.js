@@ -2,6 +2,7 @@
 // Se guía por el modo elegido y gasta los cartuchos del cargador puesto; no simula ningún mecanismo.
 import * as THREE from 'three';
 import { W } from '../data/activa.js';
+import { REAL, vestido, vacia } from '../core/cartucho.js';
 import { isActive, ease, tween, cancel } from '../core/tween.js';
 import { sonido } from '../core/audio.js';
 import { perfiles, CARTUCHOS } from '../data/curvo.js';
@@ -68,13 +69,13 @@ export class Disparo {
     const C = app.parts.get('canon'), M = app.parts.get('cargador'), cola = app.medida(C).min.x; this.recamaraX = C.home.x + cola; this.labio = M.home.y + app.medida(M).max.y; this.boquilla = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.9 })); this.boquilla.position.set(cola - 0.012, BOCA.y - C.home.y, 0); C.root.add(this.boquilla);
     // Bala del cartucho que hay en la recámara, visible al mirar por la boca. En los cañones muy largos se adelanta para que se distinga.
     this.alma = abrirAlma(C, BOCA.y, BOCA.x, (radio, fondo) => { const { largo } = CARTUCHOS[app.montaje?.spec.cal ?? '9mm']; return Math.min(Math.max(this.recamaraX + largo * W.E, BOCA.x - 22 * radio), fondo - 0.05); }, [app.parts.get('corredera')].filter(Boolean));
-    if (this.alma) { this.dentro = new THREE.Mesh(this.balas.geometry, new THREE.MeshStandardMaterial({ color: 0xc87a4a, metalness: 0.85, roughness: 0.32, emissive: 0x3a1c0c, side: THREE.DoubleSide })); this.dentro.rotation.z = -Math.PI / 2; this.dentro.visible = false; C.root.add(this.dentro); this.ejeC = C.home; }
+    if (this.alma) { const vivo = REAL ? { vertexColors: true, color: 0xffffff, emissive: 0x2a1a10 } : {}; this.dentro = new THREE.Mesh(this.balas.geometry, new THREE.MeshStandardMaterial({ color: 0xc87a4a, metalness: 0.85, roughness: 0.32, emissive: 0x3a1c0c, side: THREE.DoubleSide, ...vivo })); this.dentro.rotation.z = -Math.PI / 2; this.dentro.visible = false; C.root.add(this.dentro); this.ejeC = C.home; }
     this.capsulas = Array.from({ length: CAPSULAS }, () => ({ vida: 0, entera: false, p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), eje: new THREE.Vector3(1, 0, 0), w: 0, botes: 0 })); this.iVaina = 0;
   }
   /** Vainas y cartuchos sueltos con la forma del calibre puesto. */
   vestir() {
-    const { calibre: c, municion } = this.app.equipo, k = `${c}|${municion.tipo}`; if (!W.vainaReal || k === this.traje) return; this.traje = k; const p = perfiles(c, municion.tipo), v = p.vaina, sube = -(v[0][1] + v.at(-1)[1]) / 2, [q, b] = v.at(-1), viejas = [this.vainas.geometry, this.balas.geometry];
-    const torno = (l) => new THREE.LatheGeometry(l.map(([r, y]) => new THREE.Vector2(r, y + sube)), 24); this.boquilla.scale.setScalar(CARTUCHOS[c].r * W.E * 1.12); this.vainas.geometry = torno([...v, [q, b - 0.05], [q, v[0][1] + 0.6 * W.CULOTE], [0, v[0][1] + 0.6 * W.CULOTE]]); this.balas.geometry = torno(p.bala); for (const g of viejas) g.dispose();
+    const { calibre: c, municion } = this.app.equipo, k = `${c}|${REAL ? municion.id : municion.tipo}`; if (!W.vainaReal || k === this.traje) return; this.traje = k; const p = perfiles(c, municion.tipo), v = p.vaina, sube = -(v[0][1] + v.at(-1)[1]) / 2, [q, b] = v.at(-1), viejas = [this.vainas.geometry, this.balas.geometry];
+    const torno = (l) => new THREE.LatheGeometry(l.map(([r, y]) => new THREE.Vector2(r, y + sube)), 24); this.boquilla.scale.setScalar(CARTUCHOS[c].r * W.E * 1.12); const R = REAL && vestido(c, municion); if (R) { const mueve = (g) => g.translate(0, sube, 0); this.vainas.geometry = mueve(vacia(R.vaina, q, b, v[0][1] + 0.35)); this.balas.geometry = mueve(R.bala.clone()); for (const [o, m] of [[this.vainas, R.mv], [this.balas, R.mb]]) { o.material = m; } for (const g of [...this.trabados, this.sube, this.saca]) { g.children[0].material = R.mv; g.children[1].material = R.mb; } } else this.vainas.geometry = torno([...v, [q, b - 0.05], [q, v[0][1] + 0.6 * W.CULOTE], [0, v[0][1] + 0.6 * W.CULOTE]]); if (!R) this.balas.geometry = torno(p.bala); for (const g of viejas) g.dispose();
     for (const g of [...this.trabados, this.sube, this.saca]) { g.children[0].geometry = this.vainas.geometry; g.children[1].geometry = this.balas.geometry; } this.alza = Math.max(0, CARTUCHOS[c].r * W.E - 0.37);
   }
   /** Queda algo moviéndose: humo, vainas en el aire o el retroceso. */
@@ -99,6 +100,7 @@ export class Disparo {
     if (a.balas <= 0) return nada(a.conCargador ? 'Cargador vacío. Pulsa «Recargar» o la tecla C.' : 'Sin cargador y con la recámara vacía. Pulsa «Poner cargador» o la tecla V.'); // sin cargador, el cartucho de la recámara sí se dispara
     if (this.abierta) return nada(`Está abierta. Suelta ${CERROJO ? 'el cerrojo' : 'la corredera'} con la tecla B, pulsando el retén o tirando con el ratón.`);
     if (!a.recamara) return nada(`La recámara está vacía. Tira ${CERROJO ? 'del cerrojo' : 'de la corredera'} para cargar el primero (tecla B).`);
+    if (this.martillo && !this.armado && !this.pendientes) { sonido.gatillo(); return a.ui.aviso(`El martillo está abajo: échalo atrás con el ratón o la tecla K, o tira de la corredera.`); }
     if (!this.pendientes) { sonido.gatillo(); this.pendientes = TIRO[a.tiro].tiros; this.serie = 0; this.espera = Math.max(0, this.espera); }
   }
   /** La ráfaga termina lo empezado; en automático se detiene al soltar, tras un tiro como mínimo. */
@@ -128,6 +130,10 @@ export class Disparo {
   amartillar() { cancel('martillo'); this.armado = true; this.caido = 1; this.#martillo(this.corrida || 0); }
   /** Cae de golpe al apretar el gatillo; `caido`: lo que le queda por bajar. */
   soltarMartillo() { if (!this.martillo || !this.armado) return; this.armado = false; tween(0.03, (k) => { this.caido = 1 - k; this.#martillo(this.corrida || 0); }, { key: 'martillo', easing: (t) => t * t }); }
+  /** A mano, con el seguro puesto: `k` = 1 atrás, 0 abajo. No golpea ni dispara. */
+  llevarMartillo(k, suelto) { if (!suelto) cancel('martillo'); this.caido = Math.min(1, Math.max(0, k)); this.armado = this.caido > 0.98; this.#martillo(this.corrida || 0); }
+  /** Lo acompaña hasta abajo o hasta que engancha atrás. */
+  dejarMartillo(atras, dur = 0.32) { const a = this.caido; if (atras && a < 0.98) sonido.martillo(); tween(dur * Math.max(0.15, Math.abs(a - (atras ? 1 : 0))), (k) => this.llevarMartillo(a + ((atras ? 1 : 0) - a) * k, true), { key: 'martillo', easing: ease.inOut, onDone: () => { this.llevarMartillo(atras ? 1 : 0, true); if (!atras) sonido.traba(0.3); this.app.ui.refresh(); } }); }
   /** La corredera lo empuja un poco más allá de donde queda enganchado, y al volver se asienta. */
   #martillo(d) { this.martillo.rotation.z = Math.max(W.martillo * Math.min(1, d / 0.9), W.martillo * 0.88 * this.caido); }
   /** El cierre empuja el cartucho por la base: sale del cargador, levanta la punta, se endereza y entra en la recámara. */
@@ -234,7 +240,7 @@ export class Disparo {
       this.t += h / this.ciclo; const t = Math.min(this.t, 1), s = t < 0.35 ? ease.out(t / 0.35) : t < 0.45 ? 1 : 1 - ((t - 0.45) / 0.55) ** 2;
       if (t > 0.3 && !this.expulsada) { this.expulsada = true; this.expulsar(); }
       if (this.sigue && t >= 0.4) { this.sigue = false; this.subiendo = true; }
-      if (this.falla && t > 0.45 && s <= FALLOS[this.falla].d) { const f = this.falla; this.falla = null; this.t = -1; this.#atascar(f); } else if (this.ultima && t >= 0.4) { this.ultima = false; this.t = -1; this.quedar(); } else this.correr(t < 1 ? W.recorrido * s : 0); if (t >= 1) this.t = -1;
+      if (this.falla && t > 0.45 && s <= FALLOS[this.falla].d) { const f = this.falla; this.falla = null; this.t = -1; this.#atascar(f); } else if (this.ultima && t >= 0.4) { this.ultima = false; this.t = -1; this.quedar(); } else this.correr(t < 1 ? W.recorrido * s : 0); if (t >= 1) { this.t = -1; if (this.martillo && !this.armado) this.amartillar(); } // con pocos fotogramas, el vaivén puede caber entre dos imágenes
     }
     const meta = app.tirando && (this.t >= 0 || (this.pulsado && this.#listo())) ? 1 : 0;
     if (this.dedo !== meta) { this.dedo += Math.sign(meta - this.dedo) * Math.min(Math.abs(meta - this.dedo), h * (meta ? 12 : 9)); this.#dedo(); }

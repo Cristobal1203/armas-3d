@@ -13,4 +13,5 @@ import { MONTAJE as luger } from '../../luger/datos/montaje.js';
 import { MONTAJE as staccato } from '../../staccato/datos/montaje.js';
 import { MONTAJE as m4a1 } from '../../m4a1/datos/montaje.js';
 import { MONTAJE as scar } from '../../scar/datos/montaje.js';
-export const MONTAJES = { '19x': x19, kuna, scorpion, fiveseven, m82, pitviper, glock18, glock17g6, glock17g5, kimber, luger, staccato, m4a1, scar };
+import { MONTAJE as beretta93r } from '../../beretta93r/datos/montaje.js';
+export const MONTAJES = { '19x': x19, kuna, scorpion, fiveseven, m82, pitviper, glock18, glock17g6, glock17g5, kimber, luger, staccato, m4a1, scar, beretta93r };
