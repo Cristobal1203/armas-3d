@@ -52,6 +52,8 @@ Tampoco encontré una de la MP40: dispara con un Carl Gustav M45, otro subfusil 
 Tampoco hay una grabación de la Luger P08: su manejo es de una 1911 real, y el disparo, una mezcla propia de Glock 17, Walther PPQ y 1911.
 
 No hay grabaciones libres de una Beretta 93R: suena con una pistola de 9 mm y con el manejo de una M9. La SCAR suena distinta en cada calibre: 7,62×51 de una SCAR-H real, .300 Blackout de un rifle Savage real y 5,56 de una AR-15 real; del 6,5 Creedmoor no encontré ninguna, y usa un .30-06 real. No hay grabaciones libres de una Staccato ni una M4A1: la M4A1 dispara con una AR-15 real y la Staccato con una mezcla de pistolas; el manejo sale de otras armas de esta lista.
+La Glock 19 Gen6 usa las mismas grabaciones de Glock 17 que la 17 Gen6, con algo de la Walther PPQ en el disparo.
+
 Tampoco hay grabación libre de la SIG P211: su disparo mezcla la Walther PPQ, una Glock 17 y una pistola del .45, y su manejo es de una 1911 real.
 
 No hay grabación libre del .429 DE: mezcla las del .50 AE y el .44 Magnum. El manejo de la Desert Eagle es de una 1911 real.

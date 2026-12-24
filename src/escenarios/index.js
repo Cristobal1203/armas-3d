@@ -8,6 +8,7 @@ export const ESCENARIOS = {
   'm82': { nombre: 'Campo de larga distancia', carga: () => import('./m82.js') },
   'pitviper': { nombre: 'Escenario de competición', carga: () => import('./pitviper.js') },
   'glock18': { nombre: 'Túnel de ventilación', carga: () => import('./glock18.js') },
+  'glock19g6': { nombre: 'Azotea de Viena', carga: () => import('./glock19g6.js') },
   'glock17g6': { nombre: 'Sala de retícula luminosa', carga: () => import('./glock17g6.js') },
   'glock17g5': { nombre: 'Galería de cinco calles', carga: () => import('./glock17g5.js') },
   'glock22': { nombre: 'Academia de policía', carga: () => import('./glock22.js') },

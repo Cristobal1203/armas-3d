@@ -13,7 +13,7 @@ const CI = cos(INCL), SI = sin(INCL), Z9 = exterior('9mm') + 0.05, enMag = (x, y
 export const PS = pz([[0, -1.1, 0.03], [0, 1.1, 0.16], [18.65, 1.1, 0.3], [18.65, -1.1, 0.03]]), hombro = (y, z) => (abs(z) + y - 2.0) * 0.7071, lobulo = (y, z) => smin(hypot(y + 1.36, z) - 0.88, max(-1.0 - y, abs(z) - 1.12), 0.3);
 /** Estría en diente de sierra: honda en el borde delantero y se pierde hacia atrás. */
 const sierra = (d, x, x0, n, p, az, y) => { const i = Math.round((x - x0) / p); if (i < 0 || i >= n) return d; const u = x - x0 - i * p; return hunde(d, max(abs(u) - 0.155, 0.9 - az), 0.03 + 0.062 * smoothstep(-0.16, 0.13, u), 0.01); };
-function corredera(x, y, z) {
+export function corredera(x, y, z) {
   const az = abs(z); let d = smax(extrude(PS(x, y), z, 1.27, 0.05), hombro(y, z), 0.1); d = smax(d, (az * 0.94 + (x - 18.65) * 0.5 - 1.0) * 0.94, 0.1); d = smax(d, (y + (x - 18.65) * 0.8 - 0.85) * 0.78, 0.1);
   if (x > 16) d = min(d, smax(lobulo(y, z), max(17.32 - x, x - 18.62, y + 0.85), 0.05)); if (d > 0.4) return d;
   if (x > 13.6 && x < 17.6) d = sierra(d, x, A(198), 7, 0.507, az, y); if (x < 4.6) d = sierra(d, x, A(533), 6, 0.51, az, y);
@@ -55,7 +55,7 @@ const hueco = (x, y, z) => { const [u, s] = enMag(x, y), h = s < 1.7 ? Z9 - (1.7
 const TR = pz([[8.45, -2.72, 0.03], [7.42, -2.72, 0.05], [7.35, -3.14, 0.04], [8.12, -4.7, 0.16], [8.52, -4.93, 0.08], [8.73, -4.88, 0.05], [8.7, -4.76, 0.04], [8.27, -3.64, 0.05], [8.41, -2.92, 0.03]], 0.05);
 const ALETA = pz([[7.5, -3.05, 0.02], [7.33, -3.1, 0.03], [6.99, -3.42, 0.03], [7.03, -3.49, 0.03], [7.74, -3.9, 0.03]]), GA = pz([[8.35, -3.58, 0.03], [8.02, -3.5, 0.05], [7.86, -3.02, 0.05], [6.7, -3.02], [6.7, -4.0], [7.86, -4.0, 0.03], [8.32, -4.72, 0.05], [8.32, -5.3], [9.6, -5.3], [9.6, -3.58]]);
 const LE = pz([[8.17, -3.61, 0.02], [8.3, -3.68, 0.03], [9.03, -4.6, 0.04], [8.98, -4.73, 0.04], [8.8, -4.67, 0.03], [8.75, -4.81, 0.03], [8.62, -4.78, 0.05], [8.42, -4.5, 0.1], [7.92, -3.95, 0.08], [7.66, -3.93, 0.04], [7.02, -3.8, 0.03], [7.04, -3.6, 0.03], [7.62, -3.4, 0.1], [7.78, -3.12, 0.12], [7.98, -3.08, 0.1], [8.1, -3.3, 0.1]]);
-function armazon(x, y, z) {
+export function armazon(x, y, z, X = x, Y = y) { // X, Y: puntos de la textura, para la 19
   const az = abs(z), f = FR(x, y); if (f > 0.75) return f;
   const t = smoothstep(-2.4, -4.0, y) * smoothstep(7.0, 5.9, x), palma = 0.13 * smoothstep(-4.2, -6.6, y) * smoothstep(-10.2, -8.2, y), pie = 0.1 * smoothstep(-10.3, -11.0, y), g = smoothstep(6.5, 7.3, x) * smoothstep(-2.7, -3.2, y);
   // La cola de castor se estrecha y se redondea en planta, y va adelgazando hacia la punta
@@ -71,10 +71,10 @@ function armazon(x, y, z) {
   { const p = min(rect(x, y, 4.62, 6.02, -2.08, -1.92, 0.07), rect(x, y, 5.92, 6.06, -2.04, -1.5, 0.06)); d = alza(d, max(p, 0.9 - az), 0.13, 0.05); d = smax(d, -max(RET(x, y) - 0.04, 1.13 - az), 0.015); }
   // Textura
   const p = TEX(x, y), liso = min(z < 0 ? logoP(x, y) : PLC(x, y), z < 0 ? rect(x, y, 4.8, 5.98, -5.05, -3.9, 0.1) : 9);
-  if (p < 0.12 && az > 0.7 && f < -0.02) { d = hunde(d, max(p, 0.7 - az), 0.035, 0.02); const k = smoothstep(-0.02, -0.08, p) * smoothstep(0.0, 0.05, liso); if (k > 0) d -= 0.062 * k * pira(x * C2 - y * S2, x * S2 + y * C2, 0.17); }
+  if (p < 0.12 && az > 0.7 && f < -0.02) { d = hunde(d, max(p, 0.7 - az), 0.035, 0.02); const k = smoothstep(-0.02, -0.08, p) * smoothstep(0.0, 0.05, liso); if (k > 0) d -= 0.062 * k * pira(X * C2 - Y * S2, X * S2 + Y * C2, 0.17); }
   if (z > 0 && liso < 0.1) { const l = PLC(x, y); d = alza(d, max(l, 0.8 - az), 0.045, 0.03); d = hunde(d, max(abs(l + 0.06) - 0.012, 0.8 - az), 0.018, 0.006); }
   if (z < 0 && liso < 0.1) { const l = logoP(x, y); d = alza(d, max(l, 0.8 - az), 0.05, 0.03); d = hunde(d, max(abs(l + 0.06) - 0.014, 0.8 - az), 0.02, 0.006); }
-  if (y < -4.5 && y > -10.5 && f > -0.5 && x < 6.2) { const atras = x < 4.4 + (y + 8) * 0.42 - 1.6, k = smoothstep(-4.5, -4.62, y) * smoothstep(-10.5, -10.4, y) * smoothstep(1.24, 1.1, az) * (atras || y < -5.75 ? 1 : 0); if (k > 0) { const w = pira(z, y * 0.93 - x * 0.36, atras ? 0.215 : 0.17); d += 0.02 * k; d -= (atras ? 0.085 : 0.062) * k * w; } }
+  if (y < -4.5 && y > -10.5 && f > -0.5 && x < 6.2) { const atras = x < 4.4 + (y + 8) * 0.42 - 1.6, k = smoothstep(-4.5, -4.62, y) * smoothstep(-10.5, -10.4, y) * smoothstep(1.24, 1.1, az) * (atras || y < -5.75 ? 1 : 0); if (k > 0) { const w = pira(z, Y * 0.93 - X * 0.36, atras ? 0.215 : 0.17); d += 0.02 * k; d -= (atras ? 0.085 : 0.062) * k * w; } }
   if (p < 0.2) d = hunde(d, max(abs(p - 0.075) - 0.018, x - 2.6 - (y + 3) * 0.3, 0.9 - az, -10.6 - y), 0.035, 0.012);                                                             // junta del dorso
   if (x > 10.7 && y < -3.1) d = hunde(d, max(cada(y, 0.205) - 0.045, 11.3 - x, y + 3.35, -4.95 - y, az - 0.56), 0.055, 0.012);                                                     // estrías del guardamonte
   d = hunde(d, max(hypot(y + 10.98, z) - 0.24, x - 0.4), 0.05, 0.02);                                                                                                         // marca redonda del dorso
@@ -90,8 +90,8 @@ function armazon(x, y, z) {
 }
 export const rugoso = (x, y, z) => max(min(max(TEX(x, y) + 0.02, 0.8 - abs(z)), max(GAS(x, y) + 0.02, 0.9 - abs(z))), 0.02 - (z < 0 ? logoP(x, y) : PLC(x, y)));
 // ---- Mandos ----
-const EJE = [7.92, -3.26];
-function gatillo(x, y, z) {
+export const EJE = [7.92, -3.26];
+export function gatillo(x, y, z) {
   const az = abs(z), p = TR(x, y); let d = extrude(p, z, 0.38, 0.025); d = smax(d, (az - 0.38 + max(p, -0.3) + 0.055) * 0.72, 0.012);                                          // canto biselado alrededor
   d = min(d, extrude(ALETA(x, y), z, 0.27, 0.025)); d = min(d, smax(hypot(x - 7.77, y + 4.07) - 0.1, az - 0.3, 0.02));                                                       // aleta y tope redondo
   d = smax(d, -max(GA(x, y), az - 0.168), 0.012);                                                                                                                           // ranura de la lengüeta, abierta por detrás
@@ -103,7 +103,7 @@ function gatillo(x, y, z) {
 }
 export const eje = ([a, b], r, w) => (x, y, z) => smax(max(hypot(x - a, y - b) - r, abs(z) - w), -(hypot(x - a, y - b, abs(z) - w) - r * 0.5), 0.01);
 /** Seguro del gatillo: cuña que nace en el codo y sale hacia delante, con la punta partida; su cola asoma por detrás, bajo la aleta. */
-const seguro = (X0, Y0, z) => {
+export const seguro = (X0, Y0, z) => {
   const x = X0 + EJE[0], y = Y0 + EJE[1], az = abs(z), q = LE(x, y); let d = extrude(q, z, 0.148, 0.02); d = smax(d, (az - 0.148 + max(q, -0.2) + 0.03) * 0.75, 0.008);
   d = hunde(d, max(q + 0.07, 0.1 - az, 8.42 - x, y + 3.95), 0.022, 0.008);                                                                                                    // cara lateral rebajada, en triángulo
   d = hunde(d, max(abs(z) - 0.035, -0.09 - q, y + 3.86, -4.56 - y, 8.3 - x), 0.016, 0.008);                                                                                    // nervio central del frente
@@ -111,11 +111,12 @@ const seguro = (X0, Y0, z) => {
   return hunde(d, max(hypot(x - EJE[0], y - EJE[1]) - 0.1, 0.1 - az), 0.03, 0.006);
 };
 export const reten = (x, y, z) => { const az = abs(z), r = RET(x, y); let d = extrude(r, az - 1.32, 0.15, 0.03); d = smin(d, max(r + 0.05, abs(az - 1.45) - 0.08), 0.03); return hunde(d, max(cada(y + 0.08, 0.16) - 0.03, r + 0.07, 1.3 - az), 0.05, 0.01); };
-const palanca = (x, y, z) => { const [a, b] = PAL(x, y); let d = extrude(rect(a, b, -0.13, 0.13, -0.4, 0.4, 0.03), z, 1.36, 0.03); return hunde(d, max(cada(b, 0.14) - 0.03, 1.2 - abs(z)), 0.05, 0.01); };
+export const palanca = (x, y, z) => { const [a, b] = PAL(x, y); let d = extrude(rect(a, b, -0.13, 0.13, -0.4, 0.4, 0.03), z, 1.36, 0.03); return hunde(d, max(cada(b, 0.14) - 0.03, 1.2 - abs(z)), 0.05, 0.01); };
 export function boton(x, y, z) { const [a, b] = BT(x, y); let d = extrude(rect(a, b, -0.42, 0.42, -0.38, 0.38, 0.05), z + 1.3, 0.36, 0.06); d = smax(d, (-z - 1.52 - (0.2 - a) * 0.12) * 0.98, 0.03); return hunde(d, max(cada(a, 0.115) - 0.026, z + 1.4, abs(b) - 0.36, a - 0.24), 0.055, 0.01); }
-const pasadores = (x, y, z) => { let d = 9; for (const [a, b, r] of EJES) { const h = hypot(x - a, y - b), W = b < -3 ? 1.42 : 1.28; d = min(d, smax(extrude(h - r, z, W - 0.02, 0.03), -max(h - r * 0.62, W - 0.07 - abs(z)), 0.01)); } return d; };
+export const pasadores = (x, y, z) => { let d = 9; for (const [a, b, r] of EJES) { const h = hypot(x - a, y - b), W = b < -3 ? 1.42 : 1.28; d = min(d, smax(extrude(h - r, z, W - 0.02, 0.03), -max(h - r * 0.62, W - 0.07 - abs(z)), 0.01)); } return d; };
 const MD = pz([[18.05, 1.05, 0.02], [17.85, 1.43, 0.05], [17.5, 1.43, 0.05], [17.36, 1.05, 0.02]], 0.02), MT = pz([[1.86, 1.05, 0.02], [1.6, 1.52, 0.06], [1.02, 1.52, 0.06], [0.82, 1.05, 0.02]], 0.02), miraDel = (x, y, z) => extrude(MD(x, y), z, 0.2, 0.03);
-const miraTra = (x, y, z) => { let d = extrude(MT(x, y), z, 0.86, 0.04); d = smax(d, (abs(z) * 0.95 + (y - 1.05) * 0.4 - 0.84), 0.03); return smax(d, -max(rect(z, y, -0.19, 0.19, 1.2, 3, 0.03)), 0.012); };
+export { miraDel, LG };
+export const miraTra = (x, y, z) => { let d = extrude(MT(x, y), z, 0.86, 0.04); d = smax(d, (abs(z) * 0.95 + (y - 1.05) * 0.4 - 0.84), 0.03); return smax(d, -max(rect(z, y, -0.19, 0.19, 1.2, 3, 0.03)), 0.012); };
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), T = 'acero_negro', N = 'polimero_negro', S = 'tenifer', g = 'grabado_fino', plano = (x, y, z, w, h, r) => ({ mat: 'punto_blanco', plano: { x, y, z, w, h, r } });
 const fina = (t, a, b, p, q) => rot(t, (A(a) + A(b)) / 2, (B(p) + B(q)) / 2, A(a) - A(b), B(p) - B(q), -1, g, { peso: 400 });

@@ -11,6 +11,7 @@ Cada arma tiene su propio sitio, en un archivo independiente que solo se descarg
 | `tti34.js` | TTI Combat Master: galería de espejos, con un eje rojo |
 | `ppsh41.js` | PPSh-41: estación de metro |
 | `glock17g6.js` | Glock 17 Gen6: sala técnica con techo de retícula luminosa y lamas |
+| `glock19g6.js` | Glock 19 Gen6: azotea de Viena al anochecer |
 | `glock18.js` | Glock 18C: túnel octogonal con anillos ámbar y un gran ventilador |
 | `kuna.js` | Springfield Kuna: nave de ladrillo con cerchas y campanas |
 | `scorpion.js` | CZ Scorpion: galería facetada, inspirada en el cubismo checo |

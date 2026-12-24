@@ -50,6 +50,7 @@ const ARMAS = {
   },
   // Semi: el tiro entero, con su eco. Automático: el mismo estampido, seco, porque a 20 por segundo el siguiente tapa la cola
   glock18: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.8], ['g17a', 3.7, 0.4, 0.75]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
+  glock19g6: { ...G17, disparo_9mm: [[['g17b', 19.15, 0.8, 0.6], ['g17a', 3.7, 0.4, 0.75], ['ppqa', 1.07, 0.5, 0.35]]] }, // cañón más corto: algo más seco
   glock17g6: { ...G17, disparo_9mm: [[['g17b', 19.15, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]] },
   glock17g5: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
   // Tampoco la hay de un 10 mm: el .45 y la Glock 17 reales, con más pegada

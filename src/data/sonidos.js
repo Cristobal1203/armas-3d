@@ -76,6 +76,16 @@ export const SONIDOS = {
     "disparo_9mm": 1,
     "disparo_9mm_auto": 1
   },
+  "glock19g6": {
+    "boton": 2,
+    "sacar": 1,
+    "meter": 1,
+    "vacio": 2,
+    "atras": 2,
+    "tope": 2,
+    "adelante": 3,
+    "disparo_9mm": 1
+  },
   "glock17g6": {
     "boton": 2,
     "sacar": 1,

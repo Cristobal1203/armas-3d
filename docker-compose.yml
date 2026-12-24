@@ -18,6 +18,7 @@ services:
       - ./pitviper/recursos:/app/dist/pitviper/recursos:ro
       - ./glock18/recursos:/app/dist/glock18/recursos:ro
       - ./glock17g6/recursos:/app/dist/glock17g6/recursos:ro
+      - ./glock19g6/recursos:/app/dist/glock19g6/recursos:ro
       - ./glock17g5/recursos:/app/dist/glock17g5/recursos:ro
       - ./glock22/recursos:/app/dist/glock22/recursos:ro
       - ./glock20/recursos:/app/dist/glock20/recursos:ro
