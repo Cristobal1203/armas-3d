@@ -1,6 +1,6 @@
 // Glock 22 Gen5, en .40 S&W: parte de la 17 Gen5 y cambia lo que la distingue. Cifras publicadas por Glock y fuentes de referencia.
 import { mag, F } from '../../src/data/comun.js';
-import { LOGO, INCL, ORIGEN, tamboresGlock } from '../../glock18/datos/arma.js';
+import { LOGO, INCL, ORIGEN, tamboresGlock, transparente } from '../../glock18/datos/arma.js';
 import { GLOCK17G5 } from '../../glock17g5/datos/arma.js';
 export { LOGO, INCL, ORIGEN };
 const G = F('us.glock.com'), WK = F('en.wikipedia.org/wiki/Glock'), FO = F('Fotos de referencia'), PO = 'Polímero negro';
@@ -8,12 +8,16 @@ const debajo = [{ t: '', x: -0.1, y: 0, w: 1.25, h: 1.05, s: 1, m: 'grabado', ca
 const M = { cal: '40sw', R: 4000, e: 'glock', sesgo: 0.388, salto: 0.552, sello: '.40', mat: 'polimero_negro', acabado: PO, claro: false, colorElevador: 'naranja', elevador: 'elevador_g', placa: 'placa_40sw', debajo, logo: LOGO }, MAS = { base: 'base_mas2', masDos: true, alto: 2.05, pie: -0.9 }, PL = { base: 'base_g5', labio: true, alto: 1.15 };
 const de = (id) => GLOCK17G5.CARGADORES.find((c) => c.id === id).piezas, plana = de('g5_17'), mas0 = de('g5_19'), mas = { ...mas0, base: { ...mas0.base, nombre: 'Base alta', funcion: 'Cierra el cargador, deja sitio para un cartucho más de .40 y sirve para tirar de él.', datos: [['Nombre en inglés', '+2 floor plate'], ['Capacidad extra', '1 cartucho en .40'], WK] } };
 const dato = (n, o = []) => [['Capacidad', String(n)], ['Calibre', '.40 S&W'], ['Columnas', '2, alternas'], ...o];
-export const CARGADORES = [
+const RECTOS = [
   mag({ ...M, ...PL, id: 'g22_15', nombre: 'De 15', cap: 15, testigos: 15, L: 11.25, cuerpo: 'g40_cuerpo_15', piezas: plana, texto: 'El de serie de la Glock 22: mide como el de 17 de 9 mm, pero el .40 es más grueso y caben dos menos.', datos: dato(15, [G]) }),
   mag({ ...M, ...MAS, id: 'g22_16', nombre: 'De 16 (15+1)', cap: 16, testigos: 15, L: 11.25, cuerpo: 'g40_cuerpo_15', piezas: mas, texto: 'El cuerpo de serie con la base alta.', datos: dato(16, [WK]) }),
   mag({ ...M, ...PL, id: 'g22_10', nombre: 'De 10', cap: 10, testigos: 10, L: 11.25, cuerpo: 'g40_cuerpo_10', piezas: plana, texto: 'Por fuera mide lo mismo que el de 15, pero admite 10.', datos: dato(10, [['Uso', 'Lugares que limitan la capacidad'], WK]) }),
   mag({ ...M, ...PL, id: 'g22_22', nombre: 'De 22', cap: 22, testigos: 22, L: 14.8, cuerpo: 'g40_cuerpo_22', piezas: plana, texto: 'El largo de la marca en .40.', datos: dato(22, [WK]) }),
   mag({ ...M, ...MAS, id: 'g22_23', nombre: 'De 23 (22+1)', cap: 23, testigos: 22, L: 14.8, cuerpo: 'g40_cuerpo_22', piezas: mas, texto: 'El más largo de la marca en .40, con la base alta.', datos: dato(23, [WK]) }),
+];
+const claro = (n) => transparente(RECTOS.find((c) => c.cap === n), `g22_t${n}`);
+export const CARGADORES = [
+  ...RECTOS, claro(15), claro(22),
   // En .40 caben menos en cada vuelta del tambor: la torre lleva 18 para llegar a 50 y 100
   ...tamboresGlock(M, 'g22').map((s) => ({ ...s, torre: 18, datos: [['Tipo', 'Accesorio del juego'], ['Capacidad', String(s.cap)], ['Calibre', '.40 S&W'], ['Basado en', 'Los tambores de 9 mm de otros fabricantes']] })),
 ];

@@ -7,10 +7,10 @@ Maqueta visual, no funcional. La 17 en calibre .40, con la corredera más ancha 
 
 ## Cargadores
 
-- De 15, el de serie
+- De 15, el de serie, negro y transparente
 - De 16 (15+1)
 - De 10
-- De 22
+- De 22, negro y transparente
 - De 23 (22+1)
 - Tambor de 50, negro y transparente, versión del juego
 - Doble tambor de 100, negro y transparente, versión del juego

@@ -71,5 +71,8 @@ export const sonido = {
   },
   /** La vaina se tumba y rueda hasta pararse. */
   rueda: (lado = 0, tono = 1, blando = false) => pieza('casquillo_rueda', blando ? 0.07 : 0.13, tono * (0.94 + Math.random() * 0.12), { lado, eco: 0.2, corte: blando ? 6500 : 0 }),
+  /** Lanzagranadas: golpe hueco y grave al salir, y el estallido lejano. */
+  lanza: () => { if (!activo) return; listo(); suena(versiones('lanza', (sr) => { const n = Math.floor(sr * 0.5), d = new Float32Array(n); let a = 0, f = 0; for (let i = 0; i < n; i++) { const t = i / sr; a += (Math.random() * 2 - 1 - a) * 0.09; f += (2 * Math.PI * (62 + 95 * Math.exp(-t / 0.03))) / sr; d[i] = Math.tanh(Math.sin(f) * Math.exp(-t / 0.075) * 1.5 + a * Math.exp(-t / 0.05) * 3) * Math.min(1, t * 900) * Math.min(1, (n - i) / (sr * 0.05)) * 0.9; } return d; }), 0.85, 1, { eco: 0.5 }); },
+  estalla: (k = 1) => { if (!activo) return; listo(); suena(versiones('estalla', (sr) => { const n = Math.floor(sr * 1.8), d = new Float32Array(n); let a = 0, b = 0, f = 0; for (let i = 0; i < n; i++) { const t = i / sr, w = Math.random() * 2 - 1; a += (w - a) * 0.16; b += (w - b) * 0.02; f += (2 * Math.PI * (34 + 70 * Math.exp(-t / 0.05))) / sr; d[i] = Math.tanh(a * Math.exp(-t / 0.07) * 4 + b * Math.exp(-t / 0.5) * 9 + Math.sin(f) * Math.exp(-t / 0.2) * 1.4) * Math.min(1, (n - i) / (sr * 0.3)) * 0.92; } return d; }), 0.8 * k, k < 1 ? 1.5 : 1, { eco: 0.8 }); },
   diana: (k = 1) => pieza('diana', 0.35 * k, 0.94 + Math.random() * 0.12, { eco: 0.8, t: 0.03 }),
 };

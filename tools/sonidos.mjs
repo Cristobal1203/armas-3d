@@ -52,6 +52,9 @@ const ARMAS = {
   glock18: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.8], ['g17a', 3.7, 0.4, 0.75]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
   glock17g6: { ...G17, disparo_9mm: [[['g17b', 19.15, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]] },
   glock17g5: { ...G17, disparo_9mm: [[['g17b', 7.2, 0.8, 0.7], ['g17a', 3.7, 0.4, 0.9]]], disparo_9mm_auto: [[['g17a', 3.7, 0.24, 0.9], ['g17b', 7.2, 0.12, 0.7], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
+  // Tampoco la hay de un 10 mm: el .45 y la Glock 17 reales, con más pegada
+  tti34: { ...G17 },
+  glock20: { ...G17, disparo_10mm: [[['c45b', 0.93, 0.85, 1], ['g17b', 19.15, 0.6, 0.65]]] },
   // Sin grabación libre de un disparo de .40: el golpe de una Glock 17 real con el cuerpo, más grave, de un .45
   glock22: { ...G17, disparo_40sw: [[['c45b', 0.93, 0.75, 1], ['g17b', 7.2, 0.5, 0.5]]], disparo_40sw_auto: [[['c45b', 0.93, 0.2, 1], ['g17a', 3.7, 0.2, 0.6], ['g17t', 23.06, 0.12, 0.16, 0.03]]] },
   m82: {
@@ -77,6 +80,8 @@ ARMAS.beretta93r = { ...M1911, vacio: [['m9dry', 0, 0.18]], meter: [['berr', 4.5
 // Colt 1911: manejo y disparo de 1911 reales del .45
 ARMAS.colt1911 = { ...M1911, disparo_45acp: [[['c45a', 1.53, 0.95, 1], ['c45b', 0.93, 0.5, 0.45]]] };
 // MP40: sin grabaciones libres verificadas; disparo de otro subfusil de 9 mm a cerrojo abierto (Carl Gustav M45) y manejo de armas parecidas
+// PPSh-41: disparos de una PPSh real; el cerrojo, de los mismos subfusiles que la MP40
+ARMAS.ppsh41 = { boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]], reten: [['s1911', 391.44, 0.07]], disparo_762x25: [[['pp1', 0.965, 0.9, 1]]], disparo_762x25_auto: [[['pp1', 0.965, 0.3, 1]]] };
 ARMAS.mp40 = { boton: [['g19', 26.94, 0.1]], atras: [['evo', 77.14, 0.2]], tope: [['evo', 74.77, 0.12]], adelante: [['evo', 77.47, 0.24]], reten: [['s1911', 391.44, 0.07]], disparo_9mm: [[['m45a', 2.24, 0.75, 1]]], disparo_9mm_auto: [[['m45a', 2.24, 0.3, 1]]] };
 // Walther PPK, un disparo por calibre: .380, .22 y 7,65 de pistolas reales de esos calibres; el 6,35, sin grabación libre, se saca del 7,65
 { const { reten: _r, ...M } = M1911; ARMAS.ppk = { ...M, vacio: [['p38dry', 0, 0.16]], disparo_380: [[['berb', 4.41, 0.33, 1]]], disparo_32acp: [[['mau', 0.66, 0.6, 1]]], disparo_22lr: [[['r22', 0.48, 0.7, 1]]], disparo_25acp: [[['mau', 0.66, 0.22, 1], ['r22', 0.48, 0.4, 0.5]]] }; }

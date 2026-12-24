@@ -1,0 +1,4 @@
+// Orden de armado de la Combat Master. Por dentro es una Glock: usa los pasos de limpieza de la 18C, sin selector y con el embudo ya puesto en el armazón.
+import { MONTAJE as G18 } from '../../glock18/datos/montaje.js';
+const sin = (l) => l.filter((i) => i !== 'selector');
+export const MONTAJE = { ...G18, nota: 'Es una Glock 34 personalizada: se desmonta para limpiar igual que las demás Glock. El embudo se queda en la empuñadura.', aparte: { ...G18.aparte, piezas: sin(G18.aparte.piezas) }, pasos: G18.pasos.map((s) => { if (!s.p) return s; const p = sin(s.p), via = s.via && typeof s.via === 'object' && !Array.isArray(s.via) ? Object.fromEntries(Object.entries(s.via).filter(([k]) => k !== 'selector')) : s.via; return p.includes('palanca') ? { ...s, p: [...p, 'brocal'], via: { ...via, brocal: [[0, -4, 0]] } } : { ...s, p, via }; }) };

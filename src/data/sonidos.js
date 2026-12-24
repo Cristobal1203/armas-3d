@@ -97,6 +97,25 @@ export const SONIDOS = {
     "disparo_9mm": 1,
     "disparo_9mm_auto": 1
   },
+  "tti34": {
+    "boton": 2,
+    "sacar": 1,
+    "meter": 1,
+    "vacio": 2,
+    "atras": 2,
+    "tope": 2,
+    "adelante": 3
+  },
+  "glock20": {
+    "boton": 2,
+    "sacar": 1,
+    "meter": 1,
+    "vacio": 2,
+    "atras": 2,
+    "tope": 2,
+    "adelante": 3,
+    "disparo_10mm": 1
+  },
   "glock22": {
     "boton": 2,
     "sacar": 1,
@@ -222,6 +241,15 @@ export const SONIDOS = {
     "reten": 1,
     "traba": 1,
     "disparo_45acp": 1
+  },
+  "ppsh41": {
+    "boton": 1,
+    "atras": 1,
+    "tope": 1,
+    "adelante": 1,
+    "reten": 1,
+    "disparo_762x25": 1,
+    "disparo_762x25_auto": 1
   },
   "mp40": {
     "boton": 1,

@@ -7,6 +7,9 @@ Cada arma tiene su propio sitio, en un archivo independiente que solo se descarg
 | `19x.js` | Glock 19X: búnker abovedado en grafito, con costillas y luz cálida |
 | `glock17g5.js` | Glock 17 Gen5: galería de cinco calles, con mamparas de vidrio |
 | `glock22.js` | Glock 22 Gen5: academia de policía, con módulos de madera, gradas y ventanas altas |
+| `glock20.js` | Glock 20 Gen4: puesto ártico entre icebergs |
+| `tti34.js` | TTI Combat Master: galería de espejos, con un eje rojo |
+| `ppsh41.js` | PPSh-41: estación de metro |
 | `glock17g6.js` | Glock 17 Gen6: sala técnica con techo de retícula luminosa y lamas |
 | `glock18.js` | Glock 18C: túnel octogonal con anillos ámbar y un gran ventilador |
 | `kuna.js` | Springfield Kuna: nave de ladrillo con cerchas y campanas |

@@ -20,6 +20,9 @@ services:
       - ./glock17g6/recursos:/app/dist/glock17g6/recursos:ro
       - ./glock17g5/recursos:/app/dist/glock17g5/recursos:ro
       - ./glock22/recursos:/app/dist/glock22/recursos:ro
+      - ./glock20/recursos:/app/dist/glock20/recursos:ro
+      - ./tti34/recursos:/app/dist/tti34/recursos:ro
+      - ./ppsh41/recursos:/app/dist/ppsh41/recursos:ro
       - ./kimber/recursos:/app/dist/kimber/recursos:ro
       - ./luger/recursos:/app/dist/luger/recursos:ro
       - ./staccato/recursos:/app/dist/staccato/recursos:ro

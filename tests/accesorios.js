@@ -1,0 +1,8 @@
+// Accesorios: cada opción se monta sin errores y hace lo suyo (retroceso, aumento, láser, silenciador). Pégalo en la consola con `npm run dev`.
+(async () => {
+  const a = window.app, A = a.accesorios, E = a.equipo, { W } = await import('/src/data/activa.js'), R = { mal: [], fallos: [] }, w = (ms) => new Promise((r) => setTimeout(r, ms)); addEventListener('error', (e) => R.fallos.push(e.message));
+  a.exhibicion(); await w(700); const serie = Object.fromEntries(W.equipo.map((e) => [e.id, e.valor])); for (const e of W.equipo) E.elegir(e.id, e.valor); await w(300); if (Math.abs(A.apoyo - 1) > 1e-6) R.mal.push('serie');
+  for (const e of W.equipo) { for (const [v] of e.opciones) { E.elegir(e.id, v); await w(60); if (E.valor[e.id] !== v) R.mal.push(`${e.id}:${v}`); if (!(A.apoyo > 0.3 && A.apoyo < 2) || !A.resumen) R.mal.push(`apoyo ${v}`); (R.cuanto ??= {})[`${e.id}:${v}`] = +A.apoyo.toFixed(2); if (v === 'laser') { if (!A.conLaser) R.mal.push('laser'); await w(120); if (!A.haz.visible) R.mal.push('haz'); A.encender(false); await w(120); if (A.haz.visible) R.mal.push('laser apagado'); A.encender(true); } if (v === 'silenciador' && !E.silenciado) R.mal.push('silenciador'); } E.elegir(e.id, serie[e.id]); }
+  if (W.zoom) { a.primera(); await w(500); for (const [id, l] of Object.entries(W.zoom)) { const e = W.equipo.find((q) => q.opciones.some(([o]) => o === id)); if (e.id === 'aumento') E.elegir('visor', 'visor'); E.elegir(e.id, id); await w(700); a.mira.apuntar(true); await w(900); if (a.mira.zoom !== l[0] || a.stage.camera.fov > 32 / l[0] + 2) R.mal.push(`zoom ${id}`); E.elegir(e.id, serie[e.id]); } E.elegir('visor', serie.visor); a.exhibicion(); }
+  if (R.fallos.length) R.mal.push('errores'); return R;
+})()

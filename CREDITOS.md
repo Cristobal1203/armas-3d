@@ -33,6 +33,8 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 
 De la misma Free Firearm Sound Library salen también el 9 mm corto de la PPK (una Bersa), su .22 LR (una Ruger) y los disparos del AK-47 y del Draco (un AK-47 y un SKS reales de 7,62×39). El 6,35 de la PPK no tiene grabación libre: se obtiene del 7,65 y del .22. El manejo del AK-47 y del Draco es de otras armas largas.
 
+De esa biblioteca salen también los disparos de la PPSh-41, de una PPSh real. La Combat Master usa grabaciones de Glock 17, y la Glock 20, una mezcla de Glock 17 y de una pistola del .45. El lanzagranadas M203 suena con un sonido sintético.
+
 Tampoco hay una libre de un disparo de .40 S&W: la Glock 22 mezcla una Glock 17 y una pistola del .45 reales.
 
 No hay grabación libre de una Glock 18: la 18C suena con disparos reales de una Glock 17, que comparte calibre, más cortos y secos en automático.

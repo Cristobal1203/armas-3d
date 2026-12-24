@@ -27,6 +27,16 @@ export const CARGAS = {
     c('syn165', '165 gr de camisa sintética', 'fmj', 165, 344, 'Syntech de Federal, cubierta de plástico rojo en vez de cobre.', { camisa: SIN, culote: ['FEDERAL', '40 S&W'] }),
     c('acero', '180 gr con vaina de acero', 'fmj', 180, 300, 'Munición económica, con la vaina de acero gris.', { casco: ACERO, culote: ['WOLF', '40 S&W'] }),
   ] },
+  '10mm': { base: [180, 396], l: [
+    c('xtp155', '155 gr punta hueca', 'hp', 155, 457, 'XTP de Hornady cargada por Underwood: la más rápida de la lista.', { ...N, casco: NIQ, culote: ['UNDERWOOD', '10mm AUTO'] }),
+    c('fmj155', '155 gr encamisada', 'fmj', 155, 457, 'De Underwood, con punta plana. Ligera y muy rápida.', { ...N, casco: NIQ, culote: ['UNDERWOOD', '10mm AUTO'] }),
+    c('norma200', '200 gr encamisada', 'fmj', 200, 366, 'Como la primera que fabricó Norma, en 1983, para la pistola Bren Ten.', { culote: ['NORMA', '10mm AUTO'] }),
+    c('cd175', '175 gr FlexLock', 'fmj', 175, 354, 'Critical Duty de Hornady, con relleno de plástico rojo en la punta.', { ...N, casco: NIQ, punta: ROJO, largoPunta: 0.1, culote: ['HORNADY', '10mm AUTO'] }),
+    c('gd200', '200 gr punta hueca', 'hp', 200, 335, 'Gold Dot de Speer, con la camisa unida al núcleo.', { ...N, casco: NIQ, culote: ['SPEER', '10mm AUTO'] }),
+    c('xtp180', '180 gr punta hueca', 'hp', 180, 389, 'XTP de Hornady, el peso clásico del calibre.', { culote: ['HORNADY', '10mm AUTO'] }),
+    c('duro200', '200 gr de plomo duro', 'plana', 200, 381, 'Bala maciza de plomo endurecido, sin camisa, para el campo.', { ...N, casco: NIQ, camisa: '#6f7274', culote: ['UNDERWOOD', '10mm AUTO'] }),
+    c('suave180', '180 gr reducida', 'fmj', 180, 314, 'Carga floja para entrenar, con la fuerza de un .40 S&W.', { culote: ['FEDERAL', '10mm AUTO'] }),
+  ] },
   '45acp': { base: [230, 255], l: [
     c('hst230', '230 gr punta hueca', 'hp', 230, 271, 'HST de Federal, con el peso clásico del calibre.', { ...N, casco: NIQ, culote: ['FEDERAL', '45 AUTO'] }),
     c('hst230p', '230 gr punta hueca +P', 'hp', 230, 290, 'La misma bala con más presión de la normal.', { ...N, casco: NIQ, culote: ['FEDERAL', '45 AUTO+P'], presion: true }),

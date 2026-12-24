@@ -89,7 +89,9 @@ export class Puzzle {
   }
   /** Media altura de la pieza con un giro dado. */
   #altura(p, q) { let h = 0; for (const [e, v] of Object.entries(EJES)) h += Math.abs(V.copy(v).applyQuaternion(q).y) * p.half[e]; return h; }
-  #sobreMesa(p) { if (!p) return; const r = p.root.position; r.y = Math.max(r.y, this.#altura(p, p.root.quaternion) + 0.05); r.x = THREE.MathUtils.clamp(r.x, -38, 38); r.z = THREE.MathUtils.clamp(r.z, -24, 24); }
+  /** Suelta la pieza dentro de los límites de la mesa. */
+  #caer(p) { const r = p.root.position; r.x = THREE.MathUtils.clamp(r.x, -38, 38); this.app.physics.release(p); }
+  #sobreMesa(p) { if (!p) return; const r = p.root.position; r.y = Math.max(r.y, this.#altura(p, p.root.quaternion) + 0.05); const X = Math.max(38, Math.abs(this.info.get(p.id)?.meta.x ?? 0) + 1); r.x = THREE.MathUtils.clamp(r.x, -X, X); /* las armas largas tienen piezas más allá de 38 */ r.z = THREE.MathUtils.clamp(r.z, -24, 24); }
 
   /** Ángulo (grados) hasta la orientación visual correcta, contando simetrías. */
   angulo(p) {
@@ -152,11 +154,11 @@ export class Puzzle {
   }
   #resolver(p, caer) {
     const m = this.#medir(p), r = evaluar(m, this.dif), inf = this.info.get(p.id);
-    if (r === 'encaja' && !this.toca(p)) { this.#espera(); p.flash(LATON, 1.2); if (caer) { inf.estado = 'mesa'; this.app.physics.release(p); } return this.app.ui.refresh(); }
+    if (r === 'encaja' && !this.toca(p)) { this.#espera(); p.flash(LATON, 1.2); if (caer) { inf.estado = 'mesa'; this.#caer(p); } return this.app.ui.refresh(); }
     if (r === 'encaja') return this.#encajar(p, m);
     if (r === 'girar') { this.errores++; sonido.fallo(); p.flash(ROJO, 1.4); this.app.ui.aviso(`Está en su zona, pero le faltan ${Math.round(m.ang)}° de giro.`); }
     if (r === 'zona-ajena') { this.errores++; sonido.fallo(); p.flash(ROJO, 1.4); this.app.ui.aviso('Esa zona es de otra pieza.'); }
-    if (caer && r !== 'girar') { inf.estado = 'mesa'; this.app.physics.release(p); } else inf.estado = 'aire'; // con giro pendiente queda suspendida
+    if (caer && r !== 'girar') { inf.estado = 'mesa'; this.#caer(p); } else inf.estado = 'aire'; // con giro pendiente queda suspendida
     this.app.ui.refresh();
   }
   #encajar(p, m, entera) {
@@ -198,7 +200,7 @@ export class Puzzle {
     const inf = this.info.get(p.id); if (inf.estado !== 'mesa') return; inf.estado = 'aire'; this.app.physics.grab(p); const y0 = p.root.position.y, y1 = Math.max(y0, p.radius * 0.8 + 1.5);
     tween(0.35, (k) => { p.root.position.y = y0 + (y1 - y0) * k; }, { key: `p:${p.id}`, easing: ease.out }); this.app.ui.refresh();
   }
-  soltar(p) { const inf = this.info.get(p.id); if (inf.estado !== 'aire') return; cancel(`p:${p.id}`); cancel(`r:${p.id}`); this.tc.detach(); inf.estado = 'mesa'; this.app.physics.release(p); if (this.herramienta !== 'mano') this.setTool('mano'); this.app.ui.refresh(); }
+  soltar(p) { const inf = this.info.get(p.id); if (inf.estado !== 'aire') return; cancel(`p:${p.id}`); cancel(`r:${p.id}`); this.tc.detach(); inf.estado = 'mesa'; this.#caer(p); if (this.herramienta !== 'mano') this.setTool('mano'); this.app.ui.refresh(); }
   suspendida(p) { return this.info.get(p.id).estado === 'aire'; }
   setTool(h) {
     this.herramienta = h; const p = this.app.sel; this.tc.detach(); this.app.canvas.dataset.tool = h;

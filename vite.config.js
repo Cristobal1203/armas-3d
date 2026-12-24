@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { cp, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-const ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper', 'glock18', 'glock17g6', 'glock17g5', 'glock22', 'kimber', 'luger', 'staccato', 'm4a1', 'scar', 'beretta93r', 'colt1911', 'mp40', 'ppk', 'ak47', 'draco'];
+const ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper', 'glock18', 'glock17g6', 'glock17g5', 'glock22', 'glock20', 'tti34', 'ppsh41', 'kimber', 'luger', 'staccato', 'm4a1', 'scar', 'beretta93r', 'colt1911', 'mp40', 'ppk', 'ak47', 'draco'];
 /** Los modelos viven en la carpeta de cada arma: al compilar se copian junto a la web, con la misma dirección. Para la web pública van comprimidos. */
 const recursos = (web) => {
   let salida;

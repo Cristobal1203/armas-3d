@@ -118,7 +118,7 @@ export class Manos {
       app.montar(id ?? app.cargador, n); app.conCargador = true; if (D.fallo) D.fallo.libre = true; app.encuadreSuave(true); for (const p of this.P) p.root.visible = true;
       // La mano lo trae girado por una curva y lo endereza justo en la boca
       const trae = (k) => { const r = 1 - k; ex.set(0, 0, 0).addScaledVector(A, r * r).addScaledVector(B, 2 * k * r); eu.set(-s * 0.75 * r, 0, -0.55 * r * (1 - 0.3 * k)); this.#ponMag(DENTRO * (1.02 + 0.22 * r), ex, q.setFromEuler(eu)); }; trae(0);
-      tween(0.36, trae, { key: 'p:cargador', easing: ease.inOut, delay: dentro ? 0.12 : 0, onDone: () => {
+      tween(0.36 * (app.accesorios?.guia ?? 1), trae, { key: 'p:cargador', easing: ease.inOut, delay: dentro ? 0.12 : 0, onDone: () => {
         sonido.roce(); // roza la boca, resbala casi hasta dentro y el golpe de palma lo clava
         tween(0.13, (k) => this.#ponMag(DENTRO * (1.02 - 0.84 * k)), { key: 'p:cargador', easing: (t) => t * (2 - t), onDone: () => tween(0.055, (k) => this.#ponMag(DENTRO * 0.18 * (1 - k)), { key: 'p:cargador', delay: 0.05, easing: (t) => t * t, onDone: () => {
           sonido.meter(); this.#metido(); tween(0.12, () => {}, { key: 'cierra', onDone: () => {

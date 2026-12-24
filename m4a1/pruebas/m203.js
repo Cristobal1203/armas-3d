@@ -1,0 +1,8 @@
+// M203 de la M4A1: dispara una sola vez, se recarga, cuenta en el blanco y no estorba al fusil. Pégalo en la consola con `npm run dev`.
+(async () => {
+  const a = window.app, L = a.lanza, E = a.equipo, R = { mal: [], fallos: [] }, w = (ms) => new Promise((r) => setTimeout(r, ms)), si = (n, v) => v || R.mal.push(n); addEventListener('error', (e) => R.fallos.push(e.message)); a.exhibicion(); await w(700);
+  E.elegir('guardamanos', 'guardamanos_sup'); E.elegir('delante', ''); await w(200); si('sin montar', !L.hay); L.disparar(); si('no dispara sin montar', L.cargado); E.elegir('delante', 'm203'); await w(700); si('montado', L.hay && L.cargado);
+  const balas = a.balas; L.disparar(); await w(120); si('vacio', !L.cargado); L.disparar(); si('no repite', !L.cargado); si('fusil intacto', a.balas === balas); await w(700); L.recargar(); await w(150); si('ocupado', L.ocupado); si('se abre', L.tubo[0].position.x > L.x0[0]); await w(2200); si('recargado', L.cargado && !L.ocupado && Math.abs(L.tubo[0].position.x - L.x0[0]) < 1e-6);
+  a.primera(); await w(900); for (const g of ['practica', 'explosiva', 'humo', 'bengala']) { E.elegir('granada', g); if (!L.cargado) { L.recargar(); await w(2300); } const t = a.mira.tiros; L.disparar(); await w(1300); si(`llega ${g}`, a.mira.tiros === t + 1); }
+  L.recargar(); await w(200); a.exhibicion(); await w(300); si('cierra al salir', !L.ocupado && Math.abs(L.tubo[0].position.x - L.x0[0]) < 1e-6); E.elegir('guardamanos', 'clasico'); E.elegir('delante', 'bipode'); await w(200); si('pide carriles', E.valor.guardamanos === 'guardamanos_sup'); E.elegir('guardamanos', 'clasico'); await w(200); si('quita bipode', E.valor.delante === ''); if (R.fallos.length) R.mal.push('errores'); return R;
+})()

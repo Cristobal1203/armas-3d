@@ -26,7 +26,7 @@ export class Equipo {
   mostrar() { for (const p of this.app.parts.values()) if (!['selector', 'cargador', 'base'].includes(p.id)) p.root.visible = this.montada(p.id); }
   /** Coloca culata y miras según lo elegido. */
   aplicar(dur = 0) {
-    this.mostrar(); this.#pintar(); const pl = this.valor.culata === 'plegada' ? Math.PI : 0, gira = W.pliegue?.gira ?? 'y';
+    this.mostrar(); this.#pintar(); this.app.lanza?.revisar(); const pl = this.valor.culata === 'plegada' ? Math.PI : 0, gira = W.pliegue?.gira ?? 'y';
     if (this.ejes.length && Math.abs(this.ejes[0].g.rotation[gira] - pl) > 1e-3) { const a = this.ejes[0].g.rotation[gira], fin = () => { for (const { p } of this.ejes) p.recentrar(); this.app.medir(); }; const pon = (k) => { for (const { g } of this.ejes) g.rotation[gira] = a + (pl - a) * k; }; if (dur) { sonido.pliegue(); tween(dur, pon, { key: 'pliegue', onDone: fin }); } else { cancel('pliegue'); pon(1); fin(); } }
     if (this.corren.length) { const b = this.valor[W.desliza.eq] === W.desliza.valor ? W.desliza.dx * W.E : 0, a = this.corren[0].g.position.x, fin = () => { for (const { p } of this.corren) p.recentrar(); this.app.medir(); }, pon = (k) => { for (const { g } of this.corren) g.position.x = a + (b - a) * k; }; cancel('desliza'); if (Math.abs(a - b) > 1e-3) { if (dur) { sonido.pliegue(); tween(dur, pon, { key: 'desliza', onDone: fin }); } else { pon(1); fin(); } } }
     for (const h of this.hojas) { const a = h.g.rotation[h.eje], b = this.valor[h.eq] !== h.plegado ? 0 : h.giro, key = `hoja:${h.g.name}`; cancel(key); if (Math.abs(a - b) < 1e-3) continue; const grande = h.eq !== 'miras', fin = () => { if (grande) { h.p.recentrar(); this.app.medir(); } }; if (dur && grande) sonido.pliegue(); if (dur) tween(dur * 0.7, (k) => (h.g.rotation[h.eje] = a + (b - a) * k), { key, easing: grande ? ease.inOut : ease.back, onDone: fin }); else { h.g.rotation[h.eje] = b; fin(); } }
@@ -39,7 +39,10 @@ export class Equipo {
   }
   elegir(id, v) {
     const e = W.equipo.find((q) => q.id === id); if (!e?.opciones.some(([o]) => o === v) || this.valor[id] === v) return; const { app } = this; if (app.sel) app.select(null); app.disparo.parar(!!W.abierto); this.valor[id] = v; if ((W.mirilla || W.mirasAuto) && id === 'visor') this.valor.miras = v ? 'plegadas' : 'levantadas'; /* sin mira telescópica se apunta con las de hierro */ this.guardar(); this.aplicar(0.5);
-    const p = app.parts.get(v); if (p) { sonido.encaje(); p.flash(LATON, 0.9); } else if (!v) sonido.sacar(); if (app.linterna && !this.montada('linterna')) app.setLinterna(false); app.medir(); app.encuadreSuave(); app.mira?.revisar(); app.ui.refresh();
+    for (const [base, l] of Object.entries(W.pide ?? {})) { // accesorios que necesitan los carriles de otra pieza
+      const g = W.equipo.find((q) => q.opciones.some(([o]) => o === base)); if (l.includes(v)) this.valor[g.id] = base; else if (id === g.id && v !== base) for (const q of W.equipo) if (l.includes(this.valor[q.id])) this.valor[q.id] = ''; this.guardar(); this.aplicar(0.5);
+    }
+    const p = app.parts.get(v); if (p) { sonido.encaje(); p.flash(LATON, 0.9); } else if (!v) sonido.sacar(); if (app.linterna && !this.montada('linterna')) app.setLinterna(false); app.medir(); app.encuadreSuave(); app.mira?.revisar(); app.lanza?.revisar(); app.ui.refresh();
   }
   guardar() { localStorage.setItem(K, JSON.stringify(this.valor)); }
   /** El cargador manda sobre el calibre: cambia los rótulos y la munición. */

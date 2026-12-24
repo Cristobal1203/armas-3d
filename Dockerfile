@@ -16,6 +16,9 @@ COPY glock18 ./glock18
 COPY glock17g6 ./glock17g6
 COPY glock17g5 ./glock17g5
 COPY glock22 ./glock22
+COPY glock20 ./glock20
+COPY tti34 ./tti34
+COPY ppsh41 ./ppsh41
 COPY kimber ./kimber
 COPY luger ./luger
 COPY staccato ./staccato

@@ -1,0 +1,18 @@
+// TTI Combat Master: galería de espejos, negra, con láminas de vidrio, luz fría y un eje rojo.
+import { SUELO as S, polvo } from './obra.js';
+import MARCA from './logos/tti.js';
+export default function (o) {
+  o.ambiente = [0x23262e, 0x141012, 1]; const F = 0xbfd4ff, R = 0xff3a30;
+  o.mat('suelo', { color: 0x0f1013, tex: 'pulido', escala: 520, rough: 0.12, env: 2.6 }); o.mat('muro', { color: 0x1b1c20, rough: 0.55, metal: 0.2, tex: 'hormigon', escala: 460, relieve: 0.3 }); o.mat('espejo', { color: 0xaeb8c6, metal: 1, rough: 0.08, env: 2.4 }); o.mat('canto', { color: 0x2b2d33, metal: 0.8, rough: 0.35 }); o.mat('frio', { color: F, luz: 3.2 }); o.mat('rojo', { color: R, luz: 2.8 }); o.mat('goma', { color: 0x121214, tex: 'goma', escala: 100 }); o.mat('acero', { color: 0xaab0b8, metal: 0.75, rough: 0.4, tex: 'metal', escala: 120 });
+  o.caja('suelo', [0, S - 6, 480], [1160, 12, 1700]); o.caja('muro', [0, 300, 480], [1160, 10, 1700], { paso: 80 }); for (const s of [-1, 1]) o.caja('muro', [s * 575, 100, 480], [14, 420, 1700]); o.caja('muro', [0, 100, -345], [1160, 420, 14]);
+  // Láminas de espejo giradas a los dos lados, como un biombo que se aleja, cada una con su filo de luz
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const z = -230 + i * 190, x = s * (330 + (i % 2) * 70), r = s * (i % 2 ? 0.62 : -0.5), c = Math.cos(r), n = Math.sin(r); o.caja('espejo', [x, 78, z], [128, 344, 3], { r: [0, r, 0], paso: 60 }); o.caja('canto', [x, 78, z + 3], [134, 350, 3], { r: [0, r, 0], paso: 60 }); for (const k of [-1, 1]) o.caja(k > 0 ? 'frio' : 'canto', [x + k * 67 * c, 78, z - k * 67 * n], [3, 350, 7], { r: [0, r, 0], paso: 500 }); o.caja('canto', [x, S + 4, z], [150, 8, 34], { r: [0, r, 0] }); o.lampara([x + 74 * c, 120, z - 74 * n], { color: F, i: 1.7, radio: 120 }); o.lampara([x + 74 * c, -20, z - 74 * n], { color: F, i: 1.1, radio: 100 }); }
+  // Aros de luz en el techo y una línea roja en el suelo que lleva hasta los blancos
+  for (let i = 0; i < 6; i++) { const z = -60 + i * 230; for (const [x, w, d] of [[0, 300, 5], [0, 300, 5]].map((q, j) => [q[0], q[1], j])) o.caja('frio', [x, 262, z + (d ? 60 : -60)], [w, 3, 5], { paso: 400 }); for (const s of [-1, 1]) o.caja('frio', [s * 150, 262, z], [5, 3, 125], { paso: 400 }); o.lampara([0, 246, z], { color: F, i: 2, radio: 150, hacia: [0, S, z], cono: 0.8 }); }
+  o.caja('rojo', [0, S + 0.6, 640], [5, 1.2, 1180], { paso: 400 }); for (let i = 0; i < 6; i++) o.lampara([0, S + 14, 140 + i * 210], { color: R, i: 0.9, radio: 60 }); for (const s of [-1, 1]) o.caja('canto', [s * 9, S + 1, 640], [5, 2, 1180], { paso: 200 });
+  for (const [x, z, k] of [[-190, 560, 1], [190, 560, 1], [-120, 860, 0.9], [120, 860, 0.9], [0, 1080, 1.2]]) { o.tubo('acero', [x, 20, z], [26 * k, 2.4], { r: [Math.PI / 2, 0, 0], lados: 36 }); o.tubo('rojo', [x, 20, z - 1.6], [6 * k, 1], { r: [Math.PI / 2, 0, 0], lados: 24 }); o.caja('canto', [x, -42, z + 3], [5, 118, 5]); o.caja('canto', [x, S + 3, z], [54, 6, 34]); }
+  for (let i = 0; i < 9; i++) o.caja('goma', [0, S + 18 + i * 42, 1300 - i * 4], [1140, 39, 14]);
+  o.caja('canto', [0, -52, 0], [36, 96, 22], { bajo: true, paso: 14 }); for (const s of [-1, 1]) o.caja('espejo', [s * 18.6, -52, 0], [1.4, 96, 23], { bajo: true }); o.caja('rojo', [0, S + 5, 0], [40, 1.4, 26], { bajo: true }); o.caja('canto', [0, S + 2, 0], [62, 5, 42], { bajo: true }); polvo(o, { color: 0xcfdcff, fuerza: 0.4 });
+  o.letrero({ svg: MARCA, panel: 'canto', marco: 'canto', logo: 'frio', p: [0, 150, 1120], ancho: 120, cuelga: 295 }); o.letrero({ svg: MARCA, panel: 'canto', marco: 'canto', logo: 'frio', p: [110, 56, -326], ancho: 105, mira: 1 });
+  return { fondo: 0x0b0c10, niebla: [620, 2300], lejos: 2500, limites: [-250, 250, -90, 205, -290, 290] };
+}

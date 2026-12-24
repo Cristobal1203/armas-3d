@@ -1,6 +1,6 @@
 # Colt M4A1
 
-Maqueta visual, no funcional. Carabina con guardamanos de carriles, culata deslizante y asa de mira.
+Maqueta visual, no funcional. Carabina con guardamanos de carriles, culata deslizante, empuñadura A2 y M203.
 
 - Origen: Estados Unidos. Colt; el Ejército adoptó la M4 en 1994
 - Calibres: 5,56×45 mm
@@ -26,7 +26,16 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 
 ## Accesorios
 
-Visor o EOTech, lupa de tres aumentos, miras de hierro, silenciador, linterna, láser, lanzagranadas M203, culata triangular y tres empuñaduras delanteras: vertical, corta y con bípode. El M203, el láser y la lupa son solo decorativos: no hacen nada.
+- Miras: de hierro, punto rojo, holográfica y de 4 aumentos (tipo ACOG). La lupa amplía ×3 al apuntar.
+- Boca: bocacha o silenciador.
+- Bajo el cañón: empuñadura vertical, corta, bípode o M203. Las tres primeras reducen el retroceso.
+- Láser: marca un punto donde apunta el arma (tecla `Y`). Linterna: tecla `L`.
+- Guardamanos de carriles o clásico. El clásico no admite accesorios de carril; el M203, sí.
+- Culata de carabina, ancha o triangular. Color negro o arena.
+
+## M203
+
+Se dispara aparte del fusil con `I` y se recarga con `Mayús` + `I`: el tubo corre hacia delante, cae la vaina y entra otra granada. Cuatro tipos: de práctica (polvo naranja), explosiva, de humo rojo y bengala. Es una animación con efectos: por dentro es macizo. El sonido es sintético, porque no hay una grabación libre.
 
 ## Montaje
 

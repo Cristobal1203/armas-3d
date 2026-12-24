@@ -12,6 +12,10 @@ Maqueta visual, no funcional. Apoyo plegable, dos visores, silenciador y accesor
 - 9 mm de 10
 - .40 S&W de 30
 - .40 S&W de 10
+- 9 mm: tambor de 50 (ProMag DRM-A125) y doble tambor de 100
+- .40 S&W: tambor de 50 y doble tambor de 100
+
+Solo el tambor de 50 en 9 mm existe a la venta. Los otros tres son propios del juego.
 
 Detalle, de fotos del real: escalones en el dorso, bajo los labios, y costillas en el cuerpo translúcido.
 

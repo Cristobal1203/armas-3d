@@ -1,7 +1,7 @@
 // Geometría visual de los cargadores rectos y curvos, en centímetros. Sin dependencias: la usan la aplicación y `tools`.
 // `s` baja por el eje del cargador desde los labios; `u` apunta hacia delante. `R` es el radio de la curva.
 export const CARTUCHOS = {
-  '9mm': { r: 0.49, largo: 2.95, nombre: '9×19 mm' }, '40sw': { r: 0.538, largo: 2.88, nombre: '.40 S&W' }, '22lr': { r: 0.36, largo: 2.54, nombre: '.22 LR' },
+  '9mm': { r: 0.49, largo: 2.95, nombre: '9×19 mm' }, '40sw': { r: 0.538, largo: 2.88, nombre: '.40 S&W' }, '10mm': { r: 0.538, largo: 3.2, nombre: '10 mm Auto', hu: 2.02 }, '22lr': { r: 0.36, largo: 2.54, nombre: '.22 LR' },
   // Tubo de una sola columna de la Luger: mismo cartucho, inclinado `nariz` hacia arriba
   '9mm_uno': { r: 0.49, largo: 2.95, nombre: '9×19 mm', hu: 1.74, uno: true, nariz: 0.5 },
   // Una sola columna, como en la 1911
@@ -13,6 +13,7 @@ export const CARTUCHOS = {
   // hu: media profundidad del cargador; k: tamaño de labios y relieves
   '57': { r: 0.397, largo: 4.05, nombre: '5,7×28 mm', hu: 2.35 }, '50bmg': { r: 1.021, largo: 13.84, nombre: '.50 BMG', hu: 7.9, k: 2 }, '416': { r: 1.021, largo: 11.81, nombre: '.416 Barrett', hu: 7.9, k: 2 },
   '556': { r: 0.479, largo: 5.74, nombre: '5,56×45 mm', hu: 3.12 }, '300blk': { r: 0.4775, largo: 5.74, nombre: '.300 Blackout', hu: 3.12 },
+  '762x25': { r: 0.4975, largo: 3.52, nombre: '7,62×25 mm', hu: 2.08 },
   '762x39': { r: 0.5675, largo: 5.6, nombre: '7,62×39 mm', hu: 3.05 },
   '762': { r: 0.598, largo: 7.11, nombre: '7,62×51 mm', hu: 3.95 }, '65cm': { r: 0.598, largo: 7.18, nombre: '6,5 Creedmoor', hu: 3.95 },
 };
@@ -70,12 +71,14 @@ const FINAS = {
   '762': { R1: 12.01, R: 1.37, f: 0.46, E1: 10.39, e: 1.4, E: 3.85, P1: 11.94, L1: 39.62, P2: 11.53, L2: 43.48, H: 8.72, L3: 51.18, G: 7.82, F: 5.33, r1: 0.6, r2: 0.45 },
   '65cm': { R1: 12.01, R: 1.37, f: 0.38, E1: 10.39, e: 1.4, E: 3.84, P1: 11.95, L1: 37.84, P2: 11.74, L2: 41.52, H: 7.49, L3: 48.77, G: 6.72, F: 5.33, r1: 0.85, r2: 0.25 },
   '762x39': { R1: 11.35, R: 1.5, f: 0.4, E1: 9.56, e: 0.95, E: 3.1, P1: 11.25, L1: 30.5, P2: 10.07, L2: 33, H: 8.6, L3: 38.7, G: 7.9, F: 5.5, r1: 0.5, r2: 0.35 },
+  // El fondo de la ranura y la altura del hombro del 7,62×25 son aproximados: no figuran en la fuente
+  '762x25': { R1: 9.95, R: 1.32, f: 0.35, E1: 8.5, e: 0.9, E: 3, P1: 9.83, L1: 18.4, P2: 9.48, L2: 20, H: 8.5, L3: 25, G: 7.85, F: 5, r1: 0.35, r2: 0.3 },
   '57': { R1: 7.8, R: 1.14, f: 0.3, E1: 6.6, e: 0.9, E: 2.75, P1: 7.95, L1: 21.7, P2: 7.92, L2: 24.2, H: 6.38, L3: 28.9, G: 5.7, F: 4.45, r1: 0.3, r2: 0.3 },
   '50bmg': { R1: 20.42, R: 2.11, f: 0.8, E1: 17.27, e: 2.6, E: 6.6, P1: 20.42, L1: 76.35, P2: 18.14, L2: 83.3, H: 14.22, L3: 99.31, G: 12.98, F: 8, r1: 1.2, r2: 1.2 },
   '416': { R1: 20.42, R: 2.11, f: 0.8, E1: 17.27, e: 2.6, E: 6.6, P1: 20.4, L1: 62.5, P2: 18.54, L2: 69.5, H: 11.63, L3: 83.06, G: 10.57, F: 8, r1: 1.2, r2: 1 },
 };
 /** Vainas rectas: largo `v`, radio de la bala `q`, de la boca `cu`, del cuerpo junto a la base `rb`, de la ranura `g` y del fulminante `F`. */
-export const RECTAS = { '9mm': { v: 1.915, q: 0.451, cu: 0.4825 }, '40sw': { v: 2.16, q: 0.508, cu: 0.537 }, '45acp': { v: 2.281, q: 0.574, cu: 0.6005, F: 0.267 }, '22lr': { v: 1.56, q: 0.285, cu: 0.288, F: 0 }, '380': { v: 1.727, q: 0.451, cu: 0.4737 }, '32acp': { v: 1.727, q: 0.397, cu: 0.4274, rb: 0.428, g: 0.395 }, '25acp': { v: 1.562, q: 0.319, cu: 0.3505, rb: 0.353, g: 0.32, F: 0.2 } };
+export const RECTAS = { '9mm': { v: 1.915, q: 0.451, cu: 0.4825 }, '40sw': { v: 2.16, q: 0.508, cu: 0.537 }, '10mm': { v: 2.52, q: 0.508, cu: 0.537 }, '45acp': { v: 2.281, q: 0.574, cu: 0.6005, F: 0.267 }, '22lr': { v: 1.56, q: 0.285, cu: 0.288, F: 0 }, '380': { v: 1.727, q: 0.451, cu: 0.4737 }, '32acp': { v: 1.727, q: 0.397, cu: 0.4274, rb: 0.428, g: 0.395 }, '25acp': { v: 1.562, q: 0.319, cu: 0.3505, rb: 0.353, g: 0.32, F: 0.2 } };
 /** Redondea la esquina `b` entre `a` y `c`, a `d` de distancia. */
 const curva = (a, b, c, d, n = 6) => { const h = (p) => { const m = Math.hypot(p[0] - b[0], p[1] - b[1]); return [b[0] + ((p[0] - b[0]) / m) * d, b[1] + ((p[1] - b[1]) / m) * d]; }, u = h(a), v = h(c); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = 1 - t; return [0, 1].map((k) => s * s * u[k] + 2 * s * t * b[k] + t * t * v[k]); }); };
 /** Cartucho de fusil. `b.bala`: largo total, largo de la ojiva y diámetro de la punta, en milímetros. */
@@ -95,6 +98,6 @@ function fina(cal, tipo, b) {
 export function perfiles(cal, tipo, carga) {
   if (FINAS[cal]) return fina(cal, tipo, carga); const { r, largo } = CARTUCHOS[cal], h = largo / 2, { v, q, cu, rb = r - 0.004, g = r - 0.07, F = 0.222 } = RECTAS[cal], b = -h + v, l = largo - v, B = (t) => b + l * t;
   const culote = [[0, -h], ...(cal === '22lr' ? [] : [[F, -h], [F, -h + 0.03], [F + 0.02, -h + 0.03], [F + 0.02, -h]]), [r - 0.03, -h], [r, -h + 0.03], [r, -h + 0.12]], vaina = cal === '22lr' ? [...culote.map(([a, y]) => [a, Math.min(y, -h + 0.1)]), [cu, -h + 0.13], [cu, b], [cu - 0.02, b]] : [...culote, [g, -h + 0.18], [g, -h + 0.27], [rb, -h + 0.35], [cu, b], [cu - 0.03, b]];
-  const bala = tipo === 'hp' ? [[q, b - 0.03], [q, B(0.35)], [q * 0.88, B(0.68)], [q * 0.62, B(0.95)], [q * 0.56, B(0.985)], [q * 0.46, B(0.97)], [q * 0.3, B(0.62)], [0, B(0.55)]] : tipo === 'swc' ? [[q, b - 0.03], [q, B(0.12)], [q * 0.8, B(0.14)], [q * 0.46, B(1)], [0, B(1)]] : cal === '40sw' || tipo === 'plana' ? [[q, b - 0.03], [q, B(0.3)], [q * 0.9, B(0.6)], [q * 0.72, B(0.92)], [q * 0.62, B(1)], [0, B(1)]] : [[q, b - 0.03], [q, B(0.25)], [q * 0.93, B(0.5)], [q * 0.76, B(0.74)], [q * 0.5, B(0.92)], [q * 0.25, B(0.985)], [0, B(1)]];
+  const bala = tipo === 'hp' ? [[q, b - 0.03], [q, B(0.35)], [q * 0.88, B(0.68)], [q * 0.62, B(0.95)], [q * 0.56, B(0.985)], [q * 0.46, B(0.97)], [q * 0.3, B(0.62)], [0, B(0.55)]] : tipo === 'swc' ? [[q, b - 0.03], [q, B(0.12)], [q * 0.8, B(0.14)], [q * 0.46, B(1)], [0, B(1)]] : cal === '40sw' || cal === '10mm' || tipo === 'plana' ? [[q, b - 0.03], [q, B(0.3)], [q * 0.9, B(0.6)], [q * 0.72, B(0.92)], [q * 0.62, B(1)], [0, B(1)]] : [[q, b - 0.03], [q, B(0.25)], [q * 0.93, B(0.5)], [q * 0.76, B(0.74)], [q * 0.5, B(0.92)], [q * 0.25, B(0.985)], [0, B(1)]];
   return { vaina, bala };
 }

@@ -1,6 +1,7 @@
 // Ficha de munición: el cartucho dibujado con sus medidas, los datos de cada carga y la comparación con los demás calibres.
 import { W } from '../data/activa.js';
 import { MUNICIONES, gramos, energia } from '../data/municiones.js';
+import { efectoDe } from '../data/efectos.js';
 import { perfiles } from '../data/curvo.js';
 const n = (v, d = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });
 let serie = 0;
@@ -23,6 +24,7 @@ export function fichaMunicion(cal, bala) {
   return `<div class="municion"><h2>${m.nombre}</h2><p>${m.uso}</p>${otros.length > 1 ? `<div class="seg" role="group" aria-label="Calibre">${otros.map((k) => `<button data-mun-cal="${k}" aria-pressed="${k === cal}">${W.calibres[k]}</button>`).join('')}</div>` : ''}${plano(cal, bala)}
 <h3>Carga</h3><div class="cargas">${l.map((b) => `<button data-mun="${b.id}" aria-pressed="${b.id === bala.id}">${b.nombre}</button>`).join('')}</div>${bala.texto ? `<p>${bala.texto}</p>` : ''}
 ${filas([['Peso de la bala', `${n(gramos(bala.gr), 1)} g (${bala.gr} gr)`], ['Velocidad', `≈ ${n(bala.vel)} m/s`], ['Energía', `≈ ${n(energia(bala))} J`]])}
+<h3>Lo que se ve</h3>${filas([['Al disparar', efectoDe(cal, bala).sale], ['Al dar en el blanco', efectoDe(cal, bala).da]])}
 <h3>El cartucho</h3>${filas([['También se llama', m.otros], ['Origen', m.origen], ['Diseño', m.autor], ['Diámetro de la bala', `${n(m.bala, 2)} mm`], ['Diámetro de la base', `${n(m.base, 2)} mm`], ['Forma', m.forma]])}
 <h3>A la misma escala</h3>${comparar(cal)}<p class="nota">Velocidad en la boca, aproximada: cambia con la marca y el largo del cañón. Medidas: <a href="${m.fuente}" target="_blank" rel="noopener">Wikipedia</a>.</p><div class="acciones"><button data-d="seguir" class="fuerte">Cerrar</button></div></div>`;
 }

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { perfiles, CARTUCHOS, RECTAS } from '../data/curvo.js';
 /** Marcas del culote cuando la carga no trae las suyas; el .22 LR no lleva fulminante en el centro. */
-const MARCAS = { '9mm': ['9 mm', 'LUGER'], '40sw': ['40', 'S&W'], '45acp': ['45', 'AUTO'], '380': ['380', 'AUTO'], '32acp': ['32', 'AUTO'], '25acp': ['25', 'AUTO'], '57': ['FN', '5.7x28'], '50bmg': ['LC', '20'], '416': ['BARRETT', '416'] };
+const MARCAS = { '9mm': ['9 mm', 'LUGER'], '40sw': ['40', 'S&W'], '10mm': ['10mm', 'AUTO'], '45acp': ['45', 'AUTO'], '380': ['380', 'AUTO'], '32acp': ['32', 'AUTO'], '25acp': ['25', 'AUTO'], '57': ['FN', '5.7x28'], '50bmg': ['LC', '20'], '416': ['BARRETT', '416'] };
 const C = (h) => new THREE.Color(h), LATON = C(0xd0a85c), RECOCIDO = C(0x9a7350), AZULADO = C(0x7d6f78), COBRE = C(0xb8714a), OSCURO = C(0x17110c), NIQUEL = C(0xcfcfca), PLOMO = C(0x6d6e70);
 /** Duplica cada esquina en dos puntos muy juntos: la luz marca el canto en vez de redondearlo. */
 const cantos = (l, e = 0.007) => l.flatMap((p, i) => { const a = l[i - 1], b = l[i + 1]; if (!a || !b) return [p]; const u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], m = Math.hypot(...u), n = Math.hypot(...v), k = (u[0] * v[0] + u[1] * v[1]) / (m * n); return k < -0.97 || m < e * 3 || n < e * 3 ? [p] : [[p[0] + (u[0] / m) * e, p[1] + (u[1] / m) * e], [p[0] + (v[0] / n) * e, p[1] + (v[1] / n) * e]]; });
@@ -65,7 +65,7 @@ const hechos = new Map();
 export function vestido(cal, b0, ligero = false) {
   const k = `${cal}|${b0.id}|${ligero}`; if (hechos.has(k)) return hechos.get(k); const b = { culote: MARCAS[cal], ...b0 }, N = ligero ? 20 : 56, D = ligero ? 4 : 1, recta = RECTAS[cal]; if (!recta) { const o = vestidoFusil(cal, b, N); hechos.set(k, o); return o; }
   const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo), base = p.vaina[0][1], [q, boca] = p.vaina.at(-1), punta = Math.max(...p.bala.map(([, y]) => y)), pr = recta.F ?? 0.222, qb = recta.q, BALA = b.plomo ? PLOMO : COBRE;
-  if (cal !== '40sw' && b.tipo === 'fmj') { const l = punta - boca; p.bala = [[qb, boca - 0.03], ...Array.from({ length: 23 }, (_, i) => { const t = 0.18 + (0.82 * i) / 22; return [qb * Math.sqrt(Math.max(0, 1 - ((t - 0.18) / 0.82) ** 2.3)), boca + l * t]; })]; }
+  if (cal !== '40sw' && cal !== '10mm' && b.tipo === 'fmj') { const l = punta - boca; p.bala = [[qb, boca - 0.03], ...Array.from({ length: 23 }, (_, i) => { const t = 0.18 + (0.82 * i) / 22; return [qb * Math.sqrt(Math.max(0, 1 - ((t - 0.18) / 0.82) ** 2.3)), boca + l * t]; })]; }
   // ---- Vaina ----
   const lv = denso(cantos(p.vaina), 0.12 * D), G = new THREE.LatheGeometry(lv.map(([a, y]) => new THREE.Vector2(Math.max(0, a), y)), N), P = G.attributes.position, col = new Float32Array(P.count * 3), uv = G.attributes.uv, c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
   for (let i = 0; i < P.count; i++) {

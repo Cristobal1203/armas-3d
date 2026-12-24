@@ -2,11 +2,18 @@
 import { pieza, mag, piezasCurvo, subeCurvo, fondo, F } from '../../src/data/comun.js';
 const HS = F('hs-produkt.hr'), SA = F('springfield-armory.com'), GEN = F('Prensa especializada'), AL = 'Aluminio negro anodizado', PO = 'Polímero negro', AC = 'Acero negro';
 const E = 0.6;
+/** Tambores de 50 y de 100 para los dos calibres. Solo el de 50 en 9 mm existe a la venta (ProMag DRM-A125); los demás son del juego. */
+const PROPIO = [['Origen', 'Propio del juego: no hay uno real publicado para la Kuna']];
+const tambores = [['9mm', 'k9', '9 mm', '9×19 mm'], ['40sw', 'k40', '.40 S&W', '.40 S&W']].flatMap(([cal, p, n, largo]) => [[50, [0]], [100, [-5.6, 5.6]]].map(([cap, zs]) => {
+  const dos = cap > 50, real = p === 'k9' && !dos; return mag({ id: `${p}_${cap}`, nombre: `${n}, ${dos ? 'doble tambor' : 'tambor'} de ${cap}`, cal, cap, R: 4000, L: 9.6, zs, ...(cal === '40sw' && { aros: [4.12, 2.98, 1.84], hondo: 14.6 }), e: 'liso', cuerpo: `k_torre_${p}`, placa: `tapa_${p}_${cap}`, base: `tambor_${p}_${cap}`, mat: 'polimero_negro', acabado: PO, colorElevador: 'polimero_negro', espiral: true,
+    texto: `${dos ? 'Dos tambores, uno a cada lado de la torre.' : 'Un tambor redondo bajo la torre.'} Todo en negro.`, datos: [['Capacidad', String(cap)], ['Calibre', largo], ...(real ? [['Fabricante', 'ProMag'], ['Referencia', 'DRM-A125'], F('gunmagwarehouse.com')] : PROPIO)] });
+}));
 export const CARGADORES = [
   mag({ id: 'k9_30', nombre: '9 mm de 30', cal: '9mm', cap: 30, R: 42, L: 18.6, e: 'kuna', cuerpo: 'k_cuerpo_9_30', marcas: [['10', 6.0, 0.62, 0.42], ['20', 11.0, 0.62, 0.42], ['30', 15.9, 0.62, 0.42]], texto: 'El de serie: curvo, translúcido, con costillas y testigos 10, 20 y 30.', datos: [['Referencia', 'KN6030'], ['Capacidad', '30'], ['Calibre', '9×19 mm'], ['Labios', 'Acero'], ['Precio', '25 $'], F('store.springfield-armory.com')] }),
   mag({ id: 'k9_10', nombre: '9 mm de 10', cal: '9mm', cap: 10, R: 42, L: 9.6, e: 'kuna', cuerpo: 'k_cuerpo_9_10', marcas: [['10', 6.0, 0.62, 0.42]], texto: 'Versión corta para los lugares que limitan la capacidad.', datos: [['Capacidad', '10'], ['Calibre', '9×19 mm'], ['Precio', '25 $'], F('store.springfield-armory.com')] }),
   mag({ id: 'k40_30', nombre: '.40 S&W de 30', cal: '40sw', cap: 30, R: 4000, L: 19.8, e: 'kuna', cuerpo: 'k_cuerpo_40_30', marcas: [['10', 6.4, 0.62, 0.42], ['20', 11.8, 0.62, 0.42], ['30', 17.3, 0.62, 0.42]], texto: 'Cuerpo recto y más ancho: la vaina del .40 S&W es menos cónica que la del 9 mm.', datos: [['Referencia', 'KN6430'], ['Capacidad', '30'], ['Calibre', '.40 S&W'], ['Labios', 'Acero'], ['Precio', '25 $'], F('store.springfield-armory.com')] }),
   mag({ id: 'k40_10', nombre: '.40 S&W de 10', cal: '40sw', cap: 10, R: 4000, L: 10.2, e: 'kuna', cuerpo: 'k_cuerpo_40_10', marcas: [['10', 6.4, 0.62, 0.42]], texto: 'Versión corta y recta para el modelo en .40.', datos: [['Capacidad', '10'], ['Calibre', '.40 S&W'], F('themagshack.com')] }),
+  ...tambores,
 ];
 const PIEZAS = [
   pieza('cajon', 'Cajón superior', 'Exterior', AL, 'Bloque de aluminio con carril superior, ranuras M-LOK y ventana de expulsión a la derecha.', 'Es la columna del arma: una sola pieza que une el guardamanos, el carril para miras y el alojamiento del cerrojo.', [['Nombre en inglés', 'Monolithic upper receiver'], ['Material', 'Aluminio'], ['Carril', 'Picatinny continuo'], ['Fijaciones', 'M-LOK a los lados y abajo'], HS], [0, 3.6, 0]),
