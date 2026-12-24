@@ -37,3 +37,7 @@ Maqueta visual, no funcional. La EVO 3, con culata plegable y cargadores de 10 a
 - https://www.thefirearmblog.com/blog/2023/03/28/cz-scorpion-evo-3-s1-22lr/
 - https://magpul.com/pmag-d-50-ev9-cz-scorpion.html
 - https://gunmagwarehouse.com/cz-scorpion-evo3-22-lr-20-round-magazine.html
+
+## Munición
+
+Las cargas propias están en `datos/arma.js`; las variantes comunes de cada calibre, en `src/data/cargas.js`.

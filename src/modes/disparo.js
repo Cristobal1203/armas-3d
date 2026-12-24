@@ -10,6 +10,8 @@ import { abrirAlma } from '../core/alma.js';
 
 export const TIRO = W.TIRO;
 /** Dónde queda enganchada tras el último cartucho: un poco antes del tope. */
+/** Vaivén de un arma de gases, de 0 a 1: espera a que llegue el gas, sale disparado, choca al fondo, vuelve empujado por el muelle, se frena un poco al coger el cartucho y rebota apenas al cerrar. */
+const vaiven = (t) => { if (t < 0.05) return 0; if (t < 0.42) { const q = (t - 0.05) / 0.37; return 1.35 * q - 0.35 * q * q; } if (t < 0.93) { const r = (t - 0.42) / 0.51; return Math.min(1, 1 - 0.3 * r - 0.7 * r * r + 0.03 * Math.exp(-(((r - 0.45) / 0.09) ** 2))); } return 0.022 * Math.sin((Math.PI * (t - 0.93)) / 0.07); };
 export const FIJA = W.recorrido * 0.94;
 /** Armas de cerrojo abierto: esperan con el cerrojo atrás y el cartucho no entra hasta apretar el gatillo. `ABIERTO`: punto del ciclo en que llega atrás. */
 const ABIERTO = !!W.abierto, MITAD = 0.5;
@@ -65,6 +67,7 @@ export class Disparo {
     this.balas = malla([[0.4, 0.86], [0.4, 1.15], [0.36, 1.5], [0.22, 1.82], [0, 1.92]], metal(0xb4683c, 0.3), CAPSULAS); // punta de los cartuchos expulsados a mano
     // Vaina o cartuchos atascados en la ventana
     this.trabados = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; });
+    if (W.cabeza) this.cabeza = app.parts.get(W.cabeza.pieza).root.getObjectByName('cabeza'); if (this.cabeza) this.cabezaX = this.cabeza.position.x; this.holgura = this.cabeza ? W.cabeza.libre * W.E : 0;
     if (W.martillo) this.martillo = app.parts.get('martillo').root.getObjectByName('martillo_eje'), this.amartillar();
     // Cartucho que sube del cargador a la recámara, y la boca de la recámara, oscura, al final del cañón
     [this.sube, this.saca] = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; }); // `saca`: el que sale de la recámara
@@ -138,9 +141,11 @@ export class Disparo {
   }
 
   /** Lleva las piezas móviles a una distancia de su sitio; `mano`: también las que solo se mueven a mano. */
-  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * (W.arrastra.hasta ?? 0.45)))) : 0; this.cede = b; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } if (mano && this.app.manos?.tiron) this.#roza(d); this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } if (W.comprime) this.#comprime(d); if (W.rodilla) this.#dobla(d); this.#lleva(d); this.#extrae(d, mano); if (this.martillo) { if (d > 0.9) { if (!this.armado && mano) sonido.martillo(); this.amartillar(); } this.#martillo(d); } }
+  correr(d, mano) { if (this.arrastra.length) { const b = d > this.corrida && !mano ? W.arrastra.max * W.E * Math.sin(Math.PI * Math.min(1, d / (W.recorrido * (W.arrastra.hasta ?? 0.45)))) : 0; this.cede = b; for (const p of this.arrastra) { p.root.position.copy(p.home); p.root.position.x -= b; } } if (mano && this.app.manos?.tiron) this.#roza(d); this.corrida = d; for (const p of mano ? this.tira : this.partes) { p.root.position.copy(p.home); p.root.position.x -= d; } if (W.comprime) this.#comprime(d); if (W.rodilla) this.#dobla(d); const v = this.cabeza ? this.#gira(d) : d; this.#lleva(v); this.#extrae(v, mano); if (this.martillo) { if (d > 0.9) { if (!this.armado && mano) sonido.martillo(); this.amartillar(); } this.#martillo(d); } }
   /** El muelle recuperador se acorta contra su apoyo trasero cuando el cerrojo retrocede. */
   #comprime(d) { const { pieza, atras, delante } = W.comprime, p = this.app.parts.get(pieza), k = 1 - d / ((delante - atras) * W.E), a = atras * W.E - W.pivote[0]; if (d <= 1e-3 && p.root.scale.x === 1) return; p.root.scale.x = d <= 1e-3 ? 1 : k; p.root.position.copy(p.home); p.root.position.x = a + (p.home.x - a) * p.root.scale.x; }
+  /** Cierre de cabeza giratoria: al principio el portacierre retrocede solo y la cabeza gira en su sitio; luego la arrastra. Devuelve lo que retrocede la cabeza. */
+  #gira(d) { const { libre, giro } = W.cabeza, l = libre * W.E, k = Math.min(1, d / l), e = this.cabeza; e.position.x = this.cabezaX + Math.min(d, l) / (e.parent.scale.x || 1); e.rotation.x = giro * k * k * (3 - 2 * k); return Math.max(0, d - l); }
   /** Cierre articulado: el eje de atrás no avanza, el bloque retrocede `d` y el del centro sube. */
   #dobla(d) {
     const { atras: A, medio: B, delante: C, piezas } = W.rodilla, [del, tra] = piezas.map((id) => this.app.parts.get(id)), r1 = Math.hypot(B[0] - A[0], B[1] - A[1]), r2 = Math.hypot(C[0] - B[0], C[1] - B[1]), ax = A[0] - (this.cede ?? 0), cx = C[0] - d, dx = cx - ax, dy = C[1] - A[1], L = Math.hypot(dx, dy);
@@ -267,8 +272,9 @@ export class Disparo {
       if (this.abierta && !isActive('cierre') && !app.manos.tiron && this.corrida !== FIJA) this.correr(FIJA);
     }
     if (this.t >= 0 && ABIERTO) this.#cicloAbierto(h); else if (this.t >= 0) {
-      this.t += h / this.ciclo; const t = Math.min(this.t, 1), s = t < 0.35 ? ease.out(t / 0.35) : t < 0.45 ? 1 : 1 - ((t - 0.45) / 0.55) ** 2;
-      if (t > 0.3 && !this.expulsada) { this.expulsada = true; this.expulsar(); }
+      this.t += h / this.ciclo; const t = Math.min(this.t, 1), s = W.vaiven ? vaiven(t) : t < 0.35 ? ease.out(t / 0.35) : t < 0.45 ? 1 : 1 - ((t - 0.45) / 0.55) ** 2;
+      if (W.vaiven && t >= 0.42 && t - h / this.ciclo < 0.42) this.atras.v += 1.6; if (W.vaiven && t >= 0.93 && t - h / this.ciclo < 0.93) this.atras.v -= 1.2; // se nota el golpe contra el fondo y el del cierre
+      if ((W.vaiven ? W.recorrido * s >= this.eyecta + this.holgura || t > 0.42 : t > 0.3) && !this.expulsada) { this.expulsada = true; this.expulsar(); }
       if (this.sigue && t >= 0.4) { this.sigue = false; this.subiendo = true; }
       if (this.falla && t > 0.45 && s <= FALLOS[this.falla].d) { const f = this.falla; this.falla = null; this.t = -1; this.#atascar(f); } else if (this.ultima && t >= 0.4) { this.ultima = false; this.t = -1; this.quedar(); } else this.correr(t < 1 ? W.recorrido * s : 0); if (t >= 1) { this.t = -1; if (this.martillo && !this.armado) this.amartillar(); } // con pocos fotogramas, el vaivén puede caber entre dos imágenes
     }

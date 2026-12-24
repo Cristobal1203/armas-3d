@@ -20,6 +20,8 @@ Detalle, de fotos del real: canales a todo lo largo y cuello negro sobre el cuer
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 5,56×45 mm, M855 de 62 gr, ≈ 905 m/s
 - 5,56×45 mm, 77 gr de punta abierta, ≈ 810 m/s
 - 7,62×51 mm, M80 de 147 gr, ≈ 790 m/s

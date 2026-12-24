@@ -16,12 +16,15 @@ export const tamboresGlock = (M, p) => [false, true].flatMap((t) => [[50, [0]], 
     datos: [['Tipo', 'Accesorio de otros fabricantes'], ['Capacidad', String(n)], ['Calibre', '9×19 mm'], ['Marcas que lo venden', dos ? 'Beta C-Mag y RWB' : 'KCI, ProMag, SGM Tactical y Magpul'], ...(t ? [['Construcción', 'Versión transparente del juego']] : []), F('Tiendas especializadas')] });
   if (t) for (const k of ['cuerpo', 'placa', 'base']) s.piezas[k].acabado = CLARO; return s;
 }));
+/** Transparente de 33: las piezas del largo de la marca, en polímero claro. */
+export const claro33 = (M, MAS, p, piezas) => { const s = mag({ ...M, ...MAS, id: `${p}_t33`, nombre: 'Transparente de 33', cap: 33, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', claro: true, tinte: true, acabado: CLARO, piezas, texto: 'La forma del largo de la marca, en transparente: se ven los cartuchos, el elevador y el muelle.', datos: [['Capacidad', '33'], ['Calibre', '9×19 mm'], ['Columnas', '2, alternas'], ['Construcción', 'Versión transparente del juego']] }); for (const k of ['cuerpo', 'placa', 'base']) s.piezas[k] = { ...s.piezas[k], acabado: CLARO }; return s; };
 export const CARGADORES = [
   mag({ ...M, ...MAS, id: 'g18_19', nombre: 'De 19 (17+2)', cap: 19, testigos: 17, L: 11.25, cuerpo: 'g_cuerpo_17', piezas: { cuerpo, ...mas }, texto: 'El que Glock entrega con la 18C: cuerpo de 17 con la base +2. Es el de tu foto.', datos: dato(19, [G]) }),
   mag({ ...M, ...PL, id: 'g18_17', nombre: 'De 17', cap: 17, testigos: 17, L: 11.25, cuerpo: 'g_cuerpo_17', piezas: { cuerpo, ...plana }, texto: 'El normal de la Glock 17. Queda a ras de la empuñadura.', datos: dato(17, [WK]) }),
   mag({ ...M, ...PL, id: 'g18_24', nombre: 'De 24', cap: 24, testigos: 24, L: 14.8, cuerpo: 'g_cuerpo_24', piezas: { cuerpo, ...plana }, texto: 'Largo intermedio, con base plana.', datos: dato(24, [WK]) }),
   mag({ ...M, ...PL, id: 'g18_31', nombre: 'De 31', cap: 31, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', piezas: { cuerpo, ...plana }, texto: 'El cuerpo largo de la 18 con base plana.', datos: dato(31, [WK]) }),
   mag({ ...M, ...MAS, id: 'g18_33', nombre: 'De 33 (31+2)', cap: 33, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', piezas: { cuerpo, ...mas }, texto: 'El más asociado a la 18: en automático se vacía en menos de dos segundos.', datos: dato(33, [G, WK]) }),
+  claro33(M, MAS, 'g18', { cuerpo, ...mas }),
   ...tamboresGlock(M, 'g18'),
 ];
 const PIEZAS = [

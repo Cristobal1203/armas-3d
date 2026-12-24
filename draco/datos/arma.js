@@ -35,7 +35,7 @@ const PIEZAS = [
   pieza('gatillo', 'Gatillo', 'Controles', AC, 'Gancho fino y curvo. Púlsalo en exhibición para disparar.', 'Es el mando con el que se dispara.', [['Nombre en inglés', 'Trigger'], FO], [-1, -5, 4]),
   pieza('guardamonte', 'Guardamonte', 'Exterior', AC, 'Pletina doblada alrededor del gatillo.', 'Protege el gatillo.', [['Nombre en inglés', 'Trigger guard'], FO], [-1, -8, 0]),
   pieza('boton', 'Palanca del cargador', 'Controles', AC, 'Aleta entre el guardamonte y el cargador.', 'Suelta el cargador al empujarla hacia delante.', [['Nombre en inglés', 'Magazine catch'], MN], [2, -8, 4]),
-  pieza('selector', 'Seguro', 'Controles', AC, 'Hoja larga del lado derecho. Púlsala para cambiar de posición.', 'Arriba, seguro, y además tapa la ranura de la manija; abajo, tiro a tiro.', [['Nombre en inglés', 'Safety lever'], ['Lado', 'Derecho'], FO], [0, 2, 7]),
+  pieza('selector', 'Seguro', 'Controles', AC, 'Hoja larga del lado derecho. Púlsala para cambiar de posición.', 'Arriba, seguro, y además tapa la ranura de la manija; en medio, automático (solo en el juego); abajo, tiro a tiro.', [['Nombre en inglés', 'Safety lever'], ['Lado', 'Derecho'], ['El Draco real', 'Solo tiro a tiro'], FO], [0, 2, 7]),
   pieza('riel', 'Carril superior', 'Accesorios', AC, 'Carril con ranuras sobre la mira trasera.', 'Sirve para montar visores.', [['Nombre en inglés', 'Picatinny rail'], FO], [2, 12, 0], { opcional: true }),
   pieza('cargador', 'Cargador', 'Exterior', 'Acero pavonado', 'Caja muy curva, por la forma cónica de los cartuchos.', 'Guarda los cartuchos y los presenta de uno en uno.', [], [3, -8, 0]), pieza('base', 'Base del cargador', 'Exterior', 'Acero pavonado', 'Remate inferior del cargador.', 'Cierra el cargador por abajo.', [], [4.4, -10, 0]),
 ];
@@ -43,8 +43,8 @@ export const DRACO = {
   id: 'draco', titulo: 'Draco', marca: 'Cugir', lema: 'Un AK rumano recortado, sin culata y con guardamanos de madera clara.', modeloGLB: '/draco/recursos/draco.glb', E, piezas: PIEZAS, ...kalash.comun, bajo: -13.6, pivote: [20, -4, 0], sube: subeCurvo(E, -0.75, -6), paso: 11,
   precolocadas: ['nucleo', 'remaches', 'boton', 'gatillo', 'selector', 'guardamonte', 'trasera', 'collar', 'bloque', 'mira_trasera', 'mira_delantera', 'tope'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'k30p', municion: { '762x39': kalash.municion(0.83) },
-  MODOS: { seguro: { nombre: 'Seguro', giro: 0 }, semi: { nombre: 'Semi', giro: -0.36 } }, modo: 'semi',
-  TIRO: { semi: { tiros: 1, cadencia: 0.09, ciclo: 0.082, golpe: 3.1 } }, rpm: null, rpmNota: 'Semiautomática: un tiro por pulsación',
+  MODOS: { seguro: { nombre: 'Seguro', giro: 0 }, auto: { nombre: 'Automático', giro: -0.19 }, semi: { nombre: 'Semi', giro: -0.36 } }, modo: 'semi',
+  TIRO: { semi: { tiros: 1, cadencia: 0.09, ciclo: 0.092, golpe: 3.1 }, auto: { tiros: Infinity, cadencia: 60 / 600, ciclo: 0.092, golpe: 1.8 } }, rpm: 600, rpmNota: 'El automático es del juego, con la cadencia del AK-47: el Draco real es semiautomático',
   boca: [44.52, 0, 0], bocaLarga: [44.52, 0, 0],
   acabados: { clara: null, roja: { madera_ak: [0x7a4020, 0, 0.36] }, negra: { madera_ak: [0x3a3a3d, 0, 0.6] } },
   equipo: [

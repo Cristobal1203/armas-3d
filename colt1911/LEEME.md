@@ -17,6 +17,8 @@ Todos son de una columna, con agujeros para ver los cartuchos. El largo de los d
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 230 gr encamisada, ≈ 255 m/s
 - 185 gr punta hueca +P, ≈ 366 m/s
 - 165 gr encamisada, ≈ 323 m/s

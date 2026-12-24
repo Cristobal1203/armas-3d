@@ -16,6 +16,8 @@ Maqueta visual, no funcional. Pistola 2011 compacta y negra: cañón de una piez
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 9×19 mm, 115 gr encamisada, ≈ 360 m/s
 - 9×19 mm, 124 gr encamisada, ≈ 345 m/s
 - 9×19 mm, 147 gr punta hueca, ≈ 295 m/s

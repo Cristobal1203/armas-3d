@@ -12,6 +12,7 @@ export const cajon = (fresado) => (x, y, z) => {
   const az = abs(z); let e = smax(extrude(RV(x, y), z, WZ, 0.1), -span(x, y, z, 1.4, 24.6, -2.9, 3, -1.36, 1.36, 0.08), 0.02);
   if (fresado) { e = hunde(e, max(rect(x, y, 17.7, 25.6, -2.3, -0.42, 0.15), 1.2 - az), 0.1, 0.03); e = hunde(e, max(abs(y + 0.14) - 0.02, 1.2 - az, 17 - x), 0.02, 0.01); }
   else { e = hunde(e, max(ranura(x, y, 17.1, 19.3, DY(154), 0.42), 1.2 - az), 0.13, 0.08); e = hunde(e, max(abs(y + 0.12) - 0.015, 1.2 - az), 0.015, 0.008); }
+  if (fresado) { e = alza(e, max(rect(x, y, 24.9, 26.25, -3, 0.2, 0.12), 1.2 - az), 0.05, 0.03); e = hunde(e, max(abs(y + 0.62 + (x - 1) * 0.004) - 0.018, 1.2 - az, x - 16.4), 0.02, 0.01); } // resalte delantero y línea de la fresa
   e = min(e, span(x, y, z, 24.6, 26.2, -2.7, 1.05, -1.3, 1.3, 0.1)); e = smax(e, -(hypot(y, z) - 0.82), 0.02);                         // bloque delantero, con el paso del cañón
   e = smax(e, -span(x, y, z, 14.75, 21.25, -5, 1, -ZM, ZM, 0.15), 0.02); e = smax(e, -span(x, y, z, 7.5, 10, -5, -2, -0.42, 0.42, 0.05), 0.02);  // huecos del cargador y del gatillo
   return e;
@@ -24,16 +25,18 @@ export const tapa = (nervios) => (x, y, z) => {
   const az = abs(z), S = (g) => smax(max(TP(x, y) + g, az - 1.57 + g), hypot(max(y - 1.72, 0), z) - 1.7 + g, 0.1); let e = S(0);
   for (const q of nervios ? [1.72, 2.35] : [1.95]) e = hunde(e, max(abs(y - q) - 0.03, 0.5 - az, x - 23.5, 1.8 - x), 0.05, 0.04);
   if (nervios) for (const q of [7.6, 14.3]) e = alza(e, max(abs(x - q) - 0.28, 0.6 - y), 0.07, 0.08);
-  e = smax(e, -max(S(0.13), y - 9), 0.01); e = smax(e, -max(VE(x, y), -0.55 - z), 0.03); return smax(e, -span(x, y, z, -1, 1.75, 1.12, 2.1, -0.42, 0.42, 0.06), 0.01); // ventana y paso del botón
+  e = smax(e, -max(S(0.13), y - 9), 0.01); e = smax(e, -max(VE(x, y), -0.55 - z), 0.03); e = smax(e, -span(x, y, z, 12.6, 16.8, -1, 1.5, 1, 2.6, 0.12), 0.03); /* paso de la manija hasta el fondo; en «Seguro» lo tapa la hoja */ return smax(e, -span(x, y, z, -1, 1.75, 1.12, 2.1, -0.42, 0.42, 0.06), 0.01); // ventana y paso del botón
 };
-/** Portacierre con su émbolo y la manija de la derecha; `bola` la remata en esfera. */
+/** Portacierre con su émbolo y la manija de la derecha; `bola` la remata en esfera y, si no, es un gancho curvo. */
 export const cerrojo = (bola) => (x, y, z) => {
   let e = span(x, y, z, 12.6, 24.1, -0.55, 1.45, -1.24, 1.24, 0.12); e = smin(e, cylX(x, y - 1.95, z, 12.6, 24.2, 0, 0, 0.92, 0.06), 0.08); e = smax(e, -span(x, y, z, 11, 18.2, -1, 0.35, -0.95, 0.95, 0.1), 0.05);
-  e = hunde(e, max(rect(x, y, 13.4, 20.8, 0.75, 1.05, 0.1), 1 - z), 0.06, 0.03); e = min(e, cylX(x, y, z, 18.6, 21.75, 0, 0, 0.78, 0.05)); for (const q of [21.1, 21.45]) e = hunde(e, abs(x - q) - 0.04, 0.05, 0.02);
+  e = hunde(e, max(rect(x, y, 13.4, 20.8, 0.95, 1.2, 0.1), 1 - z), 0.06, 0.03); e = smax(e, -span(x, y, z, 17.8, 26, -2, 0.66, -2, 2, 0.12), 0.05); // delante queda abierto: ahí asoma la cabeza
   e = min(e, cylX(x, y - 2.55, z, 23.8, 34.6, 0, 0, 0.42, 0.03), cylX(x, y - 2.55, z, 33.2, 34.9, 0, 0, 0.62, 0.06)); e = smax(e, -cylX(x, y - 1.9, z, 11, 17.5, 0, 0, 0.62, 0.02), 0.02);
-  const hx = x - 23.3, hy = y - 0.85; let m = max(abs(z - 1.9) - 0.75, hypot(hx, hy) - 0.42 - 0.12 * clamp((1.6 - z) * 3, 0, 1)); if (bola) m = smin(m, hypot(hx, hy, z - 2.95) - 0.62, 0.12); else m = smin(m, capsulaZ(hx, hy, z), 0.12); return smin(e, m, 0.08);
+  const hx = x - 23.3, hy = y - 0.85; let m = max(abs(z - 1.9) - 0.75, hypot(hx, hy) - 0.42 - 0.12 * clamp((1.6 - z) * 3, 0, 1)); if (bola) m = smin(m, hypot(hx, hy, z - 2.95) - 0.62, 0.12); else { const t = clamp((z - 1.2) / 2.2, 0, 1), c = -0.15 * t + 0.75 * t * t; m = max(hypot((hx - c) / (0.42 - 0.12 * t), (hy - 0.1 * t) / (0.5 - 0.12 * t)) - 1, 1.1 - z, z - 3.4) * 0.3; m = smax(m, hypot(hx - c, hy - 0.1, z - 2.6) - 0.86, 0.1); } return smin(e, m, 0.08);
 };
-const capsulaZ = (a, b, z) => { const t = clamp((z - 2.5) / 0.9, 0, 1); return hypot(a, b - t * 0.28, z - 2.5 - t * 0.9) - 0.42 + 0.06 * t; };
+/** Cabeza del cierre: maciza, con dos tetones. En la aplicación gira un poco al empezar a retroceder. */
+export const cabeza = (x, y, z) => { let e = min(cylX(x, y, z, 16.6, 20.4, 0, 0, 0.62, 0.05), cylX(x, y, z, 20.2, 21.85, 0, 0, 0.76, 0.05)); const a = Math.atan2(z, y), r = hypot(y, z); for (const q of [0.9, 0.9 - Math.PI]) { const t = abs(((a - q + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); e = smin(e, max(r - 1.06, 0.4 - r, t * r - 0.36, abs(x - 20.75) - 0.42), 0.05); } e = hunde(e, abs(x - 21.5) - 0.05, 0.06, 0.02); return smax(e, -max(r - 0.5, 21.72 - x), 0.02); };
+export const CABEZA = { nodo: 'cabeza', pivote: [0, 0, 0], sdf: cabeza, b: [16.4, 22, -1.2, 1.2, -1.2, 1.2], cell: 0.026, tris: 16000, mat: 'acero_claro' };
 export const muelle = (x, y, z) => { const q = y - 1.9; return min(cylX(x, q, z, 1.2, 14, 0, 0, 0.2, 0.03), cylX(x, q, z, 1.3, 1.65, 0, 0, 0.56, 0.05), resorteX(x, q, z, 1.65, 15.6, 0.42, 0.055, 0.42)); };
 /** Botón que asoma por la trasera de la tapa. */
 export const tope = (x, y, z) => { let e = span(x, y, z, -0.05, 1.2, 1.2, 2.02, -0.36, 0.36, 0.1); for (let i = 0; i < 4; i++) e = hunde(e, max(abs(y - 1.36 - i * 0.17) - 0.035, x - 0.2), 0.05, 0.01); return e; };

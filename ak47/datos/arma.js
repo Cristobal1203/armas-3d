@@ -3,11 +3,11 @@ import { pieza, mag, piezasCurvo, subeCurvo, fondo, F } from '../../src/data/com
 import { kalash } from '../../src/data/kalash.js';
 const W = F('Wikipedia'), MN = F('Manual del Ejército de EE. UU. sobre el AK-47'), FO = F('Fotos de referencia'), AC = 'Acero pavonado, algo gastado', MA = 'Madera laminada barnizada', E = 0.43;
 export const ORIGEN = kalash.origen;
-const { M, dato, PO, TAMBOR } = kalash;
+const { dato, PO, TAMBOR } = kalash, M = { ...kalash.M, uso: 0.5 };
 export const CARGADORES = [
-  mag({ ...M, id: 'k30', nombre: 'De 30, acero con nervios', cap: 30, L: 21, e: 'ak', cuerpo: 'k_cuerpo_30', texto: 'El más conocido: chapa de acero con nervios largos a los lados.', datos: dato(30, W, ['Peso vacío', '0,33 kg']) }),
+  mag({ ...M, id: 'k30', nombre: 'De 30, acero con nervios', cap: 30, L: 21, e: 'ak', cuerpo: 'k_cuerpo_30', texto: 'El más conocido: chapa de acero con un refuerzo liso arriba y cuatro nervios largos a cada lado.', datos: dato(30, W, ['Peso vacío', '0,33 kg']) }),
   mag({ ...M, id: 'k30l', nombre: 'De 30, acero liso', cap: 30, L: 21, e: 'ak_liso', cuerpo: 'k_cuerpo_liso', texto: 'El primero de todos: costados lisos y chapa más gruesa.', datos: dato(30, W, ['Peso vacío', '0,43 kg'], ['Época', 'Los primeros años']) }),
-  mag({ ...M, ...PO, id: 'k30b', nombre: 'De 30, naranja', cap: 30, L: 21, e: 'ak_bak', cuerpo: 'k_cuerpo_bak', mat: 'baquelita_ak', matBase: 'baquelita_ak', base: 'k_base_bak', acabado: 'Plástico naranja con fibra de vidrio', texto: 'Se le llama «baquelita», aunque es otro plástico reforzado con fibra. Más ligero.', datos: dato(30, FO, ['Labios', 'Acero']) }),
+  mag({ ...M, ...PO, id: 'k30b', nombre: 'De 30, naranja', cap: 30, L: 21, e: 'ak_bak', arriba: 0.9, matArriba: 'acero_ak', uso: undefined, cuerpo: 'k_cuerpo_bak', mat: 'baquelita_ak', matBase: 'baquelita_ak', base: 'k_base_bak', acabado: 'Plástico naranja con fibra de vidrio', texto: 'Se le llama «baquelita», aunque es otro plástico reforzado con fibra. Más ligero.', datos: dato(30, FO, ['Labios', 'Acero']) }),
   mag({ ...M, id: 'k40', nombre: 'De 40, de la RPK', cap: 40, L: 26.8, e: 'ak', cuerpo: 'k_cuerpo_40', texto: 'Más largo y muy curvo: es el de la ametralladora ligera RPK y encaja en el AK.', datos: dato(40, W, ['Largo', 'Aproximado']) }),
   mag({ ...TAMBOR, datos: dato(75, W, ['Origen', 'Ametralladora RPK']) }),
 ];
@@ -46,7 +46,7 @@ export const AK47 = {
   precolocadas: ['nucleo', 'remaches', 'boton', 'gatillo', 'selector', 'guardamonte', 'herrajes', 'cantonera', 'tuerca', 'varilla', 'bloque', 'mira_trasera', 'mira_delantera', 'toma', 'tope'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'k30', municion: { '762x39': kalash.municion(1) },
   MODOS: { seguro: { nombre: 'Seguro', giro: 0 }, auto: { nombre: 'Automático', giro: -0.19 }, semi: { nombre: 'Semi', giro: -0.36 } }, modo: 'semi',
-  TIRO: { semi: { tiros: 1, cadencia: 0.09, ciclo: 0.085, golpe: 2.7 }, auto: { tiros: Infinity, cadencia: 60 / 600, ciclo: 0.085, golpe: 1.5 } }, rpm: 600, rpmNota: 'La cadencia publicada',
+  TIRO: { semi: { tiros: 1, cadencia: 0.09, ciclo: 0.094, golpe: 2.7 }, auto: { tiros: Infinity, cadencia: 60 / 600, ciclo: 0.094, golpe: 1.5 } }, rpm: 600, rpmNota: 'La cadencia publicada',
   boca: [63.4, 0, 0], bocaLarga: [63.4, 0, 0],
   acabados: { roja: null, clara: { madera_ak: [0xb9854c, 0, 0.45] }, negra: { madera_ak: [0x3a3a3d, 0, 0.6] } },
   equipo: [

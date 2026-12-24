@@ -18,6 +18,8 @@ Detalle de los de Magpul, de fotos del real: marcos en relieve, panel de puntos 
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 5,56×45 mm, M855 de 62 gr, ≈ 905 m/s
 - 5,56×45 mm, M193 de 55 gr, ≈ 945 m/s
 - 5,56×45 mm, 77 gr de punta abierta, ≈ 810 m/s

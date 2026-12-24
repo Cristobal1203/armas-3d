@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { W } from '../data/activa.js';
 import { tween, cancel, ease } from '../core/tween.js';
 import { sonido } from '../core/audio.js';
-const ALTO = 12, LEJOS = 230, RADIO = W.mirilla ? 6 : 20, PLATO = W.mirilla ? 0.5 : 1, HUECOS = 160, V = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), M = new THREE.Matrix4(), OJO = new THREE.Vector3(...W.ojo), CADERA = new THREE.Vector3(OJO.x - 6, OJO.y + 5.6, -6.6);
+import { OBJETIVOS, dibujar, dibujarPlato, puntos, enHoja } from '../data/objetivos.js';
+const ALTO = 12, LEJOS = 230, RADIO = W.mirilla ? 6 : 20, PLATO = W.mirilla ? 0.5 : 1, HUECOS = 160, HOJA = RADIO * 1.07, OBJ = OBJETIVOS[W.id], V = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), M = new THREE.Matrix4(), OJO = new THREE.Vector3(...W.ojo), CADERA = new THREE.Vector3(OJO.x - 6, OJO.y + 5.6, -6.6);
 const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 export class Mira {
   constructor(app) {
@@ -14,10 +15,10 @@ export class Mira {
     pon(new THREE.PlaneGeometry(190, 330), B({ map: suelo }), 125, -45, 0, -Math.PI / 2, -Math.PI / 2); pon(new THREE.PlaneGeometry(190, 130), B({ map: pared }), 290, 20, 0, -Math.PI / 2);
     for (const s of [-1, 1]) { const p = pared.clone(); p.wrapS = THREE.RepeatWrapping; p.repeat.x = 2; pon(new THREE.PlaneGeometry(330, 130), B({ map: p, color: 0x8f9296 }), 125, 20, s * 95, s > 0 ? Math.PI : 0); } pon(new THREE.PlaneGeometry(330, 190), B({ color: 0x1b1c1e }), 125, 85, 0, 0, Math.PI / 2);
     for (let i = 0; i < 4; i++) pon(new THREE.PlaneGeometry(6, 70), B({ color: 0xf6f0e2 }), 60 + i * 62, 84.5, 0, 0, Math.PI / 2);
-    const papel = lienzo(1024, 1024, (c) => { c.fillStyle = '#e9e4d6'; c.fillRect(0, 0, 1024, 1024); for (let n = 1; n <= 10; n++) { const r = 480 * (1 - (n - 1) / 10); c.beginPath(); c.arc(512, 512, r, 0, 7); c.fillStyle = n >= 7 ? '#1d1e20' : '#e9e4d6'; c.fill(); c.lineWidth = 3; c.strokeStyle = n > 7 ? '#d8d3c5' : '#2a2b2d'; c.stroke(); if (n < 10) { c.fillStyle = n >= 7 ? '#d8d3c5' : '#2a2b2d'; c.font = '600 26px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) c.fillText(n, 512 + x * (r - 24), 512 + y * (r - 24)); } } });
-    this.alto = ALTO + OJO.y; pon(new THREE.PlaneGeometry(RADIO * 2.14, RADIO * 2.14), B({ map: papel }), LEJOS, this.alto, 0, -Math.PI / 2); for (const z of [-14, 14]) pon(new THREE.PlaneGeometry(0.5, 90), B({ color: 0x15161a }), LEJOS + 0.4, this.alto + 60, z, -Math.PI / 2);
-    this.platos = [-66, -42, 42, 66].map((z) => { const p = new THREE.Group(); p.position.set(LEJOS + 14, this.alto - 9, z); const m = new THREE.Mesh(new THREE.CircleGeometry(7, 48), B({ color: 0xc9b083, side: THREE.DoubleSide })); m.rotation.y = -Math.PI / 2; m.position.y = 9; const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 48), B({ color: 0x17181a, side: THREE.DoubleSide })); b.rotation.y = -Math.PI / 2; b.position.set(0.3, -24, 0); p.add(m, b); p.scale.setScalar(PLATO); p.position.y = this.alto - 9 * PLATO; g.add(p); return { p, m, z, cae: 0 }; });
-    const hu = (this.huecos = new THREE.InstancedMesh(new THREE.CircleGeometry(0.42 * (W.mirilla ? 0.45 : 1), 14), B({ color: 0x080808 }), HUECOS)); hu.frustumCulled = false; hu.count = 0; g.add(hu); g.visible = false; app.stage.scene.add(g); app.stage.noAO.add(g);
+    const papel = lienzo(1024, 1024, (c) => { dibujar(c, OBJ); OBJ.logo && Promise.all([OBJ.logo(), import('../ui/marca.js')]).then(([m, { pintor }]) => { dibujar(c, OBJ, pintor(m.default, OBJ.tinta)); papel.needsUpdate = true; app.despertar?.(); }).catch(() => {}); });
+    this.alto = ALTO + OJO.y; pon(new THREE.PlaneGeometry(HOJA * 2, HOJA * 2), B({ map: papel, alphaTest: 0.5 }), LEJOS, this.alto, 0, -Math.PI / 2); for (const z of [-14, 14]) pon(new THREE.PlaneGeometry(0.5, 90), B({ color: 0x15161a }), LEJOS + 0.4, this.alto + 60, z, -Math.PI / 2);
+    const plato = lienzo(256, 256, (c) => dibujarPlato(c, OBJ.plato)); this.platos = [-66, -42, 42, 66].map((z) => { const p = new THREE.Group(); p.position.set(LEJOS + 14, this.alto - 9, z); const m = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), B({ map: plato, alphaTest: 0.5, side: THREE.DoubleSide })); m.rotation.y = -Math.PI / 2; m.position.y = 9; const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 48), B({ color: 0x17181a, side: THREE.DoubleSide })); b.rotation.y = -Math.PI / 2; b.position.set(0.3, -24, 0); p.add(m, b); p.scale.setScalar(PLATO); p.position.y = this.alto - 9 * PLATO; g.add(p); return { p, m, z, cae: 0 }; });
+    const hu = (this.huecos = new THREE.InstancedMesh(new THREE.CircleGeometry(0.42 * (W.mirilla ? 0.45 : 1), 14), B({ color: OBJ.acero ? 0x8f9398 : 0x080808 }), HUECOS)); hu.frustumCulled = false; hu.count = 0; g.add(hu); g.visible = false; app.stage.scene.add(g); app.stage.noAO.add(g);
   }
   /** Altura exacta de lo que se usa para apuntar: el punto del visor montado o las miras de serie. */
   #linea() {
@@ -48,9 +49,9 @@ export class Mira {
   /** Marca dónde da el tiro, según hacia dónde apunta el arma en ese instante. */
   impacto() {
     const { app } = this; if (app.mode !== 'mira') return; app.group.updateMatrixWorld(true); const e = (this.dentro ? 0.0003 : this.si ? 0.0022 : 0.014) * Math.sqrt(Math.random()), a = Math.random() * 6.28, o = app.group.localToWorld(this.ojo.clone()), d = new THREE.Vector3(1, Math.sin(a) * e, Math.cos(a) * e).applyQuaternion(app.group.quaternion), en = (x) => o.clone().addScaledVector(d, (x - o.x) / d.x); this.tiros++;
-    const p = en(LEJOS), r = Math.hypot(p.y - this.alto, p.z), n = r <= RADIO * 0.94 ? Math.max(1, Math.min(10, 10 - Math.floor(r / (RADIO * 0.0938)))) : 0;
-    if (Math.max(Math.abs(p.y - this.alto), Math.abs(p.z)) < RADIO * 1.07) { this.huecos.setMatrixAt(this.iHueco % HUECOS, M.makeRotationY(-Math.PI / 2).setPosition(LEJOS - 0.4, p.y, p.z)); this.iHueco++; this.huecos.count = Math.min(HUECOS, this.iHueco); this.huecos.instanceMatrix.needsUpdate = true; this.puntos += n; if (n === 10) this.dieces++; }
-    else { const q = en(LEJOS + 14), t = this.platos.find((f) => f.cae <= 0 && Math.hypot(q.y - this.alto, q.z - f.z) < 7 * PLATO); if (t) { t.cae = 1.6; this.puntos += 5; sonido.diana(); } } this.marcador();
+    const p = en(LEJOS), x = p.z / HOJA, y = (p.y - this.alto) / HOJA;
+    if (enHoja(OBJ, x, y)) { const n = puntos(OBJ, x, y); if (OBJ.acero) sonido.diana(); this.huecos.setMatrixAt(this.iHueco % HUECOS, M.makeRotationY(-Math.PI / 2).setPosition(LEJOS - 0.4, p.y, p.z)); this.iHueco++; this.huecos.count = Math.min(HUECOS, this.iHueco); this.huecos.instanceMatrix.needsUpdate = true; this.puntos += n; if (n === 10) this.dieces++; }
+    else { const q = en(LEJOS + 14), t = this.platos.find((f) => { if (f.cae > 0) return false; const dy = q.y - this.alto, dz = q.z - f.z; return Math.hypot(dy, dz) < 7 * PLATO * OBJ.plato.forma(Math.atan2(dy, dz)); }); if (t) { t.cae = 1.6; this.puntos += 5; sonido.diana(); } } this.marcador();
   }
   limpiar() { this.puntos = this.tiros = this.dieces = this.iHueco = this.huecos.count = 0; for (const p of this.platos) p.cae = 0; this.marcador(); }
   marcador() { this.app.ui?.blanco(this.puntos, this.tiros, this.dieces); }

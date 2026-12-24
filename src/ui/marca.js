@@ -1,0 +1,7 @@
+// Pinta un logotipo SVG del proyecto en un lienzo 2D, de un solo color y centrado.
+import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+export function pintor(svg, color) {
+  const llenos = [], lineas = []; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const toma = (l) => l.map((p) => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); return [p.x, p.y]; });
+  for (const q of new SVGLoader().parse(svg).paths) { const e = q.userData.style; if (e.fill && e.fill !== 'none') for (const s of SVGLoader.createShapes(q)) { const { shape, holes } = s.extractPoints(10); llenos.push([toma(shape), ...holes.map(toma)]); } if (e.stroke && e.stroke !== 'none') for (const s of q.subPaths) lineas.push([toma(s.getPoints(10)), e.strokeWidth, s.autoClose]); }
+  return (c, x, y, w) => { const k = Math.min(w / (x1 - x0), 88 / (y1 - y0) * Math.max(1, w / 190)), traza = (l, cierra) => { l.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](a, b)); if (cierra) c.closePath(); }; c.save(); c.translate(x, y); c.scale(k, k); c.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); c.fillStyle = c.strokeStyle = color; for (const l of llenos) { c.beginPath(); l.forEach((p) => traza(p, true)); c.fill('evenodd'); } for (const [l, g, cierra] of lineas) { c.beginPath(); c.lineWidth = g; c.lineJoin = c.lineCap = 'round'; traza(l, cierra); c.stroke(); } c.restore(); };
+}

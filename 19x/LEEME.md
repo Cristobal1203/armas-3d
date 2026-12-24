@@ -32,3 +32,7 @@ Maqueta visual, no funcional. Coyote, con visor, linterna y selector fijo de qui
 - https://eu.glock.com/en/Technology/Magazines
 - https://eu.glock.com/en/products/pistols/g18
 - https://en.wikipedia.org/wiki/Glock
+
+## Munición
+
+Las cargas propias están en `datos/arma.js`; las variantes comunes de cada calibre, en `src/data/cargas.js`.

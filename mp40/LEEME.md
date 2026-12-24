@@ -26,6 +26,8 @@ Detalle, de fotos del real: cuello soldado más grueso, dos nervios hasta el pie
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 124 gr encamisada, ≈ 400 m/s
 - 115 gr encamisada, ≈ 410 m/s
 - 147 gr subsónica, ≈ 310 m/s

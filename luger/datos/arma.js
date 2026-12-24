@@ -44,7 +44,7 @@ export const LUGER = {
   piezas: PIEZAS, precolocadas: ['nucleo', 'pestillo', 'boton', 'gatillo', 'selector', 'mira_delantera', 'extractor', 'tornillos', 'muelle', 'barra', 'expulsor', 'anilla'],
   CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'l8', bajo: -16.7, pulsa: { boton: [0, 0, 0.14, 0] }, pivote: [10.7, -5, 0], origenMag: ORIGEN, lejos: 1.4, sube: subeCurvo(E, -0.74, -5), paso: 7.2,
   calibres: { '9mm': '9×19 mm' },
-  municion: { '9mm': [
+  sinPresion: true, municion: { '9mm': [
     { id: 'fmj', nombre: '115 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 115, vel: 350, texto: 'La habitual hoy para practicar.' },
     { id: 'match', nombre: '124 gr encamisada', tipo: 'fmj', golpe: 1.05, tono: 0.98, vol: 1.02, gr: 124, vel: 340, texto: 'El peso más cercano al de los cartuchos militares de la época.' },
     { id: 'hp', nombre: '147 gr punta hueca', tipo: 'hp', golpe: 0.9, tono: 0.94, vol: 0.9, gr: 147, vel: 295, texto: 'Pesada, lenta y moderna: no existía cuando se fabricaba la Luger.' },

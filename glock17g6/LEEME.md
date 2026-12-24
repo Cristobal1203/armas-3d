@@ -12,12 +12,15 @@ Maqueta visual, no funcional. La sexta generación: cola de castor larga e integ
 - De 24
 - De 31
 - De 33 (31+2)
+- Transparente de 33, versión del juego
 - Tambor de 50, negro y transparente
 - Doble tambor de 100, negro y transparente
 
 Los tambores son de otros fabricantes: Glock no los hace, y sus proporciones son aproximadas.
 
 ## Munición
+
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
 
 - 115 gr encamisada, ≈ 360 m/s
 - 124 gr NATO, ≈ 370 m/s

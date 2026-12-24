@@ -18,6 +18,8 @@ Detalle, de fotos del real: cuello en cuña, acanaladura corta junto al pie, tes
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 9×19 mm, 115 gr encamisada, 380 m/s
 - 9×19 mm, 124 gr NATO, ≈ 370 m/s
 - 9×19 mm, 147 gr punta hueca, ≈ 300 m/s

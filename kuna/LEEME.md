@@ -37,3 +37,7 @@ Detalle, de fotos del real: escalones en el dorso, bajo los labios, y costillas 
 - https://store.springfield-armory.com/magazines/kuna-magazines/
 - https://www.thearmorylife.com/review-springfield-armory-kuna-40/
 - https://en.wikipedia.org/wiki/HS_Produkt_Kuna
+
+## Munición
+
+Las cargas propias están en `datos/arma.js`; las variantes comunes de cada calibre, en `src/data/cargas.js`.

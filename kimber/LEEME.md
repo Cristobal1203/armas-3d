@@ -16,6 +16,8 @@ Los números del dorso siguen la foto de un cargador de Kimber, que marca 5, 10 
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 115 gr encamisada, ≈ 365 m/s
 - 124 gr encamisada, ≈ 350 m/s
 - 147 gr punta hueca, ≈ 300 m/s

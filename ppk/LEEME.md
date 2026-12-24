@@ -16,6 +16,8 @@ Maqueta visual, no funcional. La pistola de bolsillo de Walther con las marcas d
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 7,65 mm: encamisadas de 71 y 73 gr y punta hueca de 60 gr
 - 9 mm corto: encamisada de 95 gr, punta hueca de 90 gr y 100 gr +P
 - .22 LR: plomo de 40 gr y punta hueca de 36 gr

@@ -1,6 +1,6 @@
 // Glock 17 Gen5: piezas, cargadores, munición y modos. Cifras publicadas por Glock y fuentes de referencia.
 import { pieza, mag, piezasCurvo, subeCurvo, fondo, F } from '../../src/data/comun.js';
-import { LOGO, INCL, ORIGEN, tamboresGlock } from '../../glock18/datos/arma.js';
+import { LOGO, INCL, ORIGEN, tamboresGlock, claro33 } from '../../glock18/datos/arma.js';
 import { MODOS } from '../../19x/datos/piezas.js';
 export { LOGO, INCL, ORIGEN };
 const G = F('eu.glock.com'), WK = F('en.wikipedia.org/wiki/Glock'), FO = F('Fotos de referencia'), AC = 'Acero negro mate', PO = 'Polímero negro', E = 1;
@@ -15,6 +15,7 @@ export const CARGADORES = [
   mag({ ...M, ...PL, id: 'g5_24', nombre: 'De 24', cap: 24, testigos: 24, L: 14.8, cuerpo: 'g_cuerpo_24', piezas: { cuerpo, ...plana }, texto: 'Largo intermedio de la marca.', datos: dato(24, [G]) }),
   mag({ ...M, ...PL, id: 'g5_31', nombre: 'De 31', cap: 31, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', piezas: { cuerpo, ...plana }, texto: 'El cuerpo largo con la base normal.', datos: dato(31, [WK]) }),
   mag({ ...M, ...MAS, id: 'g5_33', nombre: 'De 33 (31+2)', cap: 33, testigos: 31, L: 18.3, cuerpo: 'g_cuerpo_31', piezas: { cuerpo, ...mas }, texto: 'El más largo de la marca, con la base +2.', datos: dato(33, [G]) }),
+  claro33(M, MAS, 'g5', { cuerpo, ...mas }),
   ...tamboresGlock(M, 'g5'),
 ];
 const PIEZAS = [

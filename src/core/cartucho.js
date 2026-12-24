@@ -31,6 +31,8 @@ function chapa(b, F) {
   const o = new THREE.CanvasTexture(c); o.colorSpace = THREE.SRGBColorSpace; o.anisotropy = 8; return o;
 }
 const azar = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+/** Color de lo pintado en la bala a la altura `y`: punta, anillo bajo ella o camisa entera; `null` si es metal. */
+const ARO = 0.22, tinte = (b, corte) => { const [p, a, m] = [b.punta, b.aro, b.camisa].map((h) => h && C(h)); return (y) => (p && y > corte ? p : a && y > corte - ARO ? a : m || null); };
 /** Vaina y bala de fusil, con sus medidas publicadas y los detalles de cada carga. */
 function vestidoFusil(cal, b, N) {
   const { r } = CARTUCHOS[cal], p = perfiles(cal, b.tipo, b), { base, lado, F, hombro, largo } = p.fina, y0 = p.vaina[5][1], boca = p.vaina.at(-1)[1], punta = Math.max(...p.bala.map(([, y]) => y)), c = new THREE.Color(), fulm = b.fulminante === 'niquel' ? NIQUEL : C(0xc9974f);
@@ -49,9 +51,10 @@ function vestidoFusil(cal, b, N) {
   const corte = b.punta ? punta - (b.largoPunta ?? 0.42) : Infinity, moleta = b.tipo === 'fmj', fijo = (y) => Math.exp(-(((y - boca - 0.024) / 0.044) ** 4)); let l = denso(cantos(p.bala, 0.003), 0.09);
   if (moleta) l = [...l.filter(([, y]) => y <= boca - 0.01), ...[0, 0.014, 0.03, 0.046, 0.058, 0.068, 0.078].map((e) => [p.bala[0][0], boca + e]), ...l.filter(([, y]) => y > boca + 0.09)];
   if (b.punta) { const i = l.findIndex(([, y]) => y > corte); if (i > 0) { const [a, d] = [l[i - 1], l[i]], t = (corte - a[1]) / (d[1] - a[1]), x = a[0] + (d[0] - a[0]) * t, e = b.tipo === 'pico' ? 0.006 : 0; l.splice(i, 0, [x, corte - 0.002], [x - e, corte + 0.001]); } }
-  const J = N, m = l.length, B = new THREE.LatheGeometry(l.map(([a, y]) => new THREE.Vector2(Math.max(0, a - (moleta ? 0.011 * fijo(y) : 0)), y)), J), cb = new Float32Array(B.attributes.position.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), cima = l.reduce((k, [, y], i) => (y > l[k][1] ? i : k), 0);
+  if (b.aro) { const v = corte - ARO, i = l.findIndex(([, y]) => y > v); if (i > 0) { const [a, d] = [l[i - 1], l[i]], x = a[0] + ((d[0] - a[0]) * (v - a[1])) / (d[1] - a[1]); l.splice(i, 0, [x, v - 0.002], [x, v + 0.002]); } }
+  const pintura = tinte(b, corte), J = N, m = l.length, B = new THREE.LatheGeometry(l.map(([a, y]) => new THREE.Vector2(Math.max(0, a - (moleta ? 0.011 * fijo(y) : 0)), y)), J), cb = new Float32Array(B.attributes.position.count * 3), ub = B.attributes.uv, cima = l.reduce((k, [, y], i) => (y > l[k][1] ? i : k), 0);
   for (let i = 0; i < cb.length / 3; i++) {
-    const j = i % m, y = l[j][1], g = Math.floor(i / m), pinta = y > corte; c.copy(pinta ? tinta : COBRE); if (moleta) { const f = fijo(y); c.multiplyScalar(1 - f * (g % 2 ? 0.42 : 0.05)); }
+    const j = i % m, y = l[j][1], g = Math.floor(i / m), pinta = pintura(y); c.copy(pinta ?? COBRE); if (moleta) { const f = fijo(y); c.multiplyScalar(1 - f * (g % 2 ? 0.42 : 0.05)); }
     if (b.tipo === 'hp' && j > cima + 2) c.copy(OSCURO); if (y < boca + 0.006) c.multiplyScalar(0.6); if (!pinta && y > corte - 0.006) c.multiplyScalar(0.5); cb.set([c.r, c.g, c.b], i * 3); ub.setXY(i, pinta ? 0.75 : 0.25, 0.5);
   }
   B.setAttribute('color', new THREE.BufferAttribute(cb, 3)); const q = metalico();
@@ -77,9 +80,9 @@ export function vestido(cal, b0, ligero = false) {
   // ---- Bala ----
   const largo = punta - boca, lb = denso(cantos(p.bala, 0.004), 0.05 * D).map(([a, y]) => [Math.max(0, a), y]), corte = punta - (b.largoPunta ?? 0.42);
   if (b.punta) { const i = lb.findIndex(([, y]) => y > corte); if (i > 0) { const [a, d] = [lb[i - 1], lb[i]], t = (corte - a[1]) / (d[1] - a[1]), en = (e) => [a[0] + (d[0] - a[0]) * t, corte + e]; lb.splice(i, 0, en(-0.002), en(0.002)); } }
-  const B = new THREE.LatheGeometry(lb.map(([a, y]) => new THREE.Vector2(a, y)), N), Q = B.attributes.position, cb = new Float32Array(Q.count * 3), ub = B.attributes.uv, tinta = b.punta && C(b.punta), hueca = b.tipo === 'hp', filo = Math.max(...lb.filter(([, y]) => y > punta - 0.004).map(([a]) => a));
+  const B = new THREE.LatheGeometry(lb.map(([a, y]) => new THREE.Vector2(a, y)), N), Q = B.attributes.position, cb = new Float32Array(Q.count * 3), ub = B.attributes.uv, pintura = tinte(b, b.punta ? corte : Infinity), hueca = b.tipo === 'hp', filo = Math.max(...lb.filter(([, y]) => y > punta - 0.004).map(([a]) => a));
   for (let i = 0; i < Q.count; i++) {
-    const y = Q.getY(i), x = Q.getX(i), z = Q.getZ(i), R = Math.hypot(x, z), pinta = b.punta && y > corte; c.copy(pinta ? tinta : BALA);
+    const y = Q.getY(i), x = Q.getX(i), z = Q.getZ(i), R = Math.hypot(x, z), pinta = pintura(y); c.copy(pinta ?? BALA);
     if (hueca && R < filo - 0.006 && y < punta + 0.001 && i % lb.length > lb.length * 0.5) c.copy(PLOMO).multiplyScalar(0.4 + 0.6 * S(punta - largo * 0.3, punta, y));
     if (hueca && y > punta - largo * 0.42 && Math.abs(Math.sin(Math.atan2(z, x) * 3)) < 0.12) c.multiplyScalar(0.45);       // cortes de la camisa
     if (y < boca + 0.012) c.multiplyScalar(0.6); cb.set([c.r, c.g, c.b], i * 3); ub.setXY(i, pinta ? 0.75 : 0.25, 0.5);

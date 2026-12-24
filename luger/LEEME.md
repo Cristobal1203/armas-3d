@@ -14,6 +14,8 @@ Maqueta visual, no funcional. Pavonada, con cachas de nogal y el cierre articula
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - 115 gr encamisada, ≈ 350 m/s
 - 124 gr encamisada, ≈ 340 m/s
 - 147 gr punta hueca, ≈ 295 m/s. Es moderna: no existía cuando se fabricaba

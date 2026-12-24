@@ -10,6 +10,7 @@ export const ESCENARIOS = {
   'glock18': { nombre: 'Túnel de ventilación', carga: () => import('./glock18.js') },
   'glock17g6': { nombre: 'Sala de retícula luminosa', carga: () => import('./glock17g6.js') },
   'glock17g5': { nombre: 'Galería de cinco calles', carga: () => import('./glock17g5.js') },
+  'glock22': { nombre: 'Academia de policía', carga: () => import('./glock22.js') },
   'kimber': { nombre: 'Pabellón de montaña', carga: () => import('./kimber.js') },
   'luger': { nombre: 'Galería de 1900', carga: () => import('./luger.js') },
   'staccato': { nombre: 'Campo tejano', carga: () => import('./staccato.js') },

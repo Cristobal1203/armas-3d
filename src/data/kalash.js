@@ -20,4 +20,4 @@ const municion = (k) => {
   ];
 };
 export const kalash = { origen: [18, -0.75], M, dato, PO, TAMBOR, municion,
-  comun: { calibres: { '762x39': '7,62×39 mm' }, origenMag: [18, -0.75], dentro: 5.6, pulsa: { boton: [0.16, 0, 0, 0] }, lejos: 2, corre: 'cerrojo', moviles: ['cerrojo'], tira: ['cerrojo'], eyector: true, cierraVacia: true, ladoSelector: 1, recorrido: 7.4, comprime: { pieza: 'muelle', atras: 1.65, delante: 15.6 }, ventana: [21.2, 1.0, 1.5] } };
+  comun: { calibres: { '762x39': '7,62×39 mm' }, origenMag: [18, -0.75], dentro: 5.6, pulsa: { boton: [0.16, 0, 0, 0] }, lejos: 2, corre: 'cerrojo', moviles: ['cerrojo'], tira: ['cerrojo'], eyector: true, cierraVacia: true, ladoSelector: 1, recorrido: 9.8, vaiven: true, cabeza: { pieza: 'cerrojo', libre: 0.8, giro: 0.6 }, /* llega hasta el fondo del cajón; medido en el modelo, no hay cifra publicada */ comprime: { pieza: 'muelle', atras: 1.65, delante: 15.6 }, ventana: [21.2, 1.0, 1.5] } };

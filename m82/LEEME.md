@@ -13,6 +13,8 @@ Maqueta visual, no funcional. Metro y medio de largo, con mira telescópica y b�
 
 ## Munición
 
+Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js`).
+
 - Latón macizo, 398 gr, ≈ 960 m/s
 - M33, 661 gr, ≈ 853 m/s
 - A-MAX, 750 gr, ≈ 860 m/s
