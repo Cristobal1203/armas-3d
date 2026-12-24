@@ -76,6 +76,8 @@ ARMAS.m4a1 = { vacio: [['bandry', 0.01, 0.09], ['arh', 37, 0.1], ['arh', 57, 0.1
 // La Staccato HD es una 2011: manejo de 1911 y su propia mezcla de 9 mm
 ARMAS.staccato = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.85], ['g17b', 19.15, 0.6, 0.35], ['c45a', 1.53, 0.085, 0.45], ['s1911', 384.18, 0.2, 0.22, 0.03]]] };
 // Beretta 93R: disparo, martillo y recarga de Beretta de 9 mm reales; el resto del manejo, de 1911
+// P211-GTO: pistola de acero con compensador; estampido seco de tres pistolas reales y manejo de una 1911
+ARMAS.p211 = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.7], ['g17b', 19.15, 0.6, 0.5], ['c45a', 1.53, 0.085, 0.55], ['s1911', 384.18, 0.2, 0.2, 0.03]]] };
 ARMAS.beretta93r = { ...M1911, vacio: [['m9dry', 0, 0.18]], meter: [['berr', 4.58, 0.26], ['berr', 5.31, 0.13]], adelante: [['berr', 6.41, 0.42]], martillo: [['berh', 0.07, 0.11]], disparo_9mm: [[['berd', 0.2, 0.85, 1], ['ppqa', 1.07, 0.5, 0.35]]], disparo_9mm_auto: [[['berd', 0.2, 0.2, 1], ['ppqa', 1.07, 0.12, 0.4]]] };
 // Colt 1911: manejo y disparo de 1911 reales del .45
 ARMAS.colt1911 = { ...M1911, disparo_45acp: [[['c45a', 1.53, 0.95, 1], ['c45b', 0.93, 0.5, 0.45]]] };

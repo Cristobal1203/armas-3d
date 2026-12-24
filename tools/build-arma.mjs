@@ -47,6 +47,7 @@ const M = {
   pintura: tinta('pintura', 0xe9e9e4, 0.95, 0, 0.5), grabado_fino: tinta('grabado_fino', 0x606267, 0.8, 0.4, 0.62), grabado: tinta('grabado', 0x74767b, 0.75, 0.4, 0.6), rojo: tinta('rojo', 0xd23a2c, 0.95, 0, 0.5),
 };
 // Staccato HD: gris carbón del DLC y verde del elevador y del punto de mira
+if (id === 'p211') Object.assign(M, { gat_p: mat('gat_p', 0x2b2d30, 0.6, 0.4, 'metal', 0.35), metal_p: mat('metal_p', 0x5b5e63, 0.72, 0.46, 'metal', 0.35), comp_p: mat('comp_p', 0x5b5e63, 0.72, 0.46, 'metal', 0.35), bast_p: mat('bast_p', 0x3c3e42, 0.7, 0.47, 'metal', 0.4), mando_p: mat('mando_p', 0x3a3c40, 0.7, 0.42, 'metal', 0.35), mag_p: mat('mag_p', 0x4e5156, 0.6, 0.42, 'metal', 0.35), cacha_p: mat('cacha_p', 0x1f2022, 0, 0.66, 'polimero', 0.4), visor_p: mat('visor_p', 0x2b2c2f, 0.35, 0.56, 'metal', 0.3), verde_p: mat('verde_p', 0x5fe23a, 0, 0.3).setEmissiveFactor([0.08, 0.4, 0.04]), verde_lente: claro('verde_lente', 0x3fae7c, 0.5, 0.04) });
 if (id === 'staccato') Object.assign(M, { gris_hd: mat('gris_hd', 0x47494d, 0.72, 0.43, 'metal', 0.35), verde_hd: mat('verde_hd', 0x3fd04a, 0, 0.45) });
 // M4A1: anodizado mate de los cajones, cerrojo fosfatado y aluminio de los cargadores
 if (id === 'tti34') Object.assign(M, { corredera_tti: mat('corredera_tti', 0x4b4e54, 0.7, 0.44, 'metal', 0.35), negro_tti: mat('negro_tti', 0x1a1b1e, 0.6, 0.36, 'metal', 0.3), rojo_tti: mat('rojo_tti', 0xc22a1c, 0.55, 0.35, 'metal', 0.2) });
@@ -102,7 +103,8 @@ function marca(f, d, k, z0) {
   return { pos: new Float32Array(pos), nor: new Float32Array(nor), uv: new Float32Array(uv), idx: new Uint32Array(ix) };
 }
 /** Cristal o punto plano, de cara al tirador y ligeramente abombado; `r` = 1 lo hace redondo. */
-function cristal({ x, y, z, w, h, r }, k) {
+function cristal({ delante, ...o }, k) { const g = lamina(o, k); if (delante) { g.idx.reverse(); for (let i = 0; i < g.nor.length; i += 3) g.nor[i] = 1; } return g; }
+function lamina({ x, y, z, w, h, r }, k) {
   const S = 48, pos = [x * k, y * k, z * k], nor = [-1, 0, 0], ix = [], n = r >= 1 ? 2 : r >= 0.5 ? 2 : 6; for (let i = 0; i < S; i++) { const a = (i / S) * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), q = (Math.abs(c) ** n + Math.abs(s) ** n) ** (-1 / n); pos.push(x * k, (y + (h / 2) * s * q) * k, (z + (w / 2) * c * q) * k); nor.push(-1, 0, 0); ix.push(0, 1 + i, 1 + ((i + 1) % S), 0, 1 + ((i + 1) % S), 1 + i); } return { pos: new Float32Array(pos), nor: new Float32Array(nor), idx: new Uint32Array(ix) };
 }
 let total = 0; const t0 = Date.now();

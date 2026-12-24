@@ -209,6 +209,22 @@ export const SONIDOS = {
     "traba": 1,
     "disparo_9mm": 1
   },
+  "p211": {
+    "boton": 2,
+    "sacar": 3,
+    "meter": 3,
+    "atras": 3,
+    "riel": 5,
+    "tope": 2,
+    "adelante": 4,
+    "martillo": 2,
+    "vacio": 4,
+    "rearme": 1,
+    "selector": 2,
+    "reten": 1,
+    "traba": 1,
+    "disparo_9mm": 1
+  },
   "beretta93r": {
     "boton": 2,
     "sacar": 3,
