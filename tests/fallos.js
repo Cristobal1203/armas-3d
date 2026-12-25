@@ -7,7 +7,7 @@
   a.exhibicion(); a.auto = false; paso(130); a.setModo('semi'); if (W.quitaSelector) a.setSelector(false); paso(60);
   const lista = () => { if (a.disparo.fallo || !a.recamara) { a.manos.montar(); paso(60); } }; 
   // La altura no cambia de un cargador a otro y siempre cabe sacarlo
-  const y0 = a.group.position.y; R.alturaFija = a.coleccion.lista.every((c) => { a.ponerCargador(c.spec.id); paso(220); return a.cargador === c.spec.id && Math.abs(a.group.position.y - y0) < 1e-3 && y0 + a.caja().min.y > 5.5; }); a.ponerCargador(W.primero); paso(220); lista();
+  const y0 = a.group.position.y; R.alturaFija = a.coleccion.lista.every((c) => { a.ponerCargador(c.spec.id); paso(220); return a.cargador === c.spec.id && (c.spec.alza ? a.group.position.y > y0 + 5 && a.group.position.y + a.caja().min.y > 2.5 : Math.abs(a.group.position.y - y0) < 1e-3 && y0 + a.caja().min.y > 5.5); }); a.ponerCargador(W.primero); paso(220); lista();
   // El AK y el Draco no retienen el cerrojo: al vaciarse se cierra
   const atras = () => (W.cierraVacia ? !D.abierta && D.corrida === 0 : D.abierta === true && Math.abs(D.corrida - FIJA) < 1e-6);
   // Botón: se hunde, el cargador cae, se tumba en la mesa y conserva los cartuchos

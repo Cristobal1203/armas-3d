@@ -38,7 +38,7 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [Heckler & Koch USP45](https://freesound.org/people/areniporgen/sounds/734062/) | areniporgen | CC0 | Refuerzo del disparo de la FNX-45 |
 | [Pistol, Mauser 7.65](https://freesound.org/people/YleArkisto/sounds/320135/) | YleArkisto | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la Walther PPK en 7,65 mm. Recortado, filtrado y mezclado |
 
-De la misma Free Firearm Sound Library salen también el 9 mm corto de la PPK (una Bersa), su .22 LR (una Ruger) y los disparos del AK-47 y del Draco (un AK-47 y un SKS reales de 7,62×39). El 6,35 de la PPK no tiene grabación libre: se obtiene del 7,65 y del .22. El manejo del AK-47 y del Draco es de otras armas largas.
+De la misma Free Firearm Sound Library salen también el 9 mm corto de la PPK (una Bersa), su .22 LR y el de la TX22 (una Ruger) y los disparos del AK-47 y del Draco (un AK-47 y un SKS reales de 7,62×39). El 6,35 de la PPK no tiene grabación libre: se obtiene del 7,65 y del .22. El manejo del AK-47 y del Draco es de otras armas largas.
 
 De esa biblioteca salen también los disparos de la PPSh-41, de una PPSh real. La Combat Master usa grabaciones de Glock 17, y la Glock 20, una mezcla de Glock 17 y de una pistola del .45. El lanzagranadas M203 suena con un sonido sintético.
 

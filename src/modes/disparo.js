@@ -269,7 +269,7 @@ export class Disparo {
   }
 
   update(dt) {
-    const h = Math.min(dt, 0.05), { app } = this; this.ahora += dt; this.espera -= dt;
+    if (this.lento) { if (this.app.tirando) dt *= 0.085; else this.lento = false; } const h = Math.min(dt, 0.05), { app } = this; this.ahora += dt; this.espera -= dt;
     // Los tiros caen a su hora exacta aunque el fotograma llegue tarde: así la cadencia no depende de la pantalla
     if (this.pendientes > 0 && app.tirando && this.#listo()) { let n = 0; while (this.pendientes > 0 && this.espera <= 0 && n++ < 4) { if (this.t >= 0 && !this.expulsada) { this.expulsada = true; this.expulsar(); } const late = this.serie ? Math.min(-this.espera, 0.1) : 0; this.#tiro(late); const paso = TIRO[app.tiro].cadencia * (0.985 + Math.random() * 0.03); this.espera = (this.serie > 1 || late ? this.espera : 0) + paso; } } else if (this.espera < 0) this.espera = 0;
     if (ABIERTO) { // al volver a exhibición o a primera persona aparece montada; en los demás modos, cerrada
@@ -284,7 +284,9 @@ export class Disparo {
       if (this.falla && t > 0.45 && s <= FALLOS[this.falla].d) { const f = this.falla; this.falla = null; this.t = -1; this.#atascar(f); } else if (this.ultima && t >= 0.4) { this.ultima = false; this.t = -1; this.quedar(); } else this.correr(t < 1 ? W.recorrido * s : 0); if (t >= 1) { this.t = -1; if (this.martillo && !this.armado) this.amartillar(); } // con pocos fotogramas, el vaivén puede caber entre dos imágenes
     }
     const meta = app.tirando && (this.t >= 0 || (this.pulsado && this.#listo())) ? 1 : 0;
-    if (this.dedo !== meta) { this.dedo += Math.sign(meta - this.dedo) * Math.min(Math.abs(meta - this.dedo), h * (meta ? 12 : 9)); this.#dedo(); }
+    const F = TIRO[app.tiro]; // gatillo de reinicio: la corredera lo empuja hacia delante en cada tiro, y el dedo lo vuelve a apretar al cerrarse
+    if (F?.reinicia && this.serie > 0 && (this.pendientes > 0 || this.t >= 0)) { const p = 1 - Math.max(0, Math.min(1, this.espera / F.cadencia)), k = p < 0.1 ? 1 : p < 0.42 ? 1 - 0.78 * ease.inOut((p - 0.1) / 0.32) : p < 0.74 ? 0.22 : 0.22 + 0.78 * ease.inOut((p - 0.74) / 0.26); if (this.lento && this.kr > 0.23 && k <= 0.23) sonido.rearme(); this.kr = this.dedo = k; this.#dedo(); }
+    else if (this.dedo !== meta) { this.dedo += Math.sign(meta - this.dedo) * Math.min(Math.abs(meta - this.dedo), h * (meta ? 12 : 9)); this.#dedo(); }
     // Retroceso con muelle amortiguado, en pasos cortos para que no dependa de los fotogramas
     if (this.giro.x || this.giro.v) {
       for (let i = 0; i < 4; i++) for (const m of [this.giro, this.atras, this.lado]) { m.v += (-300 * m.x - 23 * m.v) * (h / 4); m.x += m.v * (h / 4); }
@@ -314,7 +316,7 @@ export class Disparo {
     let hay = false, suenan = 0; if (!this.app.tirando) for (const c of this.capsulas) c.vida = Math.min(c.vida, 0.4);
     this.capsulas.forEach((c, i) => {
       if (c.vida > 0) {
-        hay = true; c.vida -= dt; c.v.y -= 58 * dt; c.p.addScaledVector(c.v, dt); if (c.w) c.q.premultiply(new THREE.Quaternion().setFromAxisAngle(c.eje, c.w * dt)); const f = this.app.mode === 'mira' ? -14 : suelo(c.p) + (this.alza ?? 0);
+        hay = true; c.vida -= dt; c.v.y -= 58 * dt; c.p.addScaledVector(c.v, dt); if (c.w) c.q.premultiply(new THREE.Quaternion().setFromAxisAngle(c.eje, c.w * dt)); const f = this.app.mode === 'mira' ? this.app.mira.suelo + 0.4 : suelo(c.p) + (this.alza ?? 0);
         if (c.humo && (c.th -= dt) <= 0) { c.humo--; c.th = 0.03; const s = this.humo[this.iHumo++ % HUMOS], u = s.userData; s.position.copy(c.p).addScaledVector(V.set(0, 1, 0).applyQuaternion(c.q), c.tam * 0.9); u.t = 0; u.calor = u.estira = 0; u.gira = 0.5; u.s = i; u.opaco = 0.13; u.tam = 0.13; u.dura = 0.55; u.v.copy(c.v).multiplyScalar(0.12); } // hilo de humo de la vaina caliente
         if (c.p.y < f && c.v.y < 0) {
           c.p.y = f; if (c.botes++ < 4 && c.v.y < -4) { const golpe = Math.min(1, -c.v.y / 34), bote = c.botes - 1; c.v.y *= -0.3 - Math.random() * 0.14; c.v.x *= 0.6; c.v.z *= 0.6; c.w *= 0.55; c.eje.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(); if (suenan++ < SONAR) { const lado = V.copy(c.p).project(this.app.stage.camera).x * 0.6; c.entera ? sonido.cartucho(golpe, lado) : sonido.casquillo(golpe, lado, this.#tono, bote, f < 0.9); } }

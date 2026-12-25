@@ -17,6 +17,7 @@ export const ESCENARIOS = {
   'ppsh41': { nombre: 'Taller de Viatskie Poliany, 1942' },
   'kimber': { nombre: 'Sede de Kimber en Troy' },
   'luger': { nombre: 'Fábrica de la DWM en Berlín' },
+  'tx22': { nombre: 'Nave de montaje de Bainbridge' },
   'fnx45': { nombre: 'Despacho de Browning en la FN' },
   'p211': { nombre: 'SIG Experience Center' },
   'staccato': { nombre: 'Galería del Staccato Ranch' },

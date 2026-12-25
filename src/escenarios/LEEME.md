@@ -1,5 +1,7 @@
 # Escenarios del modo exhibición
 
+Los campos de tiro de primera persona son otros: están en `src/campos`.
+
 Cada arma se expone en un sitio inspirado en uno real de su marca: su sede, su fábrica, su museo o su campo de tiro. Son recreaciones a partir de fotos y descripciones públicas, no copias exactas.
 
 | Módulo | Lugar | Fuente |
@@ -31,6 +33,7 @@ Cada arma se expone en un sitio inspirado en uno real de su marca: su sede, su f
 | `ppk.js` | Walther PPK: la entrada de la Carl Walther en Ulm (Baden-Wurtemberg) al caer la tarde: fachada oscura, marquesina de pilares inclinados y vestíbulo encendido | [all4shooters](https://www.all4shooters.com/en/shooting/culture/open-day-at-carl-walther/) |
 | `ak47.js` | AK-47: el arsenal de Izhevsk en invierno: edificio neoclásico rojo y blanco con su torre, junto al estanque helado, con los emblemas de la época soviética | [Around Us](https://aroundus.com/p/164724467-main-building-of-izhevsky-zavod) |
 | `draco.js` | Draco: la entrada de la Uzina Mecanică de Cugir, en Transilvania, en los años de la Rumanía socialista: portería blanca de teja roja, tapia y montes de otoño | [Wikipedia](https://en.wikipedia.org/wiki/Cugir_Arms_Factory) |
+| `tx22.js` | Taurus TX22: la nave de montaje de Taurus USA en Bainbridge (Georgia): cinta de rodillos, puestos con lámpara y muelle de carga abierto a los pinos | [Taurus USA](https://www.taurususa.com/pistols/taurustx-22/taurustx-22-22lr-black-22rds) |
 | `ppsh41.js` | PPSh-41: el taller de Viatskie Poliany en el invierno de 1942: mesas largas de montaje, cajones, estufa, bandera roja y carteles de la época | [Wikiwand](https://wikiwand.com/en/Vyatskiye_Polyany_Machine-Building_Plant) |
 
 ## Cómo funciona
@@ -52,4 +55,4 @@ Edita o crea `<id>.js` con `export default function (o) { … return { fondo, li
 
 ## Símbolos
 
-Los logotipos son marcas registradas de sus dueños; aquí solo identifican al fabricante. Origen y licencia, en `CREDITOS.md`. SIG, Desert Eagle, MP40, PPSh-41, AK-47 y Draco no llevan logotipo porque no hay uno libre. La PPSh-41, el AK-47 y el Draco llevan símbolos de su época como contexto histórico. La MP40 no lleva símbolos nazis.
+Los logotipos son marcas registradas de sus dueños; aquí solo identifican al fabricante. Origen y licencia, en `CREDITOS.md`. SIG, Taurus, Desert Eagle, MP40, PPSh-41, AK-47 y Draco no llevan logotipo porque no hay uno libre. La PPSh-41, el AK-47 y el Draco llevan símbolos de su época como contexto histórico. La MP40 no lleva símbolos nazis.

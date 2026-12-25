@@ -236,6 +236,17 @@ export const SONIDOS = {
     "disparo_45acp": 1,
     "disparo_45acp_sil": 1
   },
+  "tx22": {
+    "boton": 2,
+    "sacar": 1,
+    "meter": 1,
+    "vacio": 2,
+    "atras": 2,
+    "tope": 2,
+    "adelante": 3,
+    "disparo_22lr": 1,
+    "disparo_22lr_auto": 1
+  },
   "p211": {
     "boton": 2,
     "sacar": 3,

@@ -28,6 +28,7 @@ services:
       - ./luger/recursos:/app/dist/luger/recursos:ro
       - ./staccato/recursos:/app/dist/staccato/recursos:ro
       - ./fnx45/recursos:/app/dist/fnx45/recursos:ro
+      - ./tx22/recursos:/app/dist/tx22/recursos:ro
       - ./p211/recursos:/app/dist/p211/recursos:ro
       - ./m4a1/recursos:/app/dist/m4a1/recursos:ro
       - ./scar/recursos:/app/dist/scar/recursos:ro

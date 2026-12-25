@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Catálogo de armas en 3D, visual y no funcional, con exhibición, despiece y rompecabezas",
   "scripts": {
-    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6 && npm run recursos:glock19g6 && npm run recursos:glock17g5 && npm run recursos:glock22 && npm run recursos:glock20 && npm run recursos:tti34 && npm run recursos:ppsh41 && npm run recursos:kimber && npm run recursos:luger && npm run recursos:staccato && npm run recursos:fnx45 && npm run recursos:p211 && npm run recursos:m4a1 && npm run recursos:scar && npm run recursos:beretta93r && npm run recursos:colt1911 && npm run recursos:deagle && npm run recursos:mp40 && npm run recursos:ppk && npm run recursos:ak47 && npm run recursos:draco",
+    "recursos": "npm run recursos:19x && npm run recursos:kuna && npm run recursos:scorpion && npm run recursos:fiveseven && npm run recursos:m82 && npm run recursos:pitviper && npm run recursos:glock18 && npm run recursos:glock17g6 && npm run recursos:glock19g6 && npm run recursos:glock17g5 && npm run recursos:glock22 && npm run recursos:glock20 && npm run recursos:tti34 && npm run recursos:ppsh41 && npm run recursos:kimber && npm run recursos:luger && npm run recursos:staccato && npm run recursos:fnx45 && npm run recursos:p211 && npm run recursos:m4a1 && npm run recursos:scar && npm run recursos:beretta93r && npm run recursos:colt1911 && npm run recursos:deagle && npm run recursos:mp40 && npm run recursos:ppk && npm run recursos:ak47 && npm run recursos:draco && npm run recursos:tx22",
     "escenarios": "node tools/escenarios/hornear.mjs",
+    "campos": "node tools/escenarios/hornear.mjs --campo",
     "dev": "vite",
     "build": "vite build",
     "build:web": "vite build --mode web --outDir dist-web --emptyOutDir",
@@ -29,6 +30,7 @@
     "recursos:kimber": "node tools/build-arma.mjs kimber",
     "recursos:luger": "node tools/build-arma.mjs luger",
     "recursos:staccato": "node tools/build-arma.mjs staccato",
+    "recursos:tx22": "node tools/build-arma.mjs tx22",
     "recursos:fnx45": "node tools/build-arma.mjs fnx45",
     "recursos:p211": "node tools/build-arma.mjs p211",
     "recursos:m4a1": "node tools/build-arma.mjs m4a1",

@@ -1,0 +1,12 @@
+// Glock 17 Gen6: pabellón blanco junto al Danubio: costillas curvas, claraboya corrida y un canal de agua bajo los blancos.
+import { S, cara, mesa, mats } from './piezas.js';
+import LOGO from '../escenarios/logos/glock.js';
+export default function (o) {
+  o.cielo('meadow_2', { giro: 1.2, k: 0.9, radio: 9000 }); mats(o, { suelo: ['terrazzo_tiles', 0xf0f0ee, 260], blanco: [null, 0xeeeeea, { rough: 0.6 }], hormigon: ['concrete_wall_008', 0xe6e6e4, 420], negro: [null, 0x25282c, { rough: 0.45, metal: 0.3 }], rojo: [null, 0xc8102e, { rough: 0.45 }], agua: [null, 0x24454c, { rough: 0.05, metal: 0.1, env: 1.6 }], vidrio: [null, 0xc8d8dc, { opaco: 0.14, rough: 0.04 }], fondo: ['concrete_panels', 0xcfd2d4, 460], prado: ['aerial_grass_rock', 0xb8c890, { escala: 500, funde: [2500, 5000] }], luz: [null, 0xffffff, { luz: 6 }] });
+  o.suelo('prado', -2500, 6000, -4500, 4500, S - 6); o.suelo('suelo', -320, 1500, -460, -180); o.suelo('suelo', -320, 1500, 180, 460); o.suelo('suelo', -320, 380, -180, 180); o.suelo('agua', 380, 1500, -180, 180, S - 8); for (const s of [-1, 1]) o.caja('negro', [940, S - 3, s * 181], [1120, 8, 4]); o.caja('negro', [380, S - 3, 0], [4, 8, 360]);
+  // Costillas: pórticos blancos que se cierran hacia arriba, con vidrio entre ellos
+  for (let i = 0; i < 10; i++) { const x = -250 + i * 190, p = [[-470, S], [-476, 60], [-420, 170], [-300, 236], [-120, 262]]; for (const s of [-1, 1]) for (let k = 0; k < 4; k++) o.viga('blanco', [x, p[k][1], s * p[k][0]], [x, p[k + 1][1], s * p[k + 1][0]], 14, 34); } for (const s of [-1, 1]) { o.plano('vidrio', [-250, S, s * 474], [1710, 0, 0], [0, 160, 0]); o.caja('blanco', [600, 250, s * 215], [1720, 5, 200], { r: [s * 0.2, 0, 0] }); o.caja('blanco', [600, 205, s * 366], [1720, 5, 150], { r: [s * 0.5, 0, 0] }); }
+  o.caja('fondo', [1510, S + 190, 0], [24, 390, 980]); o.caja('negro', [1494, S + 60, 0], [8, 120, 960]); cara(o, [1496, 150, 0], () => o.logo('negro', LOGO, [0, 10, 0], 130, { grueso: 5 })); for (let i = 0; i < 5; i++) o.caja('rojo', [1489, S + 26 + i * 18, 0], [2, 3, 960]);
+  mesa(o, 'blanco', 'negro', { w: 300 }); for (const s of [-1, 1]) { o.caja('hormigon', [90, S + 95, s * 250], [220, 190, 12]); for (let i = 0; i < 3; i++) { o.caja('blanco', [560 + i * 330, S + 20, s * 330], [90, 40, 90]); o.obj('potted_plant_04', [560 + i * 330, S + 40, s * 330], i, 2.6); } o.tira('luz', [700, S + 2, s * 196], [1100, 2, 4], { i: 3 }); }
+  return { exterior: true, exposicion: 1.05, fondo: 0xd4dde2, sala: [-320, 1500, S, 262, -470, 470] };
+}

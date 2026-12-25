@@ -44,10 +44,10 @@ export class Cargadores {
   }
   encuadrar() {
     if (this.reto) { const { app, activo: c } = this, alto = 11.4 + c.spec.largo; if (c.spec.tambor) { app.rig.ancho = 1.5; app.rig.setHome([c.spec.cap > 50 ? 3 : 1, SUELO + 15, 0], c.spec.cap > 50 ? 100 : 70, [-0.02, 0.1, 1]); return app.rig.reset(); } app.rig.ancho = 1.35; app.rig.setHome([1.75, SUELO + alto / 2, 0], Math.max(56, 30 + alto * 2), [-0.02, 0.14, 1]); return app.rig.reset(); }
-    const { app, activo: c, sep } = this, alto = c ? 0.2 + fondo(c.spec) : 20, extra = c ? Math.min(1, sep) * 8 : 0;
+    const { app, activo: c, sep } = this, alta = c ? 0 : Math.max(...this.lista.map((x) => fondo(x.spec))), larga = alta > 30 ? alta / 21 : 1, /* un cargador muy largo aleja la vista del grupo */ alto = c ? 0.2 + fondo(c.spec) : larga > 1 ? alta : 20, extra = c ? Math.min(1, sep) * 8 : 0;
     app.rig.ancho = c ? (c.spec.tambor ? (c.spec.cap > 50 ? 1.05 : 0.8) + extra * 0.06 : 0.62 + extra * 0.09) : 1.9 * Math.max(1, this.total / 57);
     if (c?.spec.tambor) { const s = Math.min(1, sep), d = c.spec.cap > 50; app.rig.setHome([s * (d ? 5 : 3), SUELO + alto / 2 + s * 3, 0], (d ? 58 : 52) + s * 18, [-0.1, 0.16, 1]); return app.rig.reset(); }
-    app.rig.setHome([c ? Math.min(1, sep) * 3.4 : 2.2, SUELO + alto / 2 + (c ? 0.2 : 0), c ? -Math.min(1, sep) * 2.8 : 0], c ? 13 + (alto + extra) * 2 : 62 * Math.max(1, (this.total / 57) ** 0.35), c ? [-0.1, 0.2, 1] : [0, 0.12, 1]); app.rig.reset();
+    app.rig.setHome([c ? Math.min(1, sep) * 3.4 : 2.2, SUELO + alto / 2 + (c ? 0.2 : 0), c ? -Math.min(1, sep) * 2.8 : 0], c ? 13 + (alto + extra) * 2 : 62 * Math.max(1, (this.total / 57) ** 0.35, larga), c ? [-0.1, 0.2, 1] : [0, 0.12, 1]); app.rig.reset();
   }
   /** Dónde debe estar una pieza: en su sitio, separada, repartida por el reto o asomada si está elegida. */
   meta(p, v = new THREE.Vector3()) {

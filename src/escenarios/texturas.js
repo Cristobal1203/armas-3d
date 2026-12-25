@@ -5,8 +5,8 @@ const L = new THREE.TextureLoader(), carpeta = (f) => ruta(`/recursos/escenarios
 export const imagen = async (url, { srgb = false, repite = true, aniso = 4 } = {}) => { const t = await L.loadAsync(url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repite) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; };
 const chunk = (n, ...c) => c.reduce((s, [a, b]) => s.replaceAll(a, b), THREE.ShaderChunk[n]);
 /** `modo`: 'm', luz en el mapa del escenario; 'v', luz en los vértices. */
-export async function material(d, modo, u, aniso, sueltas, id) {
-  const sinN = /n/.test(d.faltan ?? ''), sinA = /a/.test(d.faltan ?? ''); let m; const propia = d.propia && (await imagen(ruta(`/${id}/recursos/esc_${d.nombre}.webp`), { srgb: true, aniso })); if (propia) sueltas.push(propia); const pbr = !d.luz, objeto = !!d.objeto, color = new THREE.Color().fromArray(d.color);
+export async function material(d, modo, u, aniso, sueltas, id, pre = 'esc') {
+  const sinN = /n/.test(d.faltan ?? ''), sinA = /a/.test(d.faltan ?? ''); let m; const propia = d.propia && (await imagen(ruta(`/${id}/recursos/${pre}_${d.nombre}.webp`), { srgb: true, aniso })); if (propia) sueltas.push(propia); const pbr = !d.luz, objeto = !!d.objeto, color = new THREE.Color().fromArray(d.color);
   if (!pbr) m = new THREE.MeshBasicMaterial({ color: color.multiplyScalar(d.luz), map: propia || null });
   else {
     m = new THREE.MeshStandardMaterial({ color, roughness: Math.min(1, d.rough), metalness: d.metal, envMapIntensity: d.env }); m.userData.brillo = d.rough;

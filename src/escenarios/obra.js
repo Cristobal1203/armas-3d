@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export const SUELO = -100;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), EU = new THREE.Euler(), Q = new THREE.Quaternion(), UNO = V(1, 1, 1), lineal = (h) => new THREE.Color(h), matriz = (p = [0, 0, 0], r = [0, 0, 0], e = UNO) => new THREE.Matrix4().compose(V(...p), new THREE.Quaternion().setFromEuler(EU.set(...r)), e);
 export class Obra {
-  V = THREE.Vector3;
+  V = THREE.Vector3; Cono = THREE.ConeGeometry; Bola = THREE.SphereGeometry;
   /** `lib`: recursos (fichas y lectores de objetos, logotipos y letras) que pone la herramienta. */
   constructor(lib) { this.lib = lib; this.mats = new Map(); this.laminas = []; this.mallas = []; this.luces = []; this.M = new THREE.Matrix4(); this.esBajo = false; this.ambiente = 0x000000; this.fantasmas = []; this.caja('fantasma', [0, -1.6, 0], [80, 3, 52]); }
   /** Material PBR. `tex`: ficha de recursos.json; `escala`: centímetros que ocupa la textura; `luz`: brilla con esa fuerza; `gira`: textura a 90°; `funde`: [r0, r1] se disuelve en el paisaje; `alumbra`: su brillo ilumina el decorado. */

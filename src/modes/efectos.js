@@ -5,7 +5,7 @@ const HUMO = 110, LUCES = 26, CHISPAS = 220, TRAZOS = 14, V = new THREE.Vector3(
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Efectos {
   constructor(app, nube) {
-    this.app = app; const { scene } = app.stage, c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 16; i++) d.addColorStop(i / 16, `rgba(255,255,255,${(Math.exp(-((i / 16) ** 1.4) * 5) * (1 - (i / 16) ** 3)).toFixed(3)})`); g.fillStyle = d; g.fillRect(0, 0, 128, 128); const halo = new THREE.CanvasTexture(c);
+    this.app = app; this.esc = 1; /* agranda los efectos que ocurren lejos */ const { scene } = app.stage, c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 16; i++) d.addColorStop(i / 16, `rgba(255,255,255,${(Math.exp(-((i / 16) ** 1.4) * 5) * (1 - (i / 16) ** 3)).toFixed(3)})`); g.fillStyle = d; g.fillRect(0, 0, 128, 128); const halo = new THREE.CanvasTexture(c);
     const hoja = (n, o) => Array.from({ length: n }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, fog: false, ...o })); s.visible = false; s.userData = { t: 1, v: new THREE.Vector3() }; scene.add(s); app.stage.noAO.add(s); return s; });
     this.humos = hoja(HUMO, { map: nube }); this.luces = hoja(LUCES, { map: halo, blending: THREE.AdditiveBlending }); this.iH = this.iL = this.iC = 0; this.cola = [];
     const q = new THREE.BufferGeometry(); for (const k of ['position', 'color']) q.setAttribute(k, new THREE.BufferAttribute(new Float32Array(CHISPAS * 6), 3).setUsage(THREE.DynamicDrawUsage)); this.lineas = new THREE.LineSegments(q, new THREE.LineBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); this.lineas.frustumCulled = this.lineas.visible = false; scene.add(this.lineas); app.stage.noAO.add(this.lineas);
@@ -15,10 +15,10 @@ export class Efectos {
   get vivo() { return this.cola.length > 0 || this.lineas.visible || this.trazos.some((q) => q.t < 1) || this.luces.some((s) => s.visible) || this.humos.some((s) => s.visible); }
   /** Hace algo dentro de `t` segundos del juego. */
   luego(t, f) { this.cola.push({ t, f }); }
-  humo(p, v, { color = 0xb9b2a4, tam = 1, crece = 3, dura = 0.8, op = 0.4, sube = 4 } = {}) { const s = this.humos[this.iH++ % HUMO], u = s.userData; s.position.copy(p); u.v.set(...v); Object.assign(u, { t: 0, tam, crece, dura, op, sube, gira: r() - 0.5 }); s.material.color.set(color); s.material.rotation = r() * 6; }
-  brillo(p, { color = 0xffc070, tam = 6, dura = 0.12, op = 1, v = [0, 0, 0], titila = 0 } = {}) { if (!this.app.cfg.destello && !titila) return; const s = this.luces[this.iL++ % LUCES], u = s.userData; s.position.copy(p); u.v.set(...v); Object.assign(u, { t: 0, tam, dura, op: op * (quieto() ? 0.35 : 1), titila }); s.material.color.set(color); }
+  humo(p, v, { color = 0xb9b2a4, tam = 1, crece = 3, dura = 0.8, op = 0.4, sube = 4 } = {}) { const s = this.humos[this.iH++ % HUMO], u = s.userData; s.position.copy(p); u.v.set(...v).multiplyScalar(this.esc); tam *= this.esc; Object.assign(u, { t: 0, tam, crece, dura, op, sube, gira: r() - 0.5 }); s.material.color.set(color); s.material.rotation = r() * 6; }
+  brillo(p, { color = 0xffc070, tam = 6, dura = 0.12, op = 1, v = [0, 0, 0], titila = 0 } = {}) { if (!this.app.cfg.destello && !titila) return; const s = this.luces[this.iL++ % LUCES], u = s.userData; s.position.copy(p); u.v.set(...v); tam *= this.esc; Object.assign(u, { t: 0, tam, dura, op: op * (quieto() ? 0.35 : 1), titila }); s.material.color.set(color); }
   /** Chispas que saltan hacia el tirador. `dir`: hacia dónde se abren. */
-  chispas(p, n, { color = 0xffb050, fuerza = 60, dir = [-1, 0.35, 0], abre = 1, dura = 0.35 } = {}) { for (let i = 0; i < n; i++) { const c = this.granos[this.iC++ % CHISPAS]; c.p.copy(p); c.v.set(dir[0] + (r() - 0.5) * abre, dir[1] + (r() - 0.5) * abre * 1.6, dir[2] + (r() - 0.5) * abre * 2).multiplyScalar(fuerza * (0.3 + r() * 0.9)); c.c.set(color); c.vida = c.dura = dura * (0.35 + r()); } }
+  chispas(p, n, { color = 0xffb050, fuerza = 60, dir = [-1, 0.35, 0], abre = 1, dura = 0.35 } = {}) { for (let i = 0; i < n; i++) { const c = this.granos[this.iC++ % CHISPAS]; c.p.copy(p); c.v.set(dir[0] + (r() - 0.5) * abre, dir[1] + (r() - 0.5) * abre * 1.6, dir[2] + (r() - 0.5) * abre * 2).multiplyScalar(this.esc * fuerza * (0.3 + r() * 0.9)); c.c.set(color); c.vida = c.dura = dura * (0.35 + r()); } }
   /** Trazo luminoso de `a` a `b`. `arco`: lo que sube a mitad de camino. */
   trazar(a, b, dura, { color = 0xffffff, op = 1, grosor = 1, largo = 34, arco = 0, estela = 0, fin } = {}) { const q = this.trazos[this.iT++ % TRAZOS]; Object.assign(q, { a: a.clone(), b: b.clone(), t: 0, dura, arco, largo, estela, fin, te: 0, op, grosor, color }); q.m.material.color.set(color); return q; }
   #punto(q, t, sale) { return sale.lerpVectors(q.a, q.b, t).setY(q.a.y + (q.b.y - q.a.y) * t + q.arco * 4 * t * (1 - t)); }
@@ -32,6 +32,8 @@ export class Efectos {
     const k = que === 'papel' ? 2 : 4; for (let i = 0; i < k * e.polvo; i++) this.humo(p, [-10 - r() * 14 * f, (r() - 0.2) * 9, (r() - 0.5) * 14], { color: que === 'pared' ? 0x8f9296 : e.color, tam: (que === 'papel' ? 0.5 : 0.9) * f, dura: 0.55 + r() * 0.4, op: que === 'papel' ? 0.3 : 0.42, sube: 1 });
     if (que === 'papel' && !e.limpio) this.chispas(p, 5, { color: 0x8a8478, fuerza: 16, dura: 0.5 }); // tiras de papel
   }
+  /** Un plato que se hace añicos. */
+  trozos(p, color) { this.chispas(p, 26, { color, fuerza: 46, dir: [0.3, 0.5, 0], abre: 2, dura: 0.7 }); for (let i = 0; i < 5; i++) this.humo(p, [r() * 6, r() * 8, (r() - 0.5) * 18], { color, tam: 1.4, dura: 0.7, op: 0.4 }); }
   /** Granada del juego al dar. */
   estallido(p, tipo) {
     if (tipo === 'practica') { this.brillo(p, { color: 0xffc060, tam: 10, dura: 0.1, op: 0.7 }); for (let i = 0; i < 20; i++) { const a = r() * 6.28, v = 8 + r() * 22; this.humo(p, [-6 - r() * 16, Math.sin(a) * v * 1.6, Math.cos(a) * v * 1.6], { color: i % 4 ? 0xf08a1d : 0xf7b733, tam: 6, crece: 3.4, dura: 1.6 + r() * 1.4, op: 0.62, sube: 1 }); } return; }
