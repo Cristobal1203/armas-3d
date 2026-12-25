@@ -63,6 +63,10 @@ No hay grabación libre del .429 DE: mezcla las del .50 AE y el .44 Magnum. El m
 
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.
 
+## Escenarios
+
+Los materiales, los paisajes y los objetos de decorado son de [Poly Haven](https://polyhaven.com), de dominio público (CC0), reducidos para la web. Las banderas y los carteles están dibujados para este proyecto. Las fuentes sobre cada sitio están en `src/escenarios/LEEME.md`.
+
 ## Logotipos de los escenarios y de los objetivos
 
 El óvalo de FN va también grabado en la FNX-45.

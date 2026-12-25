@@ -1,35 +1,47 @@
-// Texturas de los escenarios, calculadas al vuelo: gris multiplicado por el color del material, relieve y brillo. Se repiten sin costura.
+// Materiales de los escenarios en la página: texturas fotográficas, luz ya calculada y reflejos del propio sitio. No usan las luces del arma.
 import * as THREE from 'three';
-const N = 512, sua = (t) => t * t * (3 - 2 * t);
-function ruido(semilla) {
-  const T = new Float32Array(4096); let s = semilla; for (let i = 0; i < 4096; i++) T[i] = (s = (s * 16807) % 2147483647) / 2147483647;
-  const v = (x, y, f) => { const i = Math.floor(x), j = Math.floor(y), a = sua(x - i), b = sua(y - j), q = (m, n) => T[((((n % f) + f) % f) * 67 + (((m % f) + f) % f) * 13 + f) & 4095]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; };
-  /** Suma de octavas entre 0 y 1; `u` y `w` van de 0 a 1 y cierran sin costura. */
-  return (u, w, f = 4, o = 4, fy = f) => { let r = 0, p = 0.5, t = 0; for (let k = 0; k < o; k++) { const m = 1 << k; r += p * v(u * f * m, w * fy * m, f === fy ? f * m : Math.max(f, fy) * m); t += p; p *= 0.5; } return r / t; };
+import { ruta } from '../core/ruta.js';
+const L = new THREE.TextureLoader(), carpeta = (f) => ruta(`/recursos/escenarios/${f}.webp`);
+export const imagen = async (url, { srgb = false, repite = true, aniso = 4 } = {}) => { const t = await L.loadAsync(url); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (repite) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; };
+const chunk = (n, ...c) => c.reduce((s, [a, b]) => s.replaceAll(a, b), THREE.ShaderChunk[n]);
+/** `modo`: 'm', luz en el mapa del escenario; 'v', luz en los vértices. */
+export async function material(d, modo, u, aniso, sueltas, id) {
+  const sinN = /n/.test(d.faltan ?? ''), sinA = /a/.test(d.faltan ?? ''); let m; const propia = d.propia && (await imagen(ruta(`/${id}/recursos/esc_${d.nombre}.webp`), { srgb: true, aniso })); if (propia) sueltas.push(propia); const pbr = !d.luz, objeto = !!d.objeto, color = new THREE.Color().fromArray(d.color);
+  if (!pbr) m = new THREE.MeshBasicMaterial({ color: color.multiplyScalar(d.luz), map: propia || null });
+  else {
+    m = new THREE.MeshStandardMaterial({ color, roughness: Math.min(1, d.rough), metalness: d.metal, envMapIntensity: d.env }); m.userData.brillo = d.rough;
+    if (propia) m.map = propia;
+    if (d.tex) { const [a, b, c] = await Promise.all([imagen(carpeta(`${d.tex}_dif`), { srgb: true, aniso }), sinN ? null : imagen(carpeta(`${d.tex}_nor`), { aniso }), sinA ? null : imagen(carpeta(`${d.tex}_arm`), { aniso: 2 })]), L = [a, b, c].filter(Boolean); sueltas.push(...L); if (objeto) for (const t of L) t.flipY = false; m.map = a; m.normalMap = b; m.roughnessMap = m.metalnessMap = c; m.normalScale.set(d.relieve, objeto ? -d.relieve : d.relieve); }
+  }
+  if (d.opaco < 1 || d.funde) Object.assign(m, { transparent: true, opacity: d.opaco ?? 1, depthWrite: !!d.funde }); if (d.alfa) m.alphaTest = 0.5; if (d.doble || d.alfa) m.side = THREE.DoubleSide; m.name = d.nombre; m.fog = false; m.vertexColors = false;
+  const U = { uEscala: { value: d.escala ?? 200 }, uMacro: { value: d.macro ?? 0 }, uFunde: { value: new THREE.Vector2(...(d.funde ?? [0, 0])) } }, uv = objeto ? 'vMapUv' : 'uvM';
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u, U); const var_ = `varying vec3 vPm, vNm; ${pbr ? (modo === 'm' ? 'varying vec2 vUl;' : 'varying vec3 vLuz;') : ''}\n`;
+    s.vertexShader = s.vertexShader.replace('void main() {', `${var_}${pbr && modo === 'v' ? 'attribute vec4 color; uniform float uRango;\n' : ''}void main() {`).replace('#include <project_vertex>', `#include <project_vertex>\nvPm = (modelMatrix * vec4(position, 1.0)).xyz; ${pbr ? 'vNm = normalize(mat3(modelMatrix) * normal);' : 'vNm = vec3(0., 1., 0.);'} ${pbr ? (modo === 'm' ? 'vUl = uv;' : 'vLuz = pow(color.rgb, vec3(2.2)) * uRango;') : ''}`);
+    let f = `uniform float uK, uRango, uEscala, uMacro; uniform vec3 uFondo, uSol, uCaja0, uCaja1; uniform vec2 uFunde; uniform sampler2D uLuz;\n${var_}` + s.fragmentShader.replace('void main() {', `void main() {\nvec3 aN = abs(vNm); vec2 uvM = (aN.y >= aN.x && aN.y >= aN.z ? vPm.xz : aN.x >= aN.z ? vPm.zy : vPm.xy) / uEscala; ${d.gira ? 'uvM = uvM.yx;' : ''}`);
+    if (pbr) {
+      if (d.tex) f = f.replace('#include <map_fragment>', chunk('map_fragment', ['vMapUv', uv]) + (objeto ? '' : '\nif (uMacro > 0.) { float a = dot(texture2D(map, uvM * 0.171 + 0.37, 3.).rgb, vec3(.33)), b = dot(textureLod(map, uvM, 9.).rgb, vec3(.33)); diffuseColor.rgb *= mix(1., clamp(a / max(b, .01), .5, 1.6), uMacro); }'));
+      if (d.tex && !sinN) f = f.replace('#include <normal_fragment_begin>', chunk('normal_fragment_begin', ['vNormalMapUv', uv === 'vMapUv' ? 'vNormalMapUv' : uv])).replace('#include <normal_fragment_maps>', chunk('normal_fragment_maps', ['vNormalMapUv', uv === 'vMapUv' ? 'vNormalMapUv' : uv]));
+      if (d.tex && !sinA) f = f.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(texture2D(roughnessMap, ' + uv + ').g * ' + (d.rough ?? 1).toFixed(3) + ', 0.04, 1.);').replace('#include <metalnessmap_fragment>', 'vec3 arm = texture2D(roughnessMap, ' + uv + ').rgb; float metalnessFactor = metalness * arm.b;');
+      f = f.replace('#include <envmap_physical_pars_fragment>', chunk('envmap_physical_pars_fragment', ['reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', 'reflectVec = inverseTransformDirection( reflectVec, viewMatrix ); if (uCaja1.x > uCaja0.x) { vec3 q0 = (uCaja0 - vPm) / reflectVec, q1 = (uCaja1 - vPm) / reflectVec, q = max(q0, q1); reflectVec = vPm + reflectVec * max(0., min(min(q.x, q.y), q.z)) - vec3(0., 25., 0.); }']))
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\nvec3 luz = ${modo === 'm' ? 'pow(texture2D(uLuz, vUl).rgb, vec3(2.2)) * uRango' : 'vLuz'}; { vec3 nw = inverseTransformDirection(normal, viewMatrix), ng = normalize(vNm); if (!gl_FrontFacing) ng = -ng; luz *= clamp(1. + .9 * (dot(nw, uSol) - dot(ng, uSol)), .25, 1.8); }
+reflectedLight.directDiffuse = vec3(0.); reflectedLight.directSpecular = vec3(0.); reflectedLight.indirectDiffuse = diffuseColor.rgb * (1. - metalnessFactor) * luz ${d.tex && !sinA ? '* mix(1., arm.r, .7)' : ''}; reflectedLight.indirectSpecular *= mix(.12, 1., clamp(dot(luz, vec3(.33)) * 2.2, 0., 1.));`);
+    }
+    if (d.funde) f = f.replace('#include <opaque_fragment>', 'diffuseColor.a *= 1. - smoothstep(uFunde.x, uFunde.y, length(vPm.xz));\n#include <opaque_fragment>');
+    s.fragmentShader = f.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix(uFondo, gl_FragColor.rgb, smoothstep(0., 1., clamp(uK * 1.7 - clamp(distance(vPm, cameraPosition) / 1600., 0., 1.) * .7, 0., 1.)));');
+  };
+  m.customProgramCacheKey = () => `esc|${modo}|${pbr}|${objeto}|${!!d.tex}|${d.gira}|${!!d.funde}|${d.rough}|${d.faltan}`; return m;
 }
-const junta = (x, g) => { const f = Math.abs(x - Math.round(x)); return Math.min(1, f / g); }, frac = (x) => x - Math.floor(x);
-/** Cada tipo devuelve [altura, claridad, aspereza] en el punto (u, w). */
-const TIPOS = {
-  hormigon: [3, (r) => (u, w) => { const a = r(u, w, 3, 5), g = r(u, w, 90, 2), p = r(u + 0.37, w, 96, 1) > 0.95 ? 0.25 : 0; return [a * 0.25 + g * 0.1 - p * 0.5, 0.72 + 0.34 * a - 0.05 * g - p * 0.25, 0.62 + 0.3 * a]; }],
-  pulido: [1.2, (r) => (u, w) => { const a = r(u, w, 4, 5), b = r(u + 0.5, w, 11, 3); return [a * 0.06, 0.7 + 0.34 * a * b * 1.6, 0.3 + 0.42 * b]; }],
-  goma: [2.4, (r) => (u, w) => { const g = r(u, w, 150, 1), m = r(u + 0.2, w + 0.6, 120, 1) > 0.9; return [g, m ? 1.7 : 0.82 + 0.2 * g, 0.85]; }],
-  chapa: [16, (r) => (u, w) => { const h = 0.5 + 0.5 * Math.cos(u * Math.PI * 24), a = r(u, w, 5, 4); return [sua(h), 0.8 + 0.25 * a, 0.4 + 0.3 * a]; }],
-  espuma: [22, (r) => (u, w) => { const a = Math.abs(frac(u * 10) - 0.5) * 2, b = Math.abs(frac(w * 10) - 0.5) * 2, h = 1 - Math.max(a, b); return [h, 0.45 + 0.65 * h + 0.08 * r(u, w, 120, 1), 0.95]; }],
-  tablas: [5, (r) => (u, w) => { const c = Math.floor(u * 8), v = r(u + c * 0.13, w + c * 0.31, 56, 3, 3), t = r(c / 8 + 0.03, 0.4, 8, 1), j = junta(u * 8, 0.025), e = junta(w * 2 + (c % 3) / 3, 0.004); return [Math.min(j, e) * 0.7 + v * 0.16, (0.55 + 0.3 * t + 0.34 * v) * (0.35 + 0.65 * Math.min(j, e)), 0.5 + 0.25 * v]; }],
-  ladrillo: [7, (r) => (u, w) => { const f = Math.floor(w * 16), x = u * 6 + (f % 2) * 0.5, c = Math.floor(x), t = r(((c % 6) + 0.5) / 6, (f + 0.5) / 16, 6, 1, 16), g = r(u, w, 60, 3), j = Math.min(junta(x, 0.035), junta(w * 16, 0.09)); return [sua(j) * 0.8 + g * 0.3, j < 0.6 ? 0.95 + 0.2 * g : 0.5 + 0.42 * t + 0.22 * g, 0.88]; }],
-  azulejo: [4, (r) => (u, w) => { const f = Math.floor(w * 16), x = u * 8 + (f % 2) * 0.5, j = Math.min(junta(x, 0.02), junta(w * 16, 0.04)), t = r((Math.floor(x) % 8) / 8, f / 16, 16, 1); return [sua(j) + 0.06 * r(u, w, 7, 2), j < 0.5 ? 0.45 : 0.82 + 0.26 * t, j < 0.5 ? 0.9 : 0.16 + 0.1 * t]; }],
-  marmol: [0.5, (r) => (u, w) => { const a = r(u, w, 3, 5), v = Math.abs(r(u + a * 0.4, w + 0.3, 4, 5) - 0.5) * 2, k = 1 - Math.exp(-v * 11); return [0, 0.6 + 0.36 * k + 0.1 * a, 0.24 + 0.12 * a]; }],
-  piedra: [9, (r) => (u, w) => { const f = Math.floor(w * 6), x = u * 3 + r(0.1, f / 6, 6, 1) * 1.7, c = Math.floor(x), t = r(((c % 3) + 0.5) / 3, (f + 0.5) / 6, 6, 1), g = r(u, w, 22, 5), j = Math.min(junta(x, 0.02), junta(w * 6, 0.035)); return [sua(j) * 0.55 + g * 0.7, (0.62 + 0.24 * t + 0.28 * g) * (0.55 + 0.45 * j), 0.9]; }],
-  tierra: [10, (r) => (u, w) => { const a = r(u, w, 5, 6), g = r(u, w, 110, 2); return [a * 0.7 + g * 0.4, 0.5 + 0.5 * a + 0.22 * g, 0.95]; }],
-  metal: [1, (r) => (u, w) => { const v = r(u, w, 2, 3, 160), a = r(u, w, 5, 4); return [v * 0.2, 0.85 + 0.12 * v + 0.1 * a, 0.3 + 0.18 * v + 0.2 * a]; }],
-};
-const hechas = new Map();
-/** `perfil`: 'chapa', 'ladrillo'… Las tres imágenes se comparten entre materiales del mismo escenario. */
-export function textura(tipo, aniso = 4) {
-  if (hechas.has(tipo)) return hechas.get(tipo); const [fuerza, crea] = TIPOS[tipo], f = crea(ruido(7 + tipo.length * 131 + tipo.charCodeAt(0))), H = new Float32Array(N * N), C = new Uint8Array(N * N * 4), R = new Uint8Array(N * N * 4), B = new Uint8Array(N * N * 4), oct = (v) => Math.max(0, Math.min(255, v * 255));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, [h, c, a] = f((x + 0.5) / N, (y + 0.5) / N); H[i] = h; C.set([oct(c / 1.25), oct(c / 1.25), oct(c / 1.25), 255], i * 4); R.set([255, oct(a), 255, 255], i * 4); }
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const p = (a, b) => H[((y + b + N) % N) * N + ((x + a + N) % N)], dx = (p(-1, 0) - p(1, 0)) * fuerza, dy = (p(0, -1) - p(0, 1)) * fuerza, l = Math.hypot(dx, dy, 1); B.set([oct(0.5 + dx / l / 2), oct(0.5 + dy / l / 2), oct(0.5 + 1 / l / 2), 255], (y * N + x) * 4); }
-  const t = [C, B, R].map((d) => { const q = new THREE.DataTexture(d, N, N); q.wrapS = q.wrapT = THREE.RepeatWrapping; q.generateMipmaps = true; q.minFilter = THREE.LinearMipmapLinearFilter; q.magFilter = THREE.LinearFilter; q.anisotropy = aniso; q.needsUpdate = true; return q; });
-  const o = { map: t[0], normalMap: t[1], roughnessMap: t[2] }; hechas.set(tipo, o); return o;
+/** Panorámica real con el suelo proyectado, para que el paisaje siga bajo los pies. */
+export function boveda(t, c, u, k) {
+  const g = new THREE.SphereGeometry(1, 128, 96), a = g.attributes.position, alto = -100 + c.ojo, R = 14000; for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), z = a.getZ(i), d = y < -1e-3 ? Math.min(R, c.ojo / -y) : R, l = Math.min(d, c.radio / Math.max(1e-6, Math.hypot(x, z))); const e = y < 0 ? Math.min(d, l) : R; a.setXYZ(i, x * e, alto + y * e, z * e); }
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, depthWrite: false, uniforms: { ...u, uP: { value: t }, uG: { value: new THREE.Vector2(Math.cos(c.giro), Math.sin(c.giro)) }, uF: { value: c.rango * c.k * k }, uA: { value: alto } }, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform sampler2D uP; uniform vec2 uG; uniform float uF, uA, uK; uniform vec3 uFondo; varying vec3 p; void main(){ vec3 d = normalize(p - vec3(0., uA, 0.)); d.xz = vec2(d.x * uG.x - d.z * uG.y, d.x * uG.y + d.z * uG.x); vec2 q = vec2(atan(d.z, d.x) / 6.2831853 + .5, asin(clamp(d.y, -1., 1.)) / 3.14159265 + .5); vec3 c = pow(textureLod(uP, q, 0.).rgb, vec3(2.2)) * uF; gl_FragColor = vec4(mix(uFondo, c, smoothstep(0., 1., clamp(uK * 1.7 - .7, 0., 1.))), 1.); }' });
+  const q = new THREE.Mesh(g, m); q.name = 'boveda'; q.renderOrder = -2; q.frustumCulled = false; return q;
 }
-export function soltarTexturas() { for (const o of hechas.values()) for (const t of Object.values(o)) t.dispose(); hechas.clear(); }
+/** Motas de polvo o copos de nieve que caen despacio. */
+export function particulas(u, { nieve = false, n = nieve ? 900 : 140, caja = [900, 320, 900], centro = [0, 60, 0], color = 0xffffff, fuerza = nieve ? 0.9 : 0.3 } = {}) {
+  const p = new Float32Array(n * 3), z = (i, j) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); }; for (let i = 0; i < n * 3; i++) p[i] = z(i, i % 3) * caja[i % 3]; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const V3 = (a) => ({ value: new THREE.Vector3(...a) });
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: nieve ? THREE.NormalBlending : THREE.AdditiveBlending, uniforms: { ...u, uC: { value: new THREE.Color(color).multiplyScalar(fuerza) }, uB: V3(caja), uO: V3(centro), uV: V3(nieve ? [9, -38, 5] : [2, -1.2, 1.4]) }, vertexShader: 'uniform float uT; uniform vec3 uB, uO, uV; varying float a; void main(){ vec3 q = mod(position + uV * uT + vec3(sin(uT * .6 + position.y), 0., cos(uT * .5 + position.x)) * 7., uB) - uB * .5 + uO; vec4 v = modelViewMatrix * vec4(q, 1.); gl_Position = projectionMatrix * v; float d = -v.z; gl_PointSize = clamp(' + (nieve ? '900.' : '420.') + ' / d, 1., ' + (nieve ? '9.' : '4.') + '); a = smoothstep(60., 170., d); }', fragmentShader: 'uniform float uK; uniform vec3 uC; varying float a; void main(){ gl_FragColor = vec4(uC, smoothstep(.5, .1, length(gl_PointCoord - .5)) * a * uK * .65); }' });
+  const q = new THREE.Points(g, m); q.frustumCulled = false; q.renderOrder = 3; return q;
+}

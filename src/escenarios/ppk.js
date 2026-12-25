@@ -1,32 +1,21 @@
-// Walther PPK: galería de tiro de Ulm en los años sesenta, con listones de nogal, terrazo, techo de casetones luminosos y cabinas de cristal.
-import * as THREE from 'three';
-import { SUELO as S, polvo } from './obra.js';
+// Walther PPK: la entrada de la Carl Walther en Ulm (Baden-Wurtemberg) al caer la tarde: fachada oscura, marquesina de pilares inclinados y vestíbulo encendido.
+import { SUELO as S } from './obra.js';
+import { bloque, mata, vitrina } from './piezas.js';
 import MARCA from './logos/walther.js';
 export default function (o) {
-  o.ambiente = [0x6d6a64, 0x2f2b28, 1]; const C = 0xffdfb0, F = 0xf2f4ee;
-  o.mat('suelo', { color: 0x8a867c, tex: 'pulido', escala: 260, rough: 0.35, env: 1.1 }); o.mat('nogal', { color: 0x4b3022, tex: 'tablas', escala: 220, rough: 0.5, env: 0.8 }); o.mat('fondo', { color: 0x1f2322, rough: 0.9 }); o.mat('yeso', { color: 0xa9a598, tex: 'hormigon', escala: 420, relieve: 0.3 }); o.mat('acero', { color: 0x9a9c9c, metal: 0.85, rough: 0.3, env: 1.4 }); o.mat('verde', { color: 0x2d463e, rough: 0.6 }); o.mat('cristal', { color: 0x9fb8b4, rough: 0.05, env: 1.6, opaco: 0.16, doble: true }); o.mat('luz', { color: F, luz: 1.7 }); o.mat('calida', { color: C, luz: 2.6 }); o.mat('blanco', { color: 0xe4dfcf }); o.mat('tinta', { color: 0x1d1d1d }); o.mat('cuero', { color: 0x5a2f22, rough: 0.6 });
-  o.caja('suelo', [0, S - 6, 480], [960, 12, 1700], { paso: 40 }); o.caja('acero', [0, S + 0.4, 196], [900, 0.8, 3], { paso: 60 });
-  // Costados: listones verticales de nogal sobre fondo oscuro y zócalo verde
-  for (const s of [-1, 1]) {
-    o.caja('fondo', [s * 478, 90, 480], [12, 380, 1700], { paso: 120 }); o.caja('verde', [s * 468, S + 22, 480], [10, 44, 1700], { paso: 80 }); o.caja('acero', [s * 464, S + 46, 480], [5, 3, 1700], { paso: 90 });
-    for (let i = 0; i < 84; i++) o.caja('nogal', [s * 466, 96, -330 + i * 19.5], [12, 280, 9], { paso: 90 });
-    for (let i = 0; i < 6; i++) { const z = -210 + i * 270; o.caja('acero', [s * 456, 92, z], [8, 74, 14]); for (const d of [-1, 1]) o.caja('calida', [s * 455, 92 + d * 41, z], [9, 7, 11]); o.lampara([s * 425, 92, z], { color: C, i: 2.1, radio: 120 }); }
-  }
-  o.caja('nogal', [0, 90, -356], [960, 380, 14], { paso: 45 }); for (const x of [-320, 320]) { o.caja('verde', [x, 50, -346], [150, 200, 6]); o.caja('acero', [x, 50, -343], [154, 3, 3]); o.tubo('acero', [x - 58, 24, -340], [3, 40]); }
-  // Techo de casetones con paneles luminosos alternos
-  o.caja('yeso', [0, 262, 480], [960, 10, 1700], { paso: 60 });
-  for (let i = 0; i <= 8; i++) o.caja('yeso', [-480 + i * 120, 246, 480], [12, 30, 1700], { paso: 80 }); for (let j = 0; j <= 14; j++) o.caja('yeso', [0, 246, -350 + j * 120], [960, 30, 12], { paso: 80 });
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 14; j++) if ((i + j) % 2) { const p = [-420 + i * 120, 254, -290 + j * 120]; o.caja('luz', p, [84, 4, 84], { paso: 300 }); if (i % 3 === 1) o.lampara([p[0], 225, p[2]], { color: F, i: 1.5, radio: 170 }); }
-  // Cabinas: mamparas de cristal con marco de acero y mostrador corrido
-  o.caja('nogal', [0, -56, 236], [880, 88, 42], { paso: 30 }); o.caja('verde', [0, -9, 232], [900, 7, 58], { paso: 40 }); o.caja('acero', [0, -9, 202], [900, 3, 2.5], { paso: 60 });
-  for (let i = -3; i <= 3; i++) { const x = i * 126; o.caja('cristal', [x, 52, 232], [1.6, 112, 70], { paso: 300 }); for (const z of [196, 268]) o.caja('acero', [x, 52, z], [4, 116, 4]); o.caja('acero', [x, 111, 232], [4, 4, 76]); }
-  for (const x of [-190, 190]) { o.tubo('acero', [x, S + 30, -30], [3, 60]); o.tubo('acero', [x, S + 2, -30], [24, 4], { lados: 28 }); o.tubo('cuero', [x, S + 64, -30], [22, 9, 21], { lados: 28 }); }
-  // Fondo con las siluetas de tiro y su luz
-  o.caja('fondo', [0, 90, 1318], [960, 380, 16], { paso: 120 }); for (const x of [-252, -126, 0, 126, 252]) { o.caja('yeso', [x, 28, 1286], [92, 92, 6]); o.diana('blanco', 'tinta', x, 28, 1281, 1.8); for (const d of [-1, 1]) o.caja('acero', [x + d * 50, 60, 1290], [3, 250, 4]); o.lampara([x, 120, 1210], { color: F, i: 2, radio: 120 }); }
-  for (let i = 1; i < 5; i++) o.caja('nogal', [0, 214, 260 + i * 210], [940, 58, 8], { paso: 50 });
-  for (const s of [-1, 1]) for (const z of [-1, 1]) o.tubo('acero', [s * 30, -53, z * 17], [1.8, 95, 2.4], { bajo: true, r: [z * 0.05, 0, -s * 0.05], lados: 14 }); o.caja('nogal', [0, -8.5, 0], [70, 7, 42], { bajo: true }); polvo(o, { color: 0xfff0d8, fuerza: 0.4 });
-  // Logotipo de la casa
-  o.letrero({ svg: MARCA, panel: 'verde', marco: 'acero', logo: 'blanco', p: [0, 146, 560], ancho: 120, cuelga: 246 });
-  o.letrero({ svg: MARCA, panel: 'verde', marco: 'acero', logo: 'acero', p: [0, 62, -344], ancho: 170, mira: 1 });
-  return { fondo: 0x2b2926, niebla: [800, 2600], lejos: 2600, limites: [-300, 300, -88, 215, -300, 180] };
+  o.cielo('suburban_parking_area', { giro: 1.2, k: 0.55, sol: 0, radio: 4000 });
+  o.mat('losa', { tex: 'large_grey_tiles', tono: 0x8d8f90, escala: 300, rough: 0.7 }); o.mat('asfalto', { tex: 'asphalt_04', tono: 0x5a5c60, escala: 340, funde: [1700, 2500] }); o.mat('fachada', { tex: 'corrugated_iron_02', tono: 0x2f3336, escala: 220 }); o.mat('negro', { color: 0x17191b, rough: 0.5 }); o.mat('acero', { color: 0xa3a9ae, rough: 0.3, metal: 0.9 }); o.mat('vidrio', { color: 0x9cb0b4, opaco: 0.07, rough: 0.03, env: 1.4 }); o.mat('dentro', { color: 0xd8c4a0, rough: 0.9 }); o.mat('madera', { tex: 'oak_veneer_01', tono: 0xb0875a, escala: 200 }); o.mat('luz', { color: 0xffe4bc, luz: 6 }); o.mat('blanco', { color: 0xf3f1ea, luz: 1.6, alumbra: true }); o.mat('verde', { color: 0x24473a, rough: 0.7 }); o.mat('mata', { tex: 'aerial_grass_rock', tono: 0x46602f, escala: 150, env: 0.2 }); o.mat('ladrillo', { tex: 'white_bricks', tono: 0xa8a296, escala: 220 });
+  o.terreno('asfalto', -2500, 2500, -2500, 2500, 5, 5, () => S); o.caja('losa', [0, S + 1, 220], [1500, 4, 1150], { sin: 'y-' });
+  o.en([0, 0, 800], Math.PI, () => {
+    o.muro('fachada', -1500, 1500, S, S + 620, 40, [[-420, S, 840, 320]]); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = s * (640 + i * 220); o.caja('negro', [x, S + 200, 2], [150, 190, 6]); o.caja('luz', [x, S + 200, 4.4], [138, 178, 1]); o.caja('negro', [x, S + 200, 6], [5, 190, 3]); }
+    // Vestíbulo visible
+    o.suelo('madera', -420, 420, -420, -40, S + 1); o.suelo('dentro', -420, 420, -420, -40, S + 320, -1); o.plano('dentro', [-420, S, -420], [840, 0, 0], [0, 320, 0]); for (const s of [-1, 1]) o.caja('dentro', [s * 424, S + 160, -230], [8, 320, 380]); for (const x of [-240, 0, 240]) o.tira('luz', [x, S + 316, -230], [20, 3, 300], { i: 9 }); o.caja('verde', [0, S + 180, -414], [460, 200, 6]); o.logo('blanco', MARCA, [0, S + 190, -410], 300, { grueso: 4 }); o.caja('madera', [0, S + 52, -290], [300, 104, 60]); for (const x of [-330, 330]) o.en([x, S, -350], 0, () => vitrina(o, { marco: 'madera', fondo: 'verde', vidrio: 'vidrio', luz: 'luz' }, 150, 220, 50, 4)); o.obj('mid_century_lounge_chair', [-250, S + 1, -150], 0.5); o.obj('modern_coffee_table_01', [-330, S + 1, -110], 0);
+    for (let i = 0; i <= 7; i++) o.caja('negro', [-420 + i * 120, S + 160, -12], [7, 320, 12]); o.caja('negro', [0, S + 232, -12], [840, 6, 12]); o.plano('vidrio', [-420, S, -13], [840, 0, 0], [0, 320, 0]);
+    // Marquesina con pilares inclinados
+    o.caja('negro', [0, S + 372, 170], [1040, 34, 420]); o.caja('acero', [0, S + 372, 381], [1044, 36, 3]); for (const x of [-430, -215, 215, 430]) { o.barra('acero', [x - 34, S, 300], [x + 26, S + 356, 330], 9, 18); o.barra('acero', [x + 44, S, 300], [x + 26, S + 356, 330], 6, 14); } for (const x of [-360, -120, 120, 360]) { o.tira('luz', [x, S + 353, 170], [150, 3, 14], { i: 9 }); } o.logo('blanco', MARCA, [0, S + 430, 330], 250, { grueso: 8 }); });
+  // Estela con la marca y banderas
+  o.en([-330, 0, 330], Math.PI + 0.35, () => { o.caja('negro', [0, S + 115, 0], [150, 230, 22]); o.caja('verde', [0, S + 170, 11.4], [150, 90, 1]); o.logo('blanco', MARCA, [0, S + 172, 12], 118, { grueso: 2 }); o.texto('acero', 'ULM · DONAU', [0, S + 96, 11], 11, { grueso: 1.4 }); o.texto('acero', '1886', [0, S + 66, 11], 14, { grueso: 1.4 }); }); for (const [x, c] of [[300, 'de'], [470, 'de']]) o.bandera(c, [x, S, 560], 150, { mastil: 300, viento: 0.4 });
+  for (const s of [-1, 1]) { for (let i = 0; i < 4; i++) { o.caja('negro', [s * 620, S + 45, -200 + i * 230], [12, 90, 12]); o.caja('luz', [s * 620, S + 84, -200 + i * 230], [13, 8, 13]); o.punto([s * 600, S + 84, -200 + i * 230], { color: 0xffd8a4, i: 0.8, radio: 6 }); } for (let i = 0; i < 4; i++) mata(o, 'mata', [s * 760, S, -260 + i * 230], 70); }
+  o.obj('covered_car', [-420, S, -640], 1.75); o.obj('covered_car', [330, S, -660], 1.4); for (const x of [-60, 640]) { o.obj('street_lamp_01', [x, S, -470], 0, 1); o.punto([x, S + 356, -470], { color: 0xffd09a, i: 5, radio: 12 }); } o.obj('planter_box_01', [250, S + 3, 330], 0, 1.3); o.obj('shrub_03', [250, S + 48, 330], 0, 1); bloque(o, 'negro', 'acero');
+  return { exterior: true, exposicion: 1.25, fondo: 0x4a5462, limites: [-330, 330, -88, 215, -330, 330] };
 }

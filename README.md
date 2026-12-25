@@ -88,7 +88,7 @@ El tiro de la recámara se queda en el arma al cambiar de cargador: con el de 17
 
 ### Objetivos
 
-En primera persona cada arma dispara a un blanco propio, con los colores y las formas de su marca o de su historia. Están en `src/data/objetivos.js`; el centro vale siempre 10.
+En primera persona cada arma dispara a un blanco propio, con un diseño de su marca: logotipo, bandera de su origen y dibujos propios. Los platos laterales van a juego. Están en `src/data/objetivos.js`; el centro vale siempre 10.
 
 En exhibición, al pulsar una pieza esta se asoma del modelo. En despiece puedes tirar de cualquiera y vuelve sola a su sitio.
 
@@ -129,10 +129,10 @@ Hasta 4000 puntos por colocar las piezas, 4000 por precisión y 2000 por tiempo;
 - `<arma>/referencias`: fotos usadas como guía
 - `src/core`: escena, luces, cámara, físicas (Rapier), sonido y récords
 - `src/modes`: disparo, manejo a mano, primera persona, cargadores, accesorios y rompecabezas
-- `src/escenarios`: el sitio propio de cada arma en exhibición, un archivo por arma ([detalles](src/escenarios/LEEME.md))
+- `src/escenarios`: el sitio de cada arma en exhibición, inspirado en uno real de su marca ([detalles](src/escenarios/LEEME.md)). Si cambias uno: `npm run escenarios -- <arma>`
 - `src/ui`: catálogo e interfaz
 - `tools`: herramientas de modelado comunes
-- `public/recursos`: texturas comunes de 2048 px
+- `public/recursos`: texturas comunes de 2048 px y materiales de los escenarios
 - `server`: servidor web y API de récords
 - `tests`: pruebas automáticas (`npm test`) y guiones de navegador; `node tools/foto.mjs` los ejecuta en un Edge sin ventana
 

@@ -1,19 +1,20 @@
-// Glock 19X: búnker abovedado de hormigón en grafito, con costillas, luz cálida y parabalas de tierra.
-import { SUELO as S, arco, polvo, relieve } from './obra.js';
+// Glock 19X: la entrada de la fábrica de Ferlach, en Carintia: muro de hormigón con el emblema hundido, portón y los Karawanken al fondo.
+import { SUELO as S } from './obra.js';
+import { patas, verja } from './piezas.js';
 import MARCA from './logos/glock.js';
 export default function (o) {
-  o.ambiente = [0x4a4d52, 0x26241f, 1]; const L = 0xffe2b8;
-  o.mat('suelo', { color: 0x55585b, tex: 'pulido', escala: 380, rough: 0.8, env: 0.5 }); o.mat('boveda', { color: 0x6c6f72, tex: 'hormigon', escala: 300 }); o.mat('costilla', { color: 0x4c4f53, tex: 'hormigon', escala: 260 }); o.mat('grafito', { color: 0x3c3d3e, metal: 0.4, rough: 0.9, tex: 'metal', escala: 150 }); o.mat('coyote', { color: 0x8b7452, tex: 'goma', escala: 120 }); o.mat('arena', { color: 0x6f6654, tex: 'tierra', escala: 260 }); o.mat('papel', { color: 0xd8d0bb, rough: 0.95 }); o.mat('tinta', { color: 0x2b2824, rough: 0.95 }); o.mat('luz', { color: L, luz: 2.4 });
-  o.caja('suelo', [0, S - 6, 500], [920, 12, 1700]); o.perfil('boveda', arco(400, 440, -60, 28, 60), 1700, [0, 0, 500], { tramos: 34 }); o.perfil('boveda', [[-440, S], [440, S], [440, 390], [-440, 390]], 20, [0, 0, -340]);
-  for (let i = 0; i < 9; i++) { const z = -290 + i * 200; o.perfil('costilla', arco(376, 402, -60, 28, 42), 34, [0, 0, z]); for (const s of [-1, 1]) { o.caja('grafito', [s * 352, 108, z], [22, 34, 16]); o.tira('luz', [s * 340, 108, z], [3, 26, 9], { color: L, i: 2.3, radio: 95, baja: 0 }); } }
-  for (let i = 0; i < 5; i++) o.tira('luz', [0, 262, -200 + i * 300], [9, 4, 150], { color: L, i: 2.4, radio: 170 }); for (let i = 0; i < 5; i++) { o.caja('grafito', [0, 267, -200 + i * 300], [18, 7, 162]); for (const s of [-60, 60]) o.tubo('grafito', [0, 302, -200 + i * 300 + s], [1, 70]); }
-  // Puestos separados por muretes bajos con remate coyote
-  for (const x of [-270, -90, 90, 270]) { o.caja('boveda', [x, S + 62, 260], [26, 124, 230], { paso: 26 }); o.caja('coyote', [x, S + 127, 260], [32, 7, 236]); } for (const x of [-180, 0, 180]) { o.caja('grafito', [x, -14, 172], [150, 6, 40]); o.caja('coyote', [x, -10.4, 172], [146, 1.6, 37]); }
-  for (const [x, z] of [[-180, 780], [0, 620], [180, 900]]) { o.caja('grafito', [x, S + 5, z], [70, 10, 40]); for (const s of [-1, 1]) o.caja('grafito', [x + s * 27, -28, z], [4, 144, 4]); o.caja('papel', [x, 10, z], [58, 96, 1.4], { paso: 20 }); o.diana('tinta', 'papel', x, 16, z, 1); }
-  o.terreno('arena', -420, 420, 1000, 1340, 44, 22, (x, z) => S - 4 + ((z - 1000) / 340) ** 1.4 * 300 + relieve(x / 60, z / 60, 4) * 34); for (let i = 0; i < 6; i++) o.caja('grafito', [-370, S + 34 + i * 0.2, -260 + i * 62], [40, 68, 50]);
-  o.caja('costilla', [0, -52, 0], [44, 96, 26], { bajo: true, paso: 16 }); o.caja('grafito', [0, S + 3, 0], [62, 6, 40], { bajo: true }); polvo(o, { color: 0xffe0b0, fuerza: 0.45 });
-  // Logotipo de la casa
-  o.letrero({ svg: MARCA, panel: 'grafito', marco: 'coyote', logo: 'luz', p: [-322, 50, 350], ancho: 62, cuelga: 300 });
-  o.letrero({ svg: MARCA, panel: 'grafito', marco: 'coyote', logo: 'luz', p: [120, 52, -324], ancho: 120, mira: 1 });
-  return { fondo: 0x232425, niebla: [600, 2300], lejos: 2600, limites: [-300, 300, -90, 225, -290, 290] };
+  o.cielo('alps_field', { giro: 2.55, ojo: 170, radio: 5200 });
+  o.mat('asfalto', { tex: 'asphalt_02', tono: 0x77787a, escala: 330, funde: [1500, 2300] }); o.mat('hierba', { tex: 'sparse_grass', tono: 0x76864e, escala: 260 }); o.mat('muro', { tex: 'concrete_wall_008', tono: 0xc3c1bb, escala: 300 }); o.mat('placa', { tex: 'concrete_floor_worn_001', tono: 0xa09e99, escala: 160, relieve: 1.5 }); o.mat('negro', { color: 0x17181a, rough: 0.6 }); o.mat('acero', { color: 0x8d9298, rough: 0.4, metal: 0.8 }); o.mat('chapa', { tex: 'corrugated_iron_02', color: 0xe4e6e6, escala: 240, rough: 1.2 }); o.mat('blanco', { color: 0xf0f0ec, rough: 0.7 }); o.mat('vidrio', { color: 0x7f9aa8, opaco: 0.5, rough: 0.04, env: 1.5 }); o.mat('dentro', { color: 0x20262c, rough: 1 }); o.mat('techo', { color: 0x3c4046, rough: 0.6, metal: 0.4 });
+  o.terreno('asfalto', -2300, 2300, -2300, 2300, 8, 8, () => S); for (const z of [-420, 520]) for (let i = -6; i < 7; i++) o.caja('blanco', [i * 260, S + 0.3, z], [120, 0.6, 11], { sin: 'y-' });
+  // Bloque de la entrada con el emblema: hueco en el hormigón y letras negras
+  const bloque = (x, z, w, giro) => o.en([x, 0, z], giro, () => { o.caja('muro', [0, S + 150, -30], [w, 300, 60]); for (let i = 1; i < 3; i++) o.caja('negro', [0, S + i * 100, 0.2], [w, 1, 0.6]); o.caja('placa', [0, S + 160, 1], [230, 196, 4]); o.logo('negro', MARCA, [0, S + 160, 3], 176, { grueso: 5 }); o.caja('techo', [0, S + 306, -30], [w + 20, 12, 84]); });
+  bloque(150, 640, 420, Math.PI); for (let i = 0; i < 9; i++) { o.caja('muro', [-180 - i * 240, S + 120, 670 + i * 26], [236, 240, 26], { r: [0, 0.108, 0] }); o.caja('techo', [-180 - i * 240, S + 243, 670 + i * 26], [240, 6, 36], { r: [0, 0.108, 0] }); } o.terreno('hierba', -2500, 340, 470, 640, 20, 4, (x, z) => S + 1 + ((z - 470) / 170) * 26);
+  // Caseta con alero inclinado y portón corredero
+  o.caja('muro', [900, S + 60, 720], [360, 120, 220]); o.caja('dentro', [900, S + 190, 720], [330, 140, 190]); for (let i = 0; i <= 4; i++) o.caja('techo', [732 + i * 84, S + 190, 611], [8, 140, 8]); o.plano('vidrio', [1072, S + 120, 612], [-344, 0, 0], [0, 140, 0]); o.caja('techo', [880, S + 282, 690], [560, 16, 400], { r: [0.07, 0, 0.03] }); verja(o, 'acero', 372, 720, 690, 200, 13); o.obj('security_camera_01', [730, S + 238, 600], Math.PI);
+  o.obj('utility_box_01', [1110, S, 640], Math.PI); for (const [x, c] of [[470, 'at'], [620, 'carintia']]) o.bandera(c, [x, S, 1000], 190, { mastil: 330, viento: 0.5 });
+  // Naves de la fábrica, detrás del muro, y edificio de oficinas al otro lado
+  for (const [x, z, w, h] of [[-1500, 1700, 1700, 420], [700, 2050, 1500, 460]]) { o.caja('chapa', [x, S + h / 2, z], [w, h, 700]); o.caja('techo', [x, S + h + 10, z], [w + 30, 20, 730]); for (let i = 0; i < 6; i++) { o.caja('dentro', [x - w / 2 + (i + 0.5) * (w / 6), S + h * 0.62, z - 351], [w / 8, 130, 4]); o.plano('vidrio', [x - w / 2 + (i + 0.5) * (w / 6) + w / 16, S + h * 0.62 - 65, z - 354], [-w / 8, 0, 0], [0, 130, 0]); } }
+  o.en([0, 0, -900], 0, () => { o.caja('muro', [0, S + 45, 0], [1700, 90, 500]); o.caja('dentro', [0, S + 200, 0], [1640, 220, 460]); for (let i = 0; i <= 14; i++) o.caja('techo', [-820 + i * 117, S + 200, 236], [10, 220, 20]); o.plano('vidrio', [-820, S + 90, 238], [1640, 0, 0], [0, 220, 0]); o.caja('muro', [0, S + 380, 0], [1740, 140, 540]); o.caja('techo', [0, S + 455, 0], [1760, 12, 560]); o.logo('negro', MARCA, [0, S + 380, 270], 110, { grueso: 6 }); for (const x of [-560, 560]) o.obj('planter_box_01', [x, S, 330], 0, 1.2); });
+  for (const [x, z, r] of [[-560, -480, 0.1], [700, -560, Math.PI]]) o.obj('covered_car', [x, S, z], r); patas(o, 'acero');
+  return { exterior: true, fondo: 0xa9bccb, limites: [-340, 340, -88, 210, -340, 340] };
 }

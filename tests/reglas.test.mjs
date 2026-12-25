@@ -66,11 +66,13 @@ test('cada arma informa de su munición', () => {
 });
 
 test('cada arma tiene su escenario, en un módulo independiente', async () => {
-  const { ESCENARIOS } = await import('../src/escenarios/index.js'), { ARMAS } = await import('../src/data/armas.js'), { readFileSync } = await import('node:fs');
+  const { ESCENARIOS } = await import('../src/escenarios/index.js'), { ARMAS } = await import('../src/data/armas.js'), { readFileSync, existsSync } = await import('node:fs');
   assert.deepEqual(Object.keys(ESCENARIOS).sort(), ARMAS.map((a) => a.id).sort()); assert.equal(new Set(Object.values(ESCENARIOS).map((e) => e.nombre)).size, ARMAS.length);
   for (const [id, e] of Object.entries(ESCENARIOS)) {
-    const s = readFileSync(new URL(`../src/escenarios/${id}.js`, import.meta.url), 'utf8'), usa = [...s.matchAll(/from '([^']+)'/g)].map((m) => m[1]); assert.ok(e.carga.toString().includes(`${id}.js`), id);
-    assert.ok(usa.every((u) => ['three', './obra.js'].includes(u) || u.startsWith('./logos/')), `${id} depende de ${usa}`); assert.equal(typeof (await e.carga()).default, 'function', id); // solo el constructor común y los logotipos, nunca otro escenario
+    const s = readFileSync(new URL(`../src/escenarios/${id}.js`, import.meta.url), 'utf8'), usa = [...s.matchAll(/from '([^']+)'/g)].map((m) => m[1]); assert.ok(e.nombre.length > 5, id);
+    assert.ok(usa.every((u) => ['./obra.js', './piezas.js'].includes(u) || u.startsWith('./logos/')), `${id} depende de ${usa}`); assert.equal(typeof (await import(`../src/escenarios/${id}.js`)).default, 'function', id); // solo piezas comunes y logotipos, nunca otro escenario
+    const b = readFileSync(new URL(`../${id}/recursos/escenario.glb`, import.meta.url)), g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12))), x = g.scenes[0].extras; assert.ok(existsSync(new URL(`../${id}/recursos/escenario_luz.webp`, import.meta.url)), id); assert.ok(b.length < 4e6 && x.cfg.limites.length === 6 && x.rango > 0, id);
+    for (const [n, m] of Object.entries(x.mats)) { if (m.tex) for (const [q, t] of [['', 'dif'], ['n', 'nor'], ['a', 'arm']]) if (!q || !(m.faltan ?? '').includes(q)) assert.ok(existsSync(new URL(`../public/recursos/escenarios/${m.tex}_${t}.webp`, import.meta.url)), `${id}: falta ${m.tex}_${t}`); if (m.propia) assert.ok(existsSync(new URL(`../${id}/recursos/esc_${n}.webp`, import.meta.url)), `${id}: falta ${n}`); } if (x.cielo) assert.ok(existsSync(new URL(`../public/recursos/escenarios/${x.cielo.id}.webp`, import.meta.url)), id);
   }
 });
 
