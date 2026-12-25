@@ -33,6 +33,7 @@ Cada arma tiene su propio campo y su propia misión. Son sitios imaginados a par
 | `ak47` | AK-47: polígono nevado de Izhevsk al atardecer: trinchera de troncos, abedules, vallas rompenieves y una torre de agua con estrella | Invierno en Izhevsk |
 | `draco` | Draco: claro de bosque sobre Cugir: hayas en otoño, ruinas de piedra con arcos, hogueras encendidas y niebla baja | El dragón de las ruinas |
 | `tx22` | Taurus TX22: merendero de latas junto al río Flint, en Bainbridge: cercas de madera, mesas de pícnic, una camioneta tapada y pinos altos | Tarde de latas |
+| `mc9` | Canik METE MC9: escollera del puerto de Samsun, en el mar Negro: faro, barcas de pesca, redes, bloques de hormigón y colinas verdes con casas | Faro de Samsun |
 
 ## Cómo funciona
 

@@ -28,4 +28,5 @@ import { MISION as ppk } from '../../ppk/datos/mision.js';
 import { MISION as ak47 } from '../../ak47/datos/mision.js';
 import { MISION as draco } from '../../draco/datos/mision.js';
 import { MISION as tx22 } from '../../tx22/datos/mision.js';
-export const MISIONES = { '19x': x19, kuna, scorpion, fiveseven, m82, pitviper, glock18, glock19g6, glock17g6, glock17g5, glock22, tti34, glock20, ppsh41, kimber, luger, fnx45, p211, staccato, m4a1, scar, beretta93r, colt1911, deagle, mp40, ppk, ak47, draco, tx22 };
+import { MISION as mc9 } from '../../mc9/datos/mision.js';
+export const MISIONES = { '19x': x19, kuna, scorpion, fiveseven, m82, pitviper, glock18, glock19g6, glock17g6, glock17g5, glock22, tti34, glock20, ppsh41, kimber, luger, fnx45, p211, staccato, m4a1, scar, beretta93r, colt1911, deagle, mp40, ppk, ak47, draco, tx22, mc9 };

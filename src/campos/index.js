@@ -30,4 +30,5 @@ export const CAMPOS = {
   'ak47': { nombre: 'Campo nevado de Izhevsk' },
   'draco': { nombre: 'Claro del bosque de Cugir' },
   'tx22': { nombre: 'Merendero de latas de Bainbridge, Georgia' },
+  'mc9': { nombre: 'Escollera del puerto de Samsun' },
 };

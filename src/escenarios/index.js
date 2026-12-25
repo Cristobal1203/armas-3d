@@ -18,6 +18,7 @@ export const ESCENARIOS = {
   'kimber': { nombre: 'Sede de Kimber en Troy' },
   'luger': { nombre: 'Fábrica de la DWM en Berlín' },
   'tx22': { nombre: 'Nave de montaje de Bainbridge' },
+  'mc9': { nombre: 'Facility 4 de Canik en Samsun' },
   'fnx45': { nombre: 'Despacho de Browning en la FN' },
   'p211': { nombre: 'SIG Experience Center' },
   'staccato': { nombre: 'Galería del Staccato Ranch' },

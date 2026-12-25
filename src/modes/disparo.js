@@ -55,7 +55,7 @@ export class Disparo {
     this.app = app; this.pendientes = 0; this.pulsado = false; this.espera = 0; this.t = -1; this.brillo = 0; this.total = 0; this.temblor = 0; this.sacudida = [0, 0]; this.calor = 0; this.hilo = 0; this.serie = 0; this.ahora = 0; this.corrida = 0;
     this.giro = { x: 0, v: 0 }; this.atras = { x: 0, v: 0 }; this.lado = { x: 0, v: 0 }; this.pose = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0 }; this.dedo = 0; this.partes = W.moviles.map((id) => app.parts.get(id)); this.tira = W.tira.map((id) => app.parts.get(id)); this.gatillo = app.parts.get('gatillo'); this.arrastra = (W.arrastra?.piezas ?? []).map((id) => app.parts.get(id)); this.fallo = this.falla = this.proximo = null;
     // Seguro del gatillo: la lengüeta gira sobre su propio pasador
-    const hoja = this.gatillo.root.getObjectByName('gatillo_seguro'); if (hoja) { const [x, y] = W.ejeSeguro, g = (this.lengua = new THREE.Group()); hoja.parent.add(g); g.position.set(x, y, 0); g.add(hoja); hoja.position.x -= x; hoja.position.y -= y; }
+    for (const n of ['gatillo_seguro', 'gatillo_seguro_p']) { const hoja = this.gatillo.root.getObjectByName(n); if (!hoja) continue; const [x, y] = W.ejeSeguro, g = (this.lengua ??= new THREE.Group()); hoja.parent.add(g); g.position.set(x, y, 0); g.add(hoja); hoja.position.x -= x; hoja.position.y -= y; } // la segunda, si el gatillo se cambia
     const { group, stage: { scene } } = app;
     this.luz = new THREE.PointLight(0xffb060, 0, 0, 1); group.add(this.luz);
     this.fuego = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura(estrella), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); this.fuego.visible = false; group.add(this.fuego);
@@ -77,8 +77,11 @@ export class Disparo {
     [this.sube, this.saca] = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; }); // `saca`: el que sale de la recámara
     const C = app.parts.get('canon'), M = app.parts.get('cargador'), cola = app.medida(C).min.x; this.recamaraX = C.home.x + cola; this.labio = M.home.y + app.medida(M).max.y; this.boquilla = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.9 })); this.boquilla.position.set(cola - 0.012, BOCA.y - C.home.y, 0); C.root.add(this.boquilla);
     // Bala del cartucho que hay en la recámara, visible al mirar por la boca. En los cañones muy largos se adelanta para que se distinga.
-    this.alma = abrirAlma(C, BOCA.y, BOCA.x, (radio, fondo) => { const { largo } = CARTUCHOS[app.montaje?.spec.cal ?? '9mm']; return Math.min(Math.max(this.recamaraX + largo * W.vaina, BOCA.x - 22 * radio), fondo - 0.05); }, [app.parts.get('corredera')].filter(Boolean));
+    const punta = (bx) => (radio, fondo) => { const { largo } = CARTUCHOS[app.montaje?.spec.cal ?? '9mm']; return Math.min(Math.max(this.recamaraX + largo * W.vaina, bx - 22 * radio), fondo - 0.05); };
+    this.alma = abrirAlma(C, BOCA.y, BOCA.x, punta(BOCA.x), [app.parts.get('corredera')].filter(Boolean));
     if (this.alma) { this.dentro = new THREE.Mesh(this.balas.geometry, new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.85, roughness: 0.32, emissive: 0x2a1a10, side: THREE.DoubleSide, vertexColors: true })); this.dentro.rotation.z = -Math.PI / 2; this.dentro.visible = false; C.root.add(this.dentro); this.ejeC = C.home; }
+    // Otros cañones del arma: el mismo interior, con su propia bala al fondo
+    this.otras = Object.entries(this.dentro && W.canones || {}).map(([id, [corre, dx]]) => { const p = app.parts.get(id), bx = BOCA.x + dx * W.E, alma = abrirAlma(p, BOCA.y, bx, punta(bx), [app.parts.get(corre)]); if (!alma) return null; const o = new THREE.Mesh(this.balas.geometry, this.dentro.material), q = this.boquilla.clone(); o.rotation.copy(this.dentro.rotation); q.position.add(C.home).sub(p.home); p.root.add(o, q); return { o, q, alma, eje: p.home }; }).filter(Boolean);
     this.capsulas = Array.from({ length: CAPSULAS }, () => ({ vida: 0, entera: false, p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), eje: new THREE.Vector3(1, 0, 0), w: 0, botes: 0 })); this.iVaina = 0;
   }
   /** Vainas y cartuchos sueltos con la forma del calibre puesto. */
@@ -91,10 +94,10 @@ export class Disparo {
   get vivo() { return this.vainas.visible || this.brillo > 0 || this.arde > 0 || this.calor > 0 || !!this.giro.x || this.dedo > 0 || this.humo.some((s) => s.visible); }
   /** La bala se ve al fondo del cañón solo mientras el cartucho está en la recámara. */
   #asoma() {
-    const o = this.dentro; if (!o) return; o.visible = !!this.app.recamara && !this.saca.visible && !this.sube.visible; if (!o.visible) return; const g = this.balas.geometry; if (o.geometry !== g || o.scale.x === 1) { o.geometry = g; g.boundingBox ?? g.computeBoundingBox(); const e = W.vaina; o.scale.setScalar(e); o.position.set(this.alma.punta - g.boundingBox.max.y * e, BOCA.y, 0).sub(this.ejeC); }
+    const o = this.dentro; if (!o) return; o.visible = !!this.app.recamara && !this.saca.visible && !this.sube.visible; for (const c of this.otras) c.o.visible = o.visible; if (!o.visible) return; const g = this.balas.geometry; if (o.geometry !== g || o.scale.x === 1) { o.geometry = g; g.boundingBox ?? g.computeBoundingBox(); const e = W.vaina; o.scale.setScalar(e); o.position.set(this.alma.punta - g.boundingBox.max.y * e, BOCA.y, 0).sub(this.ejeC); for (const { o: b, q, alma, eje } of this.otras) { b.geometry = g; b.scale.copy(o.scale); q.scale.copy(this.boquilla.scale); b.position.set(alma.punta - g.boundingBox.max.y * e, BOCA.y, 0).sub(eje); } }
   }
   get activo() { return this.pulsado || this.pendientes > 0 || this.t >= 0; }
-  get boca() { return this.app.equipo.silenciado ? LARGA : BOCA; }
+  get boca() { const b = this.app.equipo.silenciado ? LARGA : BOCA, d = this.app.equipo.alarga; return d ? (this.bocaL ??= new THREE.Vector3()).copy(b).setX(b.x + d) : b; }
 
   apretar() {
     const a = this.app; if (!a.tirando || this.pulsado || a.manos.ocupado) return; this.pulsado = true; this.hecho = false; if (a.sel) a.select(null);

@@ -80,6 +80,8 @@ ARMAS.staccato = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.85], ['g17b',
 // P211-GTO: pistola de acero con compensador; estampido seco de tres pistolas reales y manejo de una 1911
 ARMAS.fnx45 = { ...M1911, disparo_45acp: [[['fnxa', 11.79, 0.85, 1], ['usp', 0.04, 0.5, 0.4]]], disparo_45acp_sil: [[['fnxs', 0.03, 0.19, 1]]] };
 ARMAS.tx22 = { ...G17, disparo_22lr: [[['r22', 0.47, 0.8, 1]]], disparo_22lr_auto: [[['r22', 0.47, 0.3, 1]]] };
+// Canik METE MC9: sin grabación libre de la propia pistola; manejo de pistolas de polímero reales y mezcla de tres disparos de 9 mm
+ARMAS.mc9 = { ...G17, disparo_9mm: [[['ppqb', 6.43, 0.75, 0.9], ['g17b', 19.15, 0.55, 0.45], ['c45a', 1.53, 0.085, 0.35]]] };
 ARMAS.p211 = { ...M1911, disparo_9mm: [[['ppqa', 1.07, 0.75, 0.7], ['g17b', 19.15, 0.6, 0.5], ['c45a', 1.53, 0.085, 0.55], ['s1911', 384.18, 0.2, 0.2, 0.03]]] };
 ARMAS.beretta93r = { ...M1911, vacio: [['m9dry', 0, 0.18]], meter: [['berr', 4.58, 0.26], ['berr', 5.31, 0.13]], adelante: [['berr', 6.41, 0.42]], martillo: [['berh', 0.07, 0.11]], disparo_9mm: [[['berd', 0.2, 0.85, 1], ['ppqa', 1.07, 0.5, 0.35]]], disparo_9mm_auto: [[['berd', 0.2, 0.2, 1], ['ppqa', 1.07, 0.12, 0.4]]] };
 // Colt 1911: manejo y disparo de 1911 reales del .45

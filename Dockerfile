@@ -25,6 +25,7 @@ COPY luger ./luger
 COPY staccato ./staccato
 COPY fnx45 ./fnx45
 COPY tx22 ./tx22
+COPY mc9 ./mc9
 COPY p211 ./p211
 COPY m4a1 ./m4a1
 COPY scar ./scar
