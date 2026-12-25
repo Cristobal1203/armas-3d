@@ -20,6 +20,7 @@ Cada arma tiene su propio sitio, en un archivo independiente que solo se descarg
 | `pitviper.js` | TTI Pit Viper: escenario de competición, negro y bronce |
 | `kimber.js` | Kimber 2K11: pabellón de madera y piedra ante un valle |
 | `luger.js` | Luger P08: galería alemana de 1900, con azulejo verde |
+| `fnx45.js` | FN FNX-45 Tactical: cantera de piedra azul junto al Mosa, con bancales, laguna y grúa |
 | `p211.js` | SIG P211-GTO: boxes de un circuito de montaña en otoño, con pianos rojos y blancos. Sin logotipo: no hay uno libre |
 | `staccato.js` | Staccato HD: campo tejano al atardecer |
 | `m4a1.js` | Colt M4A1: polígono militar de noche |

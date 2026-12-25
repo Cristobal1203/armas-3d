@@ -48,6 +48,8 @@ export class Equipo {
   /** El cargador manda sobre el calibre: cambia los rótulos y la munición. */
   calibrar(spec) { const c = spec.cal ?? '9mm'; this.calibre = c; for (const o of this.marcas) o.visible = o.name.slice(4).split('_').includes(c); this.app.disparo?.vestir(); }
   cargarBala(id, cal = this.calibre) { this.bala[cal] = id; for (const m of [...this.app.montajes.values(), ...(this.app.coleccion?.lista.map((c) => c.m) ?? [])]) if (m.tipo && m.spec.cal === cal) { const b = W.municion[cal].find((q) => q.id === id); m.tipo(b.tipo, b); }; this.app.disparo.vestir(); this.app.ui.refresh(); }
+  /** Desamartillador: la palanca baja un momento más allá de su posición de fuego y vuelve sola. */
+  abatir() { const l = this.palancas, z = W.MODOS[this.app.modo].giro; tween(0.42, (k) => { for (const g of l) g.rotation.z = z + W.abatible * Math.sin(Math.PI * Math.min(1, k)); }, { key: 'abatir', onDone: () => { for (const g of l) g.rotation.z = z; } }); }
   girar(modo, dur = 0) { const { giro, giros } = W.MODOS[modo], eje = W.ejeGiro ?? 'z'; for (const g of this.palancas) { const a = g.rotation[eje], b = giros ? giros[g.name] : giro; if (b === undefined) continue; /* en la Beretta 93R, selector y seguro son palancas distintas */ tween(dur, (k) => (g.rotation[eje] = a + (b - a) * k), { key: `palanca:${g.name}`, easing: ease.back }); } }
   /** Para el rompecabezas: solo las piezas de serie y desplegadas. */
   deSerie(v) { if (v) { this.app.visor?.reponer(); this.antes ??= this.valor; this.valor = Object.fromEntries(W.equipo.map((e) => [e.id, e.valor])); } else if (this.antes) { this.valor = this.antes; this.antes = null; } else return; this.aplicar(0); }

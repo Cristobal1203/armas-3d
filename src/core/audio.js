@@ -54,7 +54,7 @@ export const sonido = {
     if (r) tono = 1; // la grabación ya es del calibre
     // En ráfaga, cada tiro tapa la cola del anterior, como al oído
     if (cola) { const n = ctx.currentTime + t; cola.gain.setTargetAtTime(cola.gain.value * 0.3, n, 0.03); }
-    if (silenciado) { suena(b, 0.3 * vol, tono * 0.86, { corte: 950, eco: 0.35, t, varia: 0.006 }); pieza('adelante', 0.3, 1.15, { t: t + 0.012 }); } else cola = suena(b, (r ? 0.75 : 0.6) * vol, tono, { eco: r ? 0.45 : 1, t, varia: 0.006 });
+    const s = silenciado && toma(`disparo_${cal}_sil`); if (s) { suena(s, 0.42 * vol, 1, { eco: 0.3, t, varia: 0.006 }); pieza('adelante', 0.3, 1.05, { t: t + 0.03 }); } else if (silenciado) { suena(b, 0.3 * vol, tono * 0.86, { corte: 950, eco: 0.35, t, varia: 0.006 }); pieza('adelante', 0.3, 1.15, { t: t + 0.012 }); } else cola = suena(b, (r ? 0.75 : 0.6) * vol, tono, { eco: r ? 0.45 : 1, t, varia: 0.006 });
   },
   gatillo: () => pieza('gatillo', 0.4), rearme: () => pieza('rearme', 0.4), vacio: () => pieza(real.has('vacio') ? 'vacio' : 'percutor', 0.8), /** Cartuchos entrando uno a uno en el cargador: el latón resbala y el labio lo sujeta. */
   cargar: (n = 1) => { if (real.has('cargar')) { for (let i = 0; i < n; i++) pieza('cargar', 0.6, 0.94 + Math.random() * 0.12, { t: i * 0.16 }); return; } for (let i = 0; i < n; i++) { const t = i * 0.13 + Math.random() * 0.02, k = 0.9 + Math.random() * 0.2; pieza(real.has('casquillo_c') ? 'casquillo_c' : 'cartucho', 0.12, 0.7 * k, { t, corte: 6000 }); pieza(real.has('traba') ? 'traba' : 'tope', 0.4, 1.15 * k, { t: t + 0.045 }); } },

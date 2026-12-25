@@ -33,6 +33,9 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | [CMMG Banshee Mk4 300BLK Dry Fire](https://freesound.org/people/smill.and.welson/sounds/698423/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Percutor en seco de las armas largas. Recortado y filtrado |
 | [P38 Dry Fire](https://freesound.org/people/smill.and.welson/sounds/699773/) | smill.and.welson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Percutor en seco de la Five-seveN. Recortado y filtrado |
 | [M9](https://freesound.org/people/DarkShroom/sounds/645317/) | DarkShroom | CC0 | Percutor en seco de la Beretta 93R |
+| [INT .45 ACP Handgun with Target rack recall](https://freesound.org/people/Triad330670/sounds/505357/) | Triad330670 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la FNX-45. Recortado, filtrado y mezclado |
+| [FN FNX .45 Tactical (SilencerCo Osprey)](https://freesound.org/people/areniporgen/sounds/693855/) | areniporgen | CC0 | Disparo con silenciador de la FNX-45 |
+| [Heckler & Koch USP45](https://freesound.org/people/areniporgen/sounds/734062/) | areniporgen | CC0 | Refuerzo del disparo de la FNX-45 |
 | [Pistol, Mauser 7.65](https://freesound.org/people/YleArkisto/sounds/320135/) | YleArkisto | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la Walther PPK en 7,65 mm. Recortado, filtrado y mezclado |
 
 De la misma Free Firearm Sound Library salen también el 9 mm corto de la PPK (una Bersa), su .22 LR (una Ruger) y los disparos del AK-47 y del Draco (un AK-47 y un SKS reales de 7,62×39). El 6,35 de la PPK no tiene grabación libre: se obtiene del 7,65 y del .22. El manejo del AK-47 y del Draco es de otras armas largas.
@@ -61,6 +64,8 @@ No hay grabación libre del .429 DE: mezcla las del .50 AE y el .44 Magnum. El m
 No hay ninguna grabación libre de la Kuna: suena con otras armas reales parecidas. La caída del cargador, el impacto en la diana, el plegado de la culata y los avisos del juego se generan por código.
 
 ## Logotipos de los escenarios y de los objetivos
+
+El óvalo de FN va también grabado en la FNX-45.
 
 Son marcas registradas de sus propietarios. Se usan solo para identificar al fabricante; este proyecto no está asociado a ninguno.
 

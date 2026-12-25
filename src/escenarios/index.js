@@ -17,6 +17,7 @@ export const ESCENARIOS = {
   'ppsh41': { nombre: 'Estación de metro', carga: () => import('./ppsh41.js') },
   'kimber': { nombre: 'Pabellón de montaña', carga: () => import('./kimber.js') },
   'luger': { nombre: 'Galería de 1900', carga: () => import('./luger.js') },
+  'fnx45': { nombre: 'Cantera del Mosa', carga: () => import('./fnx45.js') },
   'p211': { nombre: 'Circuito de otoño', carga: () => import('./p211.js') },
   'staccato': { nombre: 'Campo tejano', carga: () => import('./staccato.js') },
   'm4a1': { nombre: 'Polígono nocturno', carga: () => import('./m4a1.js') },

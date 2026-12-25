@@ -48,12 +48,12 @@ export class Manos {
 
   // ---- Martillo ----
   /** Puede moverse a mano: hacia atrás siempre; hacia delante, solo con el seguro puesto. */
-  #puedeMartillo() { const { app } = this, D = app.disparo; if (!D.martillo || !app.tirando || this.ocupado || D.activo || D.abierta || D.fallo || isActive('cierre') || isActive('martillo')) return false; if (W.desamartilla && app.tiro === 'seguro') { app.ui.aviso('Con el seguro bajado el martillo no se queda atrás. Súbelo con la tecla X.'); return false; } if (W.desamartilla) return true; if (D.armado && app.tiro !== 'seguro') { app.ui.aviso('Pon antes el seguro (tecla X) para bajar el martillo sin disparar.'); return false; } return true; }
+  #puedeMartillo() { const { app } = this, D = app.disparo; if (!D.martillo || !app.tirando || this.ocupado || D.activo || D.abierta || D.fallo || isActive('cierre') || isActive('martillo')) return false; if (W.desamartilla && app.tiro === 'seguro') { app.ui.aviso('Con el seguro bajado el martillo no se queda atrás. Súbelo con la tecla X.'); return false; } if (W.desamartilla || W.abatible) return true; if (D.armado && app.tiro !== 'seguro') { app.ui.aviso('Pon antes el seguro (tecla X) para bajar el martillo sin disparar.'); return false; } return true; }
   cogerMartillo(ndc, punto) { if (!this.#puedeMartillo()) return false; const D = this.app.disparo, dir = this.#mundo(new THREE.Vector3(1, 0, 0)); this.martillo = { o: punto.clone(), dir, k0: D.caido, a0: this.#enEje(ndc, punto, dir) ?? 0, movida: false }; return true; }
   moverMartillo(ndc) { const M = this.martillo, a = this.#enEje(ndc, M.o, M.dir); if (a === null) return; const d = a - M.a0; if (!M.movida && Math.abs(d) < 0.08) return; if (!M.movida) { M.movida = true; this.app.select(null); this.app.auto = false; } this.app.disparo.llevarMartillo(M.k0 - d / 1.15); }
   /** Al soltarlo va al lado más cercano; sin arrastrar, un clic lo cambia de sitio. */
   soltarMartillo() { const M = this.martillo, D = this.app.disparo; this.martillo = null; this.#deja(M.movida ? D.caido > 0.55 : M.k0 < 0.5); }
-  #deja(atras) { const { app } = this; app.disparo.dejarMartillo(atras); app.ui.aviso(atras ? 'Martillo atrás.' : W.dobleAccion ? 'Martillo abajo. El gatillo lo levantará al disparar.' : 'Martillo abajo, con el seguro puesto. Para disparar habrá que echarlo atrás.'); }
+  #deja(atras) { const { app } = this; if (!atras && W.abatible && app.tiro !== 'seguro') app.equipo.abatir(); app.disparo.dejarMartillo(atras); app.ui.aviso(atras ? 'Martillo atrás.' : W.dobleAccion ? 'Martillo abajo. El gatillo lo levantará al disparar.' : 'Martillo abajo, con el seguro puesto. Para disparar habrá que echarlo atrás.'); }
   alternarMartillo() { if (this.#puedeMartillo()) this.#deja(!this.app.disparo.armado); }
 
   // ---- Cargador ----

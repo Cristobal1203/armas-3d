@@ -6,6 +6,8 @@ export const CARTUCHOS = {
   '9mm_uno': { r: 0.49, largo: 2.95, nombre: '9×19 mm', hu: 1.74, uno: true, nariz: 0.5 },
   // Una sola columna, como en la 1911
   '45acp': { r: 0.6045, largo: 3.24, nombre: '.45 ACP', hu: 1.76, uno: true, nariz: 0.25 },
+  // El mismo cartucho en un tubo ancho de dos columnas: el de la FNX-45
+  '45acp_dos': { r: 0.6045, largo: 3.24, nombre: '.45 ACP' },
   // Una sola columna y bolsillo: los de la Walther PPK
   '380': { r: 0.475, largo: 2.5, nombre: '.380 ACP', hu: 1.42, uno: true, nariz: 0.12 }, '32acp': { r: 0.4547, largo: 2.5, nombre: '.32 ACP', hu: 1.42, uno: true, nariz: 0.12 }, '25acp': { r: 0.38, largo: 2.311, nombre: '.25 ACP', hu: 1.42, uno: true, nariz: 0.12 },
   // Una sola columna: los de la Desert Eagle. `r` es lo más ancho del cartucho: el reborde en los Magnum de revólver, el cuerpo en el .50 y el .429
