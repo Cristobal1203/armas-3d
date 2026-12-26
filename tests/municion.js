@@ -14,6 +14,6 @@
     if (W.tapas ?? a.visor?.tapas?.length) { tecla('m'); paso(40); R.tapada = l.classList.contains('tapada'); tecla('m'); paso(60); } R.destapada = !l.classList.contains('tapada'); a.mira.limpiar(); a.mira.ty = a.mira.tp = 0; paso(80); a.recargar(); paso(230); a.disparo.apretar(); paso(2); a.disparo.soltar(); paso(60); R.diez = a.mira.puntos >= 9 || a.mira.puntos; const g = a.group.rotation.y; a.mira.mover({ x: 0, y: 0 }); a.mira.mover({ x: 0.5, y: 0 }); paso(90); R.fino = a.mira.aumento < 2 || Math.abs(a.group.rotation.y - g) > 0.02 && Math.abs(a.group.rotation.y - g) < 0.09;
     a.equipo.elegir('visor', ''); paso(80); R.hierro = l.hidden && Math.abs(c.fov - 32) < 0.1 && a.equipo.valor.miras === 'levantadas'; a.equipo.elegir('visor', W.mirilla.pieza); paso(80); R.vuelve = !l.hidden; a.exhibicion(); paso(130); R.sale = l.hidden && c.fov === 30;
   }
-  a.recargar(); paso(220); R.fin = [...a.parts.values()].filter((p) => p.root.visible).every((p) => p.root.position.distanceTo(p.home) < 1e-5);
+  a.recargar(); paso(220); R.fin = [...a.parts.values()].filter((p) => p.root.visible && !(W.abierto && /^(cerrojo|manija|selector|muelle)/.test(p.id))) /* a cerrojo abierto espera atrás, con su palanca y su muelle */.every((p) => p.root.position.distanceTo(p.home) < 1e-5);
   st.composer.render = dibuja; st.renderer.setAnimationLoop(() => a.frame()); a.cfg.manual = false; R.mal = Object.entries(R).filter(([, v]) => v === false).map(([x]) => x); return R;
 })()

@@ -1,4 +1,5 @@
 // Accesorios, calibre y munición de las armas que los admiten.
+import { guardar } from '../core/guardado.js';
 import * as THREE from 'three';
 import { W } from '../data/activa.js';
 import { tween, cancel, ease } from '../core/tween.js';
@@ -48,13 +49,13 @@ export class Equipo {
     for (const p of this.app.parts.values()) for (const { material: m } of p.meshes) { const n = m.name, e = W.tintes?.[this.valor.version]?.[n]?.[p.id] ?? W.piezasAcabado?.[v]?.[n]?.[p.id] ?? A[v]?.[n]; if (!e && !m.userData.serie) continue; const c = (m.userData.serie ??= [m.color.clone(), m.metalness, m.roughness]); if (e) m.color.setHex(e[0]); else m.color.copy(c[0]); [m.metalness, m.roughness] = (e ?? c).slice(1); }
   }
   elegir(id, v) {
-    const e = W.equipo.find((q) => q.id === id); if (!e?.opciones.some(([o]) => o === v) || this.valor[id] === v) return; const { app } = this; if (app.sel) app.select(null); app.disparo.parar(!!W.abierto); this.valor[id] = v; if ((W.mirilla || W.mirasAuto) && id === 'visor') this.valor.miras = v ? 'plegadas' : 'levantadas'; /* sin mira telescópica se apunta con las de hierro */ this.#casar(id); this.guardar(); this.aplicar(0.5); if (app.montaje && !this.cabe(app.montaje.spec)) app.montar(this.apto(app.cargador));
+    const e = W.equipo.find((q) => q.id === id); if (!e?.opciones.some(([o]) => o === v) || this.valor[id] === v) return; const { app } = this; if (app.sel) app.select(null); app.disparo.parar(true); /* cambiar un accesorio ni desatasca ni carga */ this.valor[id] = v; if ((W.mirilla || W.mirasAuto) && id === 'visor') this.valor.miras = v ? 'plegadas' : 'levantadas'; /* sin mira telescópica se apunta con las de hierro */ this.#casar(id); this.guardar(); this.aplicar(0.5); if (app.montaje && !this.cabe(app.montaje.spec)) app.montar(this.apto(app.cargador));
     for (const [base, l] of Object.entries(W.pide ?? {})) { // accesorios que necesitan los carriles de otra pieza
       const g = W.equipo.find((q) => q.opciones.some(([o]) => o === base)); if (l.includes(v)) this.valor[g.id] = base; else if (id === g.id && v !== base) for (const q of W.equipo) if (l.includes(this.valor[q.id])) this.valor[q.id] = ''; this.guardar(); this.aplicar(0.5);
     }
     const p = app.parts.get(v); if (p) { sonido.encaje(); p.flash(LATON, 0.9); } else if (!v) sonido.sacar(); else if (W.exige && id !== 'acabado') sonido.encaje(); if (app.linterna && !this.montada('linterna')) app.setLinterna(false); app.medir(); app.encuadreSuave(); app.mira?.revisar(); app.lanza?.revisar(); app.ui.refresh();
   }
-  guardar() { localStorage.setItem(K, JSON.stringify(this.valor)); }
+  guardar() { guardar(K, JSON.stringify(this.valor)); }
   /** El cargador manda sobre el calibre: cambia los rótulos y la munición. */
   calibrar(spec) { const c = spec.cal ?? '9mm'; this.calibre = c; for (const o of this.marcas) o.visible = o.name.slice(4).split('_').includes(c); this.app.disparo?.vestir(); if (W.acabados && !W.acabados.material) this.#pintar(); /* el cargador recién puesto toma el color del arma */ }
   cargarBala(id, cal = this.calibre) { this.bala[cal] = id; for (const m of [...this.app.montajes.values(), ...(this.app.coleccion?.lista.map((c) => c.m) ?? [])]) if (m.tipo && m.spec.cal === cal) { const b = W.municion[cal].find((q) => q.id === id); m.tipo(b.tipo, b); }; this.app.disparo.vestir(); this.app.ui.refresh(); }

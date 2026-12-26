@@ -1,17 +1,19 @@
+import { guardar } from '../core/guardado.js';
 import * as THREE from 'three';
 import { W as ARMA } from '../data/activa.js';
 import { Part, PIVOTE, LATON, VERDE } from '../core/model.js';
 import { montaje } from '../core/cargador.js';
 import { tween, cancel, isActive, ease } from '../core/tween.js';
 import { sonido } from '../core/audio.js';
+import { MESA } from '../core/stage.js';
 
-const { CARGADORES, fondo, piezasDe } = ARMA, GIRO = 0.7, PASO = ARMA.paso, SUELO = 2.4, W = new THREE.Vector3(), RAYO = new THREE.Ray();
+const { CARGADORES, fondo, piezasDe } = ARMA, GIRO = 0.7, PASO = ARMA.paso, SUELO = 2.4, W = new THREE.Vector3(), RAYO = new THREE.Ray(), CAJA = new THREE.Box3();
 const HUECOS = [-10, -5.5, 5.5, 9.5, 13.5], reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** Colección de cargadores: verlos juntos, abrir uno, desarmarlo y volver a armarlo con la mano. */
 export class Cargadores {
   constructor(app, modelo) {
     this.app = app; this.raiz = new THREE.Group(); this.raiz.visible = false; app.stage.scene.add(this.raiz); this.activo = null; this.sep = 0; this.gira = false; this.reto = null;
-    const anchos = CARGADORES.map((s) => (s.tambor ? (s.tambor.centros.length > 1 ? 17 : 11) : PASO)), total = anchos.reduce((a, b) => a + b), eje = anchos.map((w, i) => anchos.slice(0, i).reduce((a, b) => a + b, 0) + w / 2 - total / 2);
+    const anchos = CARGADORES.map((s) => (s.tambor ? (s.tambor.centros.length > 1 ? 17 : 11) : s.radio ? PASO + 6 : PASO)), total = anchos.reduce((a, b) => a + b), eje = anchos.map((w, i) => anchos.slice(0, i).reduce((a, b) => a + b, 0) + w / 2 - total / 2);
     this.total = total; this.lista = CARGADORES.map((spec, i) => {
       const m = montaje(spec, modelo), g = new THREE.Group(), c = { spec, m, grupo: g, x: eje[i], y: SUELO + fondo(spec), alza: spec.tambor ? 5.5 : 0, n: spec.claro ? spec.cap : 0 }; m.poner(c.n);
       c.partes = piezasDe(spec).map((d) => {
@@ -28,11 +30,13 @@ export class Cargadores {
   get visibles() { return (this.puesta ? this.lista.filter((c) => c.grupo.visible) : this.activo ? [this.activo] : this.lista).flatMap((c) => c.partes.filter((p) => p.id !== 'cartuchos' || c.m.n)); }
   /** Los deja tumbados sobre la mesa, del lado de la cámara, para cogerlos con la mano. */
   bandeja(ver) {
-    this.puesta = ver; this.raiz.visible = ver; if (!ver) { for (const c of this.lista) { c.grupo.rotation.x = 0; cancel(`mag:${c.spec.id}`); } return; } const s = this.app.stage.camera.position.z >= 0 ? 1 : -1, k = ARMA.curva ? ARMA.E : 0.72;
-    for (const c of this.lista) { const g = c.grupo; cancel(`mag:${c.spec.id}`); g.visible = true; c.m.poner(this.app.restos.get(c.spec.id) || c.spec.cap); for (const p of c.partes) if (['elevador', 'muelle', 'cartuchos'].includes(p.id)) { p.recentrar(); p.root.position.copy(p.home); } g.rotation.set((-s * Math.PI) / 2, 0, 0); const y = 0.25 + (c.spec.tambor ? 5.2 + Math.max(...c.spec.tambor.centros.map(Math.abs)) : 1.4) * k, z = s * (11.5 + (c.spec.tambor ? 1 : 0)), x = c.x * k * (ARMA.curva ? 1.05 : 1) - (ARMA.curva ? 0 : 3); g.position.set(x, y, z + s * 9); g.scale.setScalar(k); tween(0.5, (t) => (g.position.z = z + s * 9 * (1 - t)), { key: `mag:${c.spec.id}` }); }
+    this.puesta = ver; this.raiz.visible = ver; if (!ver) { for (const c of this.lista) { c.grupo.rotation.x = 0; cancel(`mag:${c.spec.id}`); } return; } const s = this.app.stage.camera.position.z >= 0 ? 1 : -1, k = Math.min(ARMA.curva ? ARMA.E : 0.72, (MESA.ancho - 8) / (this.total * 1.05)); /* que quepan todos en la mesa */
+    for (const c of this.lista) { const g = c.grupo; cancel(`mag:${c.spec.id}`); g.visible = true; c.m.poner(this.app.restos.get(c.spec.id) || c.spec.cap); for (const p of c.partes) if (['elevador', 'muelle', 'cartuchos'].includes(p.id)) { p.recentrar(); p.root.position.copy(p.home); } g.rotation.set((-s * Math.PI) / 2, 0, 0); const y = 0.25 + (c.spec.tambor ? 5.2 + Math.max(...c.spec.tambor.centros.map(Math.abs)) : 1.4) * k, z = s * (11.5 + (c.spec.tambor ? 1 : 0)), x = c.x * k * (ARMA.curva ? 1.05 : 1) - (ARMA.curva ? 0 : 3); g.scale.setScalar(k); g.position.set(x, y, z); g.updateMatrixWorld(true); const b = CAJA.setFromObject(g), sobra = Math.max(0, (s > 0 ? b.max.z : -b.min.z) - (MESA.fondo / 2 - 1)), zf = z - s * sobra; /* ni sobresale por delante ni se hunde */ g.position.set(x, y + Math.max(0, 0.2 - b.min.y), zf + s * 9); tween(0.5, (t) => (g.position.z = zf + s * 9 * (1 - t)), { key: `mag:${c.spec.id}` }); }
   }
-  entrar() { this.puesta = false; for (const c of this.lista) c.grupo.rotation.x = 0; this.raiz.visible = true; this.ver(null, true); }
-  salir() { this.puesta = false; for (const c of this.lista) c.grupo.rotation.x = 0; this.reto = null; this.raiz.visible = false; for (const c of this.lista) { cancel(`mag:${c.spec.id}`); cancel(`alto:${c.spec.id}`); for (const p of c.partes) { cancel(`p:${p.clave}`); p.root.position.copy(p.home); p.dentro = true; } } this.sep = 0; this.activo = null; }
+  /** Las colecciones largas no caben en la mesa: solo en este modo, se alarga. */
+  #mesa(v) { this.app.stage.mesa.scale.x = v ? Math.max(1, (this.total + 8) / MESA.ancho) : 1; }
+  entrar() { this.#mesa(true); this.puesta = false; for (const c of this.lista) c.grupo.rotation.x = 0; this.raiz.visible = true; this.ver(null, true); }
+  salir() { this.#mesa(false); this.puesta = false; for (const c of this.lista) c.grupo.rotation.x = 0; this.reto = null; this.raiz.visible = false; for (const c of this.lista) { cancel(`mag:${c.spec.id}`); cancel(`alto:${c.spec.id}`); for (const p of c.partes) { cancel(`p:${p.clave}`); p.root.position.copy(p.home); p.dentro = true; } } this.sep = 0; this.activo = null; }
   /** Muestra un cargador a solas, o todos si no se indica ninguno. */
   ver(id, entrada) {
     const { app } = this, c = this.lista.find((q) => q.spec.id === id) ?? null; app.select(null); if (this.reto) { this.reto = null; this.separar(0, 0.5); } if (this.activo && this.activo !== c) this.separar(0, 0.5); this.activo = c; this.sep = c ? this.sep : 0;
@@ -72,12 +76,13 @@ export class Cargadores {
   armar() { this.app.select(null); this.reto = null; this.separar(0); if (this.activo) for (const p of this.activo.partes) p.dentro = true; this.encuadrar(); this.app.ui.refresh(); }
   /** Al soltar una pieza cerca de su sitio, encaja; si no, vuelve a flotar. */
   soltar(p) {
+    if (!this.activo) return p.root.position.copy(p.home); // el cargador se cerró con la pieza en la mano
     const cam = this.app.stage.camera.position; RAYO.origin.copy(cam); RAYO.direction.copy(p.world()).sub(cam).normalize(); this.activo.grupo.updateMatrixWorld(); // basta con que coincida en pantalla, desde cualquier ángulo
     const cerca = p.id !== 'cuerpo' && RAYO.distanceToPoint(W.copy(p.home).applyMatrix4(this.activo.grupo.matrixWorld)) < 1.9, antes = p.dentro; p.dentro = cerca || (p.id === 'cuerpo' && antes); this.mover(p, 0.3);
     if (cerca && !antes) { p.id === 'cartuchos' ? sonido.cargar(Math.min(8, this.activo.m.n || 1)) : sonido.traba(0.7); p.flash(VERDE, 1.6); const faltan = this.activo.partes.filter((q) => !q.dentro && q.id !== 'cuerpo' && (q.id !== 'cartuchos' || this.activo.m.n)).length; this.app.ui.aviso(faltan ? `${p.nombre}: en su sitio. Quedan ${faltan}.` : this.#fin()); if (!faltan) { this.app.select(null); this.reto = null; this.separar(0, 0.4); for (const q of this.activo.partes) { q.dentro = true; q.flash(LATON, 1.4); } this.encuadrar(); } this.app.ui.refresh(); }
   }
   #fin() {
-    if (!this.reto) return '¡Cargador armado!'; const t = this.reto.t, k = `sim19x.reto.${this.activo.spec.id}`, m = +localStorage.getItem(k) || Infinity; if (t < m) localStorage.setItem(k, t.toFixed(1));
+    if (!this.reto) return '¡Cargador armado!'; const t = this.reto.t, k = `sim19x.reto.${this.activo.spec.id}`, m = +localStorage.getItem(k) || Infinity; if (t < m) guardar(k, t.toFixed(1));
     return `¡Armado en ${reloj(t)}! ${t < m ? 'Es tu mejor tiempo.' : `Tu mejor tiempo es ${reloj(m)}.`}`;
   }
   /** Cambia los cartuchos del cargador abierto. */

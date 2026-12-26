@@ -1,6 +1,6 @@
 // Comprueba ayudas, arrastres y botones de los tres modos (consola de `npm run dev`).
 (async () => {
-  window.app.cfg.fallos = 'nunca'; const a = window.app, P = a.puzzle, w = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), R = {}, G = (id) => a.parts.get(id);
+  window.app.cfg.fallos = 'nunca'; window.app.cfg.orden = false; /* aquí se colocan piezas sueltas, en cualquier orden */ const a = window.app, P = a.puzzle, w = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), R = {}, G = (id) => a.parts.get(id);
   const ev = (el, t, x, y, b = 1, m = {}) => el.dispatchEvent(new PointerEvent(t, { clientX: x, clientY: y, bubbles: true, cancelable: true, button: 0, buttons: b, pointerId: 1, isPrimary: true, ...m }));
   const px = (v) => { const p = v.clone().project(a.stage.camera); return [(p.x * 0.5 + 0.5) * innerWidth, (0.5 - p.y * 0.5) * innerHeight]; }, clic = (s) => { const e = $(s); if (!e || e.hidden) throw new Error(`sin botón ${s}`); e.click(); };
   $('#velo').classList.remove('on'); a.empezar('estandar'); await w(3300);

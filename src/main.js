@@ -1,8 +1,9 @@
+import { guardar } from './core/guardado.js';
 import '@fontsource-variable/archivo/wdth.css';
 import './ui/style.css';
 import * as THREE from 'three';
 import { acceleratedRaycast, computeBoundsTree } from 'three-mesh-bvh';
-import { Stage, LUCES } from './core/stage.js';
+import { Stage, LUCES, CALIDADES } from './core/stage.js';
 import { Escenario } from './escenarios/escenario.js';
 import { loadModel, AZUL, LATON } from './core/model.js';
 import { CameraRig, VISTAS } from './core/camera.js';
@@ -31,7 +32,7 @@ const AJUSTES = { calidad: 'alta', sombras: true, ao: true, bloom: true, escenar
 class App {
   constructor() {
     this.canvas = document.getElementById('escena'); this.mode = 'menu'; this.sel = null; this.hover = null; this.sep = 1; this.sepNow = 0; this.auto = true; this.linterna = false; this.modo = W.modo; this.restos = new Map(); this.conSelector = true; this.conCargador = true;
-    try { this.cfg = { ...AJUSTES, ...JSON.parse(localStorage.getItem('sim19x.ajustes')) }; } catch { this.cfg = { ...AJUSTES }; }
+    try { this.cfg = { ...AJUSTES, ...JSON.parse(localStorage.getItem('sim19x.ajustes')) }; } catch { this.cfg = { ...AJUSTES }; } if (!CALIDADES[this.cfg.calidad]) this.cfg.calidad = AJUSTES.calidad;
   }
   async init() {
     const bar = document.querySelector('#carga b'), man = new THREE.LoadingManager(); man.onProgress = (_, a, t) => (bar.style.width = `${Math.round((a / t) * 90)}%`);
@@ -51,7 +52,7 @@ class App {
     this.escenario = new Escenario(this); this.menu(true); this.group.updateMatrixWorld(true); this.stage.calentar(); this.despertar(4000); for (const e of ['pointermove', 'pointerdown', 'pointerup', 'wheel', 'keydown', 'keyup', 'click', 'change', 'input', 'resize', 'focus']) addEventListener(e, () => this.despertar(), { capture: true, passive: true }); bar.style.width = '100%';
     this.last = performance.now(); this.stage.renderer.setAnimationLoop(() => this.frame()); setTimeout(() => document.getElementById('carga').classList.add('fuera'), 250); setTimeout(() => this.escenario.precargar(), 900);
   }
-  save() { this.cfg.luz = this.stage.luz; localStorage.setItem('sim19x.ajustes', JSON.stringify(this.cfg)); }
+  save() { this.cfg.luz = this.stage.luz; guardar('sim19x.ajustes', JSON.stringify(this.cfg)); }
   applyQuality() { const c = this.cfg, base = { baja: 0, media: 0, alta: 1, ultra: 1 }[c.calidad]; this.stage.setQuality(c.calidad, { sombras: c.sombras, ao: c.ao && !!base, bloom: c.bloom && c.calidad !== 'baja' }); }
   setLight(preset) { const { nombre, ...l } = LUCES[preset]; this.stage.aplicarLuz({ ...l, preset }); this.save(); }
 
@@ -71,7 +72,7 @@ class App {
   get vuelo() { return Math.max(6 - W.bajo, 2.6 - this.pie); }
   encuadreSuave(soloSiCambia) { if (this.mode !== 'exhibicion' && this.mode !== 'despiece') return; const b = this.alto, a = this.group.position.y; if (soloSiCambia && Math.abs(a - b) < 0.05 && !this.fueraDeSitio && Math.abs((this.pieVisto ?? this.pie) - this.pie) < 0.4) return; this.fueraDeSitio = false; this.#encuadre(); this.rig.reset(); tween(0.6, (k) => (this.group.position.y = a + (b - a) * k), { key: 'grupo' }); }
   /** Muestra los demás cargadores sobre la mesa para cambiarlos a mano. */
-  bandeja(v) { if (this.mode !== 'exhibicion' || !!this.coleccion.puesta === v) return; this.coleccion.bandeja(v); this.fueraDeSitio = true; if (v) { this.auto = false; const s = this.stage.camera.position.z >= 0 ? 1 : -1; this.rig.ancho = 1.95 * Math.max(1, this.coleccion.total * (W.curva ? W.E : 0.72) / 58); const g = this.group, r0 = Math.atan2(Math.sin(g.rotation.y), Math.cos(g.rotation.y)); tween(0.7, (k) => (g.rotation.y = r0 * (1 - k)), { key: 'grupo' }); const t = this.alto + this.caj.max.y; this.rig.fly(new THREE.Vector3(0, t * 0.4, s * 4), [0, 0.42, s], Math.max(82, t * 2.95), 0.8); } }
+  bandeja(v) { if (this.mode !== 'exhibicion' || !!this.coleccion.puesta === v) return; this.coleccion.bandeja(v); this.fueraDeSitio = true; if (v) { this.auto = false; const s = this.stage.camera.position.z >= 0 ? 1 : -1; this.rig.ancho = 1.95 * Math.max(1, Math.min(72, this.coleccion.total * (W.curva ? W.E : 0.72)) / 58); const g = this.group, r0 = Math.atan2(Math.sin(g.rotation.y), Math.cos(g.rotation.y)); tween(0.7, (k) => (g.rotation.y = r0 * (1 - k)), { key: 'grupo' }); const t = this.alto + this.caj.max.y; this.rig.fly(new THREE.Vector3(0, t * 0.4, s * 4), [0, 0.42, s], Math.max(82, t * 2.95), 0.8); } }
   guardarResto() { const n = this.montaje.n; n > 0 && n < this.montaje.spec.cap ? this.restos.set(this.cargador, n) : this.restos.delete(this.cargador); }
 
   // ---- Modos ----
@@ -117,8 +118,8 @@ class App {
     this.disparo.parar(); if (this.puzzle.estado !== 'espera') this.puzzle.stopFx(); cancel('grupo'); this.select(null); this.mode = 'reconstruccion'; this.dif = dif; this.stage.plato.visible = false; this.#desplazar(0, 210, 1.62);
     this.puzzle.setTool('mano'); this.puzzle.start(dif, this.cfg.cronometro); this.rig.ancho = 1.76; this.rig.setHome([0, 8.6, 3], 94, [0, 0.64, 1]); this.rig.reset(1.3); this.ui.setMode('reconstruccion');
   }
-  juntar() { this.sep = 0; this.#separar(0); this.ui.refresh(); }
-  abrir() { this.sep = 1; this.#separar(1); this.ui.refresh(); }
+  juntar() { this.armado.parar(false); this.sep = 0; this.#separar(0); this.ui.refresh(); }
+  abrir() { this.armado.parar(false); this.sep = 1; this.#separar(1); this.ui.refresh(); }
   vista(id) {
     if (id === 'canon') { // de frente a la boca, para mirar por dentro
       if (this.mode !== 'exhibicion') return; this.select(null); this.auto = false; const r = Math.atan2(Math.sin(this.group.rotation.y), Math.cos(this.group.rotation.y)), b0 = this.equipo.silenciado ? W.bocaLarga : W.boca, b = [b0[0] + this.equipo.alarga, b0[1], b0[2]]; tween(0.9, (k) => (this.group.rotation.y = r * (1 - k)), { key: 'grupo' });
@@ -159,7 +160,7 @@ class App {
   /** Acerca (f < 1) o aleja (f > 1) hacia el centro de la vista. */
   acercar(f) { const h = f < 1 && this.alcance(null); if (h) this.rig.apoyar(h.point); this.rig.escalar(f, h ? 0.9 : 0.35); }
 
-  setLinterna(v) { if (!this.parts.has('linterna')) return; if (v && !this.equipo.montada('linterna')) { const e = W.equipo.find((q) => q.opciones.some(([o]) => o === 'linterna')); this.equipo.elegir(e.id, 'linterna'); } this.linterna = v; for (const m of this.parts.get('linterna').meshes) if (/^(led|lente)$/.test(m.material.name)) { m.material.emissive.set(v ? 0xfff0cf : 0); m.material.emissiveIntensity = v ? 6 : 0; if (m.material.name === 'lente') m.material.opacity = v ? 0.75 : 0.2; } this.ui.refresh(); }
+  setLinterna(v) { if (!this.parts.has('linterna')) return; if (v && !this.equipo.montada('linterna')) { if (['preparar', 'reconstruccion'].includes(this.mode)) return; /* el reto usa solo las piezas de serie */ const e = W.equipo.find((q) => q.opciones.some(([o]) => o === 'linterna')); this.equipo.elegir(e.id, 'linterna'); } this.linterna = v; for (const m of this.parts.get('linterna').meshes) if (/^(led|lente)$/.test(m.material.name)) { m.material.emissive.set(v ? 0xfff0cf : 0); m.material.emissiveIntensity = v ? 6 : 0; if (m.material.name === 'lente') m.material.opacity = v ? 0.75 : 0.2; } this.ui.refresh(); }
 
   // ---- Selección ----
   /** Cómo dispara ahora: sin el selector puesto, un tiro por pulsación. */
@@ -179,17 +180,17 @@ class App {
     this.ui.refresh();
   }
   ciclarModo(mirar) { const k = Object.keys(MODOS).filter((q) => W.limites?.[this.equipo.calibre]?.includes(q) ?? true); if (W.quitaSelector && k.length < 2) return this.ui.aviso(this.conSelector ? 'El selector es fijo: siempre dispara en automático. Quítalo (tecla Z) para volver a semiautomático.' : 'Sin el selector dispara un tiro por pulsación. Ponlo (tecla Z) para volver a automático.'); if (k.length < 2) return this.ui.aviso('Solo dispara en semiautomático: un tiro por pulsación.'); this.setModo(k[(k.indexOf(this.modo) + 1) % k.length], mirar); }
-  select(p) { if (this.sel === p) return; if (p && !p.root.visible) return; const prev = this.sel; if (p) this.disparo.parar(!W.tira.includes(p.id) && !/^reten/.test(p.id)); this.sel = p; if (this.mode === 'exhibicion') { if (prev && !prev.mag) this.#volver(prev, 0); if (p) this.#volver(p, ['armazon', 'cajon'].includes(p.id) ? 0 : 0.55); } if (this.mode === 'cargadores') this.coleccion.asomar(prev, p); if (this.mode === 'reconstruccion' && this.puzzle.estado === 'jugando') this.puzzle.onSelect(prev); this.ui?.refresh(); }
+  select(p) { if (this.sel === p) return; if (p && !p.root.visible) return; const prev = this.sel; const D = this.disparo, fija = (q) => (D.abierta || D.fallo) && (W.tira.includes(q.id) || /^reten/.test(q.id)); /* abierta o atascada, la corredera se queda donde está */ if (p) D.parar(true); this.sel = p; if (this.mode === 'exhibicion') { if (prev && !prev.mag && !fija(prev)) this.#volver(prev, 0); if (p && !fija(p)) this.#volver(p, ['armazon', 'cajon'].includes(p.id) ? 0 : 0.55); } if (this.mode === 'cargadores') this.coleccion.asomar(prev, p); if (this.mode === 'reconstruccion' && this.puzzle.estado === 'jugando') this.puzzle.onSelect(prev); this.ui?.refresh(); }
   focus(p) { this.select(p); if (this.mode === 'exhibicion') { this.auto = false; this.ui.refresh(); } this.rig.focus(p.world(), p.radius); }
 
   #input() {
-    const el = this.canvas, ray = new THREE.Raycaster(); ray.firstHitOnly = true; const ndc = new THREE.Vector2(); let down = null;
+    const el = this.canvas, ray = new THREE.Raycaster(); ray.firstHitOnly = true; const ndc = new THREE.Vector2(); let down = null, botones = 0;
     const at = (e) => ndc.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
     const alcance = (this.alcance = (e) => { ray.setFromCamera(e ? at(e) : ndc.set(0, 0), this.stage.camera); return ray.intersectObjects(this.visibles.map((p) => p.root), true).find((i) => i.object.isMesh && i.object.visible) ?? null; }), pick = (e) => alcance(e)?.object.userData.part ?? null;
     // Zoom hacia el punto señalado: el centro de giro pasa a la superficie y la cámara se detiene justo antes de tocarla
     el.addEventListener('wheel', (e) => { if (this.mode === 'mira') { e.preventDefault(); return e.stopImmediatePropagation(); } if (this.puzzle.arrastre || e.deltaY >= 0) return; const h = alcance(e); if (!h) return; cancel('camara'); if (h.distance < 0.75) { e.preventDefault(); e.stopImmediatePropagation(); return; } this.rig.apoyar(h.point); }, { capture: true, passive: false });
     el.addEventListener('pointerdown', (e) => {
-      down = { x: e.clientX, y: e.clientY, b: e.button }; if (e.button === 0 && (this.mode === 'despiece' || (this.mode === 'cargadores' && this.coleccion.abierto))) { const p = pick(e); if (p) { if (this.armado.activo) return; this.rig.c.enabled = false; cancel(`p:${p.clave ?? p.id}`); const w = p.world(); this.libre = { p, n: this.stage.camera.getWorldDirection(new THREE.Vector3()), w, d: null }; } return; }
+      botones = e.buttons; down = { x: e.clientX, y: e.clientY, b: e.button }; if (e.button === 0 && (this.mode === 'despiece' || (this.mode === 'cargadores' && this.coleccion.abierto))) { const p = pick(e); if (p) { if (this.armado.activo) return; this.rig.c.enabled = false; cancel(`p:${p.clave ?? p.id}`); const w = p.world(); this.libre = { p, n: this.stage.camera.getWorldDirection(new THREE.Vector3()), w, d: null }; } return; }
       if (this.mode === 'mira') { down = null; if (e.button === 0) this.disparo.apretar(); if (e.button === 2) this.mira.apuntar(); return; }
       if (e.button === 0 && this.mode === 'exhibicion') {
         const h = alcance(e), p = h?.object.userData.part; let si = false;
@@ -205,34 +206,39 @@ class App {
       const p = pick(e); if (p && this.puzzle.canGrab(p)) { this.rig.c.enabled = false; try { el.setPointerCapture(e.pointerId); } catch { /* puntero ya liberado */ } this.puzzle.grab(p, ndc); }
     }, true);
     addEventListener('pointermove', (e) => {
-      if (this.mode === 'mira') { if (e.target === el || e.buttons) this.mira.mover(at(e)); return; } if (this.manos.tiron && !isActive('tiron')) { this.manos.tirar(at(e)); if (e.buttons & 2) this.manos.fijar(); return; } /* con la corredera cogida, el botón derecho pulsa el retén */ if (this.manos.mag) return this.manos.moverCargador(at(e)); if (this.manos.martillo) return this.manos.moverMartillo(at(e));
+      if (this.mode === 'mira') { // con un botón ya pulsado, el navegador avisa del segundo como movimiento
+        if (e.button >= 0 && e.buttons !== botones) { if (e.button === 0) e.buttons & 1 ? this.disparo.apretar() : suelta(); else if (e.button === 2 && e.buttons & 2) this.mira.apuntar(); } botones = e.buttons;
+        if (e.target === el || e.buttons) this.mira.mover(at(e)); return;
+      } if (this.manos.tiron && !isActive('tiron')) { this.manos.tirar(at(e)); if (e.buttons & 2) this.manos.fijar(); return; } /* con la corredera cogida, el botón derecho pulsa el retén */ if (this.manos.mag) return this.manos.moverCargador(at(e)); if (this.manos.martillo) return this.manos.moverMartillo(at(e));
       if (this.lista && !this.puzzle.arrastre && Math.hypot(e.clientX - this.lista.x, e.clientY - this.lista.y) > 8) { const p = this.lista.p; this.lista = null; if (this.puzzle.canGrab(p)) { this.rig.c.enabled = false; this.puzzle.grab(p, at(e), true); this.arrastroLista = true; } return; }
       if (this.libre) { const L = this.libre; ray.setFromCamera(at(e), this.stage.camera); const h = ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(L.n, L.w), new THREE.Vector3()); if (h) { L.d ??= L.p.world().sub(h); { L.movida = true; L.p.root.position.copy(L.p.root.parent.worldToLocal(h.add(L.d))); } } return; }
       if (this.puzzle.arrastre) this.puzzle.move(at(e)); else if (e.target === el && !e.buttons) { this.mouse = e; } });
     const suelta = () => { this.disparo.soltar(); if (this.dedo) { this.dedo = false; this.rig.c.enabled = true; } };
     addEventListener('blur', suelta); addEventListener('keyup', (e) => { if (e.key === ' ') suelta(); });
     const up = (e) => {
-      suelta(); el.classList.remove('agarrando');
+      botones = 0; suelta(); el.classList.remove('agarrando');
       if (this.manos.tiron && !isActive('tiron')) { this.rig.c.enabled = true; if (this.manos.soltarCorredera()) { down = null; return; } } if (this.manos.mag) { this.rig.c.enabled = true; if (this.manos.soltarCargador()) { down = null; return; } }
       if (this.manos.martillo) { this.rig.c.enabled = true; this.manos.soltarMartillo(); down = null; return; }
       const d = down; down = null; this.lista = null; if (this.libre) { const { p, movida } = this.libre; this.libre = null; this.rig.c.enabled = true; if (p.mag) movida ? this.coleccion.soltar(p) : this.coleccion.mover(p, 0.2); else this.#volver(p, this.sepNow); } if (this.puzzle.arrastre) { this.puzzle.drop(); return; }
       if (!d || e.target !== el || d.b !== 0 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5 || this.puzzle.gizmo || ['menu', 'preparar', 'mira'].includes(this.mode)) return;
       if (this.mode === 'reconstruccion' && this.puzzle.tc.object && this.puzzle.tc.axis) return; const p = pick(e); if (this.mode === 'cargadores' && !this.coleccion.activo) { if (p) this.coleccion.ver(p.mag.spec.id); return; } if (p?.id === 'selector' && this.mode !== 'reconstruccion') { this.ciclarModo(); if (this.mode === 'exhibicion') return; } if (['exhibicion', 'despiece'].includes(this.mode) && this.visor.tocar(alcance(e)?.object)) return; this.select(p);
     };
-    addEventListener('pointerup', up); addEventListener('pointercancel', () => { down = null; suelta(); this.manos.parar(); this.rig.c.enabled = this.mode !== 'mira'; if (this.puzzle.arrastre) this.puzzle.drop(); });
+    addEventListener('pointerup', up); addEventListener('pointercancel', () => { down = this.lista = null; botones = 0; suelta(); if (this.libre) { const { p } = this.libre; this.libre = null; p.mag ? this.coleccion.mover(p, 0.2) : this.#volver(p, this.sepNow); } this.manos.parar(); this.rig.c.enabled = this.mode !== 'mira'; if (this.puzzle.arrastre) this.puzzle.drop(); });
     el.addEventListener('wheel', (e) => { if (!this.puzzle.arrastre) return; e.preventDefault(); e.stopImmediatePropagation(); const g = e.deltaY > 0 ? 15 : -15; e.shiftKey ? this.puzzle.girar('x', g || 15) : this.puzzle.girar('y', g); }, { capture: true, passive: false });
     el.addEventListener('dblclick', (e) => { if (['menu', 'preparar', 'mira'].includes(this.mode) || this.manos.ocupado) return; if (this.mode === 'cargadores' && (!this.coleccion.activo || isActive(`mag:${this.coleccion.activo.spec.id}`))) return; const p = pick(e); if (p) this.focus(p); });
     el.addEventListener('contextmenu', (e) => e.preventDefault()); el.addEventListener('pointerleave', () => { this.mouse = null; this.hover = null; this.ui.tip(null); });
     this.pick = pick;
     addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA' && !e.target.closest?.('input, textarea')) return e.preventDefault(); // no hay texto que seleccionar
-      if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), g = { q: ['y', 15], e: ['y', -15], w: ['x', -15], s: ['x', 15], a: ['z', 15], d: ['z', -15] }[k];
+      if ((e.target.matches?.('input') && (e.target.type === 'checkbox' ? e.key === ' ' : /^(Arrow|Home|End|Page)/.test(e.key))) || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), g = { q: ['y', 15], e: ['y', -15], w: ['x', -15], s: ['x', 15], a: ['z', 15], d: ['z', -15] }[k];
       if (k === 'escape' && this.mode === 'mira' && !this.ui.modal && !this.ui.limpio) return this.exhibicion(); if (k === 'escape') { if (this.ui.limpio) return this.ui.escape(); if (this.mode === 'cargadores' && this.coleccion.activo && !this.sel && !this.ui.modal) return this.coleccion.ver(null); return this.ui.escape(); } if (this.mode === 'menu' || this.mode === 'preparar' || this.ui.modal) return;
       if (this.mode === 'reconstruccion' && g) { this.puzzle.girar(...g); return e.preventDefault(); }
       if (k === 'h' && this.mode === 'reconstruccion') this.puzzle.pista(); if (k === ' ' && this.mode === 'reconstruccion' && this.sel) { this.puzzle.enderezar(this.sel); return e.preventDefault(); } if (k === 'g' && this.mode !== 'reconstruccion') return this.mode === 'mira' ? this.exhibicion() : this.primera(); if (k === 'p' && this.mode === 'mira') return this.ui.mision.pausa(); if (k === 'enter' && this.mode === 'mira' && this.mira.mision.cumplida && !e.target.closest?.('button')) return this.mira.terminar(); if (k === 'b') this.manos.tiron ? this.manos.fijar() : this.manos.montar(); if (k === 'j' && !e.repeat) this.manos.fijar(); if (k === 'k' && !e.repeat) this.manos.alternarMartillo(); if (this.mode === 'mira' && ['r', 'f', 't', '+', '-', '='].includes(k)) return; if (k === ' ' && this.tirando) { document.activeElement?.blur?.(); this.disparo.apretar(); return e.preventDefault(); } if (k === 'o') this.ui.limpiar(); if (k === 't') this.ui.etiquetas(); if (k === 'r') this.rig.reset(); if (k === 'f' && this.sel) this.focus(this.sel); if (k === 'l' && !e.repeat && this.mode !== 'cargadores') this.setLinterna(!this.linterna); if (k === 'x' && this.mode !== 'cargadores') this.ciclarModo(true); if (k === 'z') this.setSelector(!this.conSelector); if (this.mode !== 'cargadores' && this.mode !== 'reconstruccion' && (this.visor.hay || this.visor.conTapas || this.mira.telescopio) && !e.repeat) { if (k === 'm' && this.visor.conTapas) this.visor.tapar(); if (k === 'n') this.visor.encender(); if (k === ',' || k === '.') this.visor.brillo(k === '.' ? 1 : -1); } if (k === 'u') this.ui.municion(); if (k === 'i' && !e.repeat && this.lanza.p) e.shiftKey ? this.lanza.recargar() : this.lanza.disparar(); if (k === 'y' && !e.repeat && this.accesorios.p) this.accesorios.encender(); if (k === 'c') this.recargar(); if (k === 'v') this.setCargador(!this.conCargador); if (k === '+' || k === '=') this.acercar(0.72); if (k === '-') this.acercar(1.4);
       if (this.mode === 'reconstruccion' && '123'.includes(k)) this.puzzle.setTool(['mano', 'mover', 'girar'][k - 1]);
     });
     addEventListener('resize', () => this.stage.resize());
+    // Si el sistema quita la tarjeta gráfica (suspensión, cambio de controlador), al volver se rehacen los reflejos y los sitios
+    el.addEventListener('webglcontextrestored', () => { this.stage.rehacer(); this.applyQuality(); this.escenario.soltar(); this.mira.campo.soltar(); this.despertar(6000); });
   }
 
   get visibles() { return this.mode === 'cargadores' ? this.coleccion.visibles : [...this.parts.values(), ...(this.coleccion?.puesta && this.mode === 'exhibicion' ? this.coleccion.visibles : [])].filter((p) => p.root.visible); }
@@ -270,4 +276,4 @@ class App {
 }
 const app = new App(); if (import.meta.env.DEV) window.app = app;
 const inicio = new URLSearchParams(location.search).has('arma') ? app.init() : import('./ui/catalogo.js').then((m) => m.catalogo());
-inicio.catch((e) => { console.error(e); const c = document.getElementById('carga'); c.querySelector('p').textContent = 'No se pudo iniciar la escena 3D. Comprueba que el navegador tiene WebGL 2 activado y recarga la página.'; c.classList.add('error'); });
+inicio.catch((e) => { console.error(e); const c = document.getElementById('carga'); c.querySelector('p').textContent = document.createElement('canvas').getContext('webgl2') ? 'No se pudo cargar el simulador. Comprueba la conexión y recarga la página.' : 'No se pudo iniciar la escena 3D. Comprueba que el navegador tiene WebGL 2 activado y recarga la página.'; c.classList.add('error'); });

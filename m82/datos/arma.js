@@ -41,7 +41,7 @@ const PIEZAS = [
 export const M82 = {
   id: 'm82', titulo: 'M82A1', marca: 'Barrett', lema: 'Un fusil de casi metro y medio en .50 BMG, con mira telescópica, bípode y cargador de acero.', modeloGLB: '/m82/recursos/m82.glb', E, corre: 'cerrojo', 
   piezas: PIEZAS, precolocadas: ['nucleo', 'pasadores', 'reten', 'boton', 'gatillo', 'selector', 'mira_delantera', 'mira_trasera', 'muelle', 'placa', 'anilla', 'manivela', 'riel', 'culata'],
-  CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'm50', bajo: -7.4, pulsa: { boton: [0.12, 0, 0, 0.12] }, pivote: [19.6, -1.9, 0], origenMag: ORIGEN, lejos: 1.72, sube: subeCurvo(E, -1.9, -7), paso: 9.4,
+  CARGADORES, piezasDe: piezasCurvo, fondo, primero: 'm50', bajo: -7.4, pulsa: { boton: [0.12, 0, 0, 0.12] }, pivote: [19.6, -1.9, 0], origenMag: ORIGEN, lejos: 1.72, sube: subeCurvo(E, -1.9, -7), paso: 13,
   calibres: { '50bmg': '.50 BMG', '416': '.416 Barrett' },
   municion: {
     '50bmg': [

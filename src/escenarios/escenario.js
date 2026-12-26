@@ -28,7 +28,7 @@ export class Escenario {
     return (this.pide = (async () => {
       const o = new Sitio(stage.renderer); try { await o.cargar(W.id, Math.min(8, stage.renderer.capabilities.getMaxAnisotropy())); } catch (e) { o.soltar(); throw e; } if (!vivo()) return o.soltar(); await stage.renderer.compileAsync(o.grupo, stage.camera, stage.scene).catch(() => {}); if (!vivo()) return o.soltar();
       for (const t of o.tex) { stage.renderer.initTexture(t); await new Promise((r) => setTimeout(r)); if (!vivo()) return o.soltar(); } o.grupo.visible = false; this.cfg = { limites: [-300, 300, -88, 220, -300, 300], lejos: 30000, ...o.cfg, color: new THREE.Color(o.cfg.fondo ?? 0x202226) }; stage.scene.add(o.grupo); stage.noAO.add(o.grupo); this.obra = o; this.app.despertar();
-    })().catch((e) => { console.warn('No se pudo preparar el escenario', e); }));
+    })().catch((e) => { console.warn('No se pudo preparar el escenario', e); setTimeout(() => { if (vivo()) this.pide = null; }, 15000); /* se vuelve a intentar */ }));
   }
   soltar() { this.turno = null; this.pide = null; if (!this.obra) return; this.app.stage.noAO.delete(this.obra.grupo); this.#ver(false); this.obra.soltar(); this.obra = null; this.k = 0; }
   #ver(v) {

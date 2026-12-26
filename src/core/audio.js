@@ -15,7 +15,7 @@ export async function cargarSonidos() {
 /** Una grabación al azar, sin repetir la última. */
 function toma(k) { const l = real.get(k); if (!l) return null; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && l[i] === previo.get(k)) i = (i + 1) % l.length; previo.set(k, l[i]); return l[i]; }
 let ctx, bus, sala, activo = true, ultimo = 0; const banco = new Map();
-export const setSound = (v) => (activo = v);
+export const setSound = (v) => { activo = v; sonido.ambiente(lugar); }; // el fondo del campo de tiro se calla y vuelve con el ajuste
 const listo = () => {
   ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); if (bus) return;
   // El compresor evita que la ráfaga sature al sumarse los ecos
@@ -40,11 +40,12 @@ function nota(f, dur, vol, tipo = 'sine', f2 = f, t = 0) {
   o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f2, n + dur); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.0001, n + dur);
   o.connect(g).connect(ctx.destination); o.start(n); o.stop(n + dur);
 }
-let fondo = null;
+let fondo = null, lugar = null;
 /** Ruido de fondo suave del campo de tiro, generado: aire al raso, sala con ventilación o nave. */
 const AMBIENTES = { viento: { f: 420, q: 0.5, vol: 0.05, s: 7 }, sala: { f: 170, q: 0.7, vol: 0.06, s: 19 }, nave: { f: 260, q: 1.4, vol: 0.05, s: 13 }, nieve: { f: 640, q: 0.8, vol: 0.045, s: 5 } };
 export const sonido = {
-  ambiente(k) { if (fondo) { const { g, f, o } = fondo, n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, 0.25); f.stop(n + 1.5); o.stop(n + 1.5); fondo = null; } const A = AMBIENTES[k]; if (!A || !activo) return; listo(); const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let q = 0; for (let i = 0; i < n; i++) { q += (Math.random() * 2 - 1 - q) * 0.12; d[i] = q * 3; } for (let i = 0; i < 9600; i++) { const t = i / 9600; d[i] = d[i] * t + d[n - 9600 + i] * (1 - t); } const f = ctx.createBufferSource(), c = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), m = ctx.createGain(); f.buffer = b; f.loop = true; f.loopEnd = 4 - 0.2; c.type = 'bandpass'; c.frequency.value = A.f; c.Q.value = A.q; g.gain.value = 0; g.gain.setTargetAtTime(A.vol, ctx.currentTime, 0.8); o.frequency.value = 1 / A.s; m.gain.value = A.f * 0.35; o.connect(m).connect(c.frequency); f.connect(c).connect(g).connect(ctx.destination); f.start(); o.start(); fondo = { g, f, o }; },
+  get conAmbiente() { return !!fondo; },
+  ambiente(k) { lugar = k; if (fondo) { const { g, f, o } = fondo, n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0, n, 0.25); f.stop(n + 1.5); o.stop(n + 1.5); fondo = null; } const A = AMBIENTES[k]; if (!A || !activo) return; listo(); const n = ctx.sampleRate * 4, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let q = 0; for (let i = 0; i < n; i++) { q += (Math.random() * 2 - 1 - q) * 0.12; d[i] = q * 3; } for (let i = 0; i < 9600; i++) { const t = i / 9600; d[i] = d[i] * t + d[n - 9600 + i] * (1 - t); } const f = ctx.createBufferSource(), c = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), m = ctx.createGain(); f.buffer = b; f.loop = true; f.loopEnd = 4 - 0.2; c.type = 'bandpass'; c.frequency.value = A.f; c.Q.value = A.q; g.gain.value = 0; g.gain.setTargetAtTime(A.vol, ctx.currentTime, 0.8); o.frequency.value = 1 / A.s; m.gain.value = A.f * 0.35; o.connect(m).connect(c.frequency); f.connect(c).connect(g).connect(ctx.destination); f.start(); o.start(); fondo = { g, f, o }; },
   meta: () => [523, 784].forEach((f, i) => nota(f, 0.35, 0.05, 'sine', f, i * 0.09)),
   /** Deja los sonidos preparados para que el primero no llegue tarde. */
   preparar() { if (!activo) return; listo(); for (const k in RECETAS) versiones(k, (sr) => foley(k, sr)); versiones('tiro', (sr) => estampido(sr)); },

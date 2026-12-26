@@ -124,8 +124,10 @@ export class Stage {
     const ocultos = [], sueltos = []; this.scene.traverse((o) => { if (o.isLight) return; if (!o.visible) { ocultos.push(o); o.visible = true; } if (o.frustumCulled) { sueltos.push(o); o.frustumCulled = false; } });
     this.renderer.compile(this.scene, this.camera); this.render(0.016); for (const o of ocultos) o.visible = false; for (const o of sueltos) o.frustumCulled = true;
   }
+  /** Tras perder y recuperar el contexto gráfico, los mapas dibujados en la tarjeta están vacíos. */
+  rehacer() { this.scene.environment?.dispose(); this.scene.environment = entornoEstudio(this.renderer); }
   resize() {
-    const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    if (this.q) this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.q.px) * this.escala); /* la ventana puede haber pasado a otra pantalla */ const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.composer?.setPixelRatio(this.renderer.getPixelRatio()); this.composer?.setSize(w, h);
   }
   /** Ilumina de forma independiente un punto; null apaga la luz. */

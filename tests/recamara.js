@@ -1,4 +1,4 @@
-// El tiro de la recámara se conserva al cambiar de cargador, y el retén suelta la corredera o el cerrojo con su sonido. Vale para todas las armas (`?arma=`).
+// El tiro de la recámara se conserva al cambiar de cargador, y el retén suelta la corredera o el cerrojo con su sonido. Vale para todas las armas (`?arma=`) menos las de cerrojo abierto, que no guardan cartucho en la recámara (para ellas, `mp40/pruebas/cerrojo.js`).
 (async () => {
   const a = window.app, R = {}, D = a.disparo, st = a.stage; await a.sonidos; a.cfg.manual = true; a.cfg.fallos = 'nunca'; st.renderer.setAnimationLoop(null); const dibuja = st.composer.render; st.composer.render = () => {};
   const paso = (n = 1, ms = 16) => { for (let i = 0; i < n; i++) { a.last = performance.now() - ms; a.frame(); } st.scene.updateMatrixWorld(true); }, W = (await import('/src/data/activa.js')).W, tiro = () => { D.apretar(); paso(2); D.soltar(); paso(30); }, espera = (ms) => new Promise((r) => setTimeout(r, ms));

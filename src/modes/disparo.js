@@ -272,7 +272,7 @@ export class Disparo {
   }
 
   update(dt) {
-    if (this.lento) { if (this.app.tirando) dt *= 0.085; else this.lento = false; } const h = Math.min(dt, 0.05), { app } = this; this.ahora += dt; this.espera -= dt;
+    if (this.lento) { if (this.app.mode === 'exhibicion' && TIRO[this.app.tiro]?.reinicia) dt *= 0.085; else this.lento = false; } const h = Math.min(dt, 0.05), { app } = this; this.ahora += dt; this.espera -= dt;
     // Los tiros caen a su hora exacta aunque el fotograma llegue tarde: así la cadencia no depende de la pantalla
     if (this.pendientes > 0 && app.tirando && this.#listo()) { let n = 0; while (this.pendientes > 0 && this.espera <= 0 && n++ < 4) { if (this.t >= 0 && !this.expulsada) { this.expulsada = true; this.expulsar(); } const late = this.serie ? Math.min(-this.espera, 0.1) : 0; this.#tiro(late); const paso = TIRO[app.tiro].cadencia * (0.985 + Math.random() * 0.03); this.espera = (this.serie > 1 || late ? this.espera : 0) + paso; } } else if (this.espera < 0) this.espera = 0;
     if (ABIERTO) { // al volver a exhibición o a primera persona aparece montada; en los demás modos, cerrada

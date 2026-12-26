@@ -50,6 +50,7 @@ export class UI {
 <aside id="ajustes" aria-label="Ajustes"></aside>`;
     this.root.addEventListener('click', (e) => this.#click(e)); this.root.addEventListener('dblclick', (e) => { const b = e.target.closest('[data-pieza]'); if (b) app.focus(app.parts.get(b.dataset.pieza)); const m = e.target.closest('[data-pieza-mag]'), q = m && app.coleccion.activo?.partes.find((x) => x.id === m.dataset.piezaMag); if (q) app.focus(q); });
     this.root.addEventListener('pointerdown', (e) => { app.arrastroLista = false; if (e.button === 0 && e.target.closest('[data-tirar]')) return app.disparo.apretar(); const b = e.target.closest('[data-pieza]'); if (b && !b.disabled && app.mode === 'reconstruccion') { e.preventDefault(); app.lista = { p: app.parts.get(b.dataset.pieza), x: e.clientX, y: e.clientY }; } });
+    new ResizeObserver(() => this.#hueco()).observe($('#pie')); addEventListener('resize', () => this.#hueco());
     this.root.addEventListener('input', (e) => this.#input(e)); this.mision = new PanelMision(app, (h, f) => this.#dialogo(h, f)); document.addEventListener('fullscreenchange', () => ($('#completa').textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa')); this.#ajustes();
   }
   get modal() { return $('#velo').classList.contains('on'); }
@@ -86,6 +87,7 @@ export class UI {
     if (document.fullscreenElement) return document.exitFullscreen(); const no = () => { if (!document.fullscreenElement) this.aviso(`Aquí no se puede. Abre ${location.host} en tu navegador para usar la pantalla completa.`, 6000); };
     if (!document.documentElement.requestFullscreen) return no(); document.documentElement.requestFullscreen().catch(no); setTimeout(no, 1500);
   }
+  #hueco() { $('#piezas').style.bottom = innerWidth > 760 ? `${$('#pie').offsetHeight + 28}px` : ''; }
   #input(e) {
     const t = e.target, { app } = this;
     if (t.id === 'sep') return app.setSep(+t.value); if (t.id === 'cargador') { app.ponerCargador(t.value); return t.blur(); } if (t.id === 'sep-mag') return app.coleccion.separar(+t.value, 0); if (t.id === 'n-mag') { app.coleccion.cartuchos(+t.value); $('#n-ver').textContent = t.value; return this.#panel(); } if (t.dataset.luz) { app.stage.aplicarLuz({ [t.dataset.luz]: +t.value }); return app.save(); }
@@ -98,7 +100,7 @@ export class UI {
   }
   /** Ficha del cartucho del cargador puesto, o de otro calibre del arma. */
   municion(cal) { const { app } = this, act = app.mode === 'cargadores' ? app.coleccion.activo?.spec.cal : null, c = cal ?? act ?? app.equipo.calibre; if (!['exhibicion', 'mira', 'despiece', 'cargadores'].includes(app.mode)) return; this.munCal = c; const l = W.municion[c]; const otra = $('#velo').classList.contains('on'), y = $('#velo').scrollTop, foco = document.activeElement?.dataset?.mun; this.#dialogo(fichaMunicion(c, l.find((b) => b.id === app.equipo.bala[c]) ?? l[0])); $('#velo').scrollTop = otra ? y : 0; if (foco) $(`[data-mun="${foco}"]`)?.focus({ preventScroll: true }); }
-  #dialogo(html, fijo = false) { this.fijo = fijo; $('#dialogo').innerHTML = html; $('#velo').classList.add('on'); $('#dialogo .fuerte')?.focus({ preventScroll: true }); }
+  #dialogo(html, fijo = false) { this.app.disparo?.soltar(); /* con un aviso delante no se sigue disparando */ this.fijo = fijo; $('#dialogo').innerHTML = html; $('#velo').classList.add('on'); $('#dialogo .fuerte')?.focus({ preventScroll: true }); }
   cerrar() { $('#velo').classList.remove('on'); this.pend = null; }
   escape() { if (this.limpio && !this.modal) return this.limpiar(false); if ($('#ajustes').classList.contains('on')) return $('#ajustes').classList.remove('on'); if (this.modal) { if (this.app.mode === 'preparar') { this.cerrar(); return this.app.exhibicion(); } if (!this.fijo) this.cerrar(); return; } this.app.select(null); }
 
@@ -118,7 +120,7 @@ export class UI {
   async resultados(r, P) {
     const rec = { dif: P.dif, puntos: r.total, tiempo: P.cronometro ? Math.round(P.t) : null, precision: +r.media.toFixed(3) }, fila = (n, v) => `<div><dt>${n}</dt><dd>${v}</dd></div>`;
     this.recs = await guardarRecord(rec); if (P.estado !== 'completo') return; const mejor = this.recs.filter((x) => x.dif === P.dif)[0];
-    this.#dialogo(`<h2>Reconstrucción completa</h2><p class="total">${num(r.total)}<small>${mejor && mejor.puntos <= r.total ? 'Tu mejor marca en este nivel' : `La mejor marca es ${num(mejor.puntos)}`}</small></p>
+    this.#dialogo(`<h2>Reconstrucción completa</h2><p class="total">${num(r.total)}<small>${!mejor || mejor.puntos <= r.total ? 'Tu mejor marca en este nivel' : `La mejor marca es ${num(mejor.puntos)}`}</small></p>
 <dl class="desglose">${fila('Piezas colocadas', `+${num(r.montaje)}`)}${fila(`Precisión del ${Math.round(r.media * 100)} %`, `+${num(r.exactitud)}`)}${fila(P.cronometro ? `Tiempo de ${reloj(P.t)}` : 'Sin cronómetro', `+${num(r.tiempo)}`)}${fila(`Fallos: ${P.errores}`, `−${num(r.penal)}`)}${fila(`Nivel ${DIFICULTADES[P.dif].nombre}`, `×${r.factor.toLocaleString('es-ES')}`)}</dl>
 <div class="acciones"><button data-d="otra" class="fuerte">Jugar otra vez</button><button data-d="nivel">Cambiar nivel</button><button data-d="ver">Ver el modelo</button></div>`, true);
   }
@@ -158,7 +160,7 @@ ${op('escenario', 'Escenario en exhibición')}${op('sombras', 'Sombras dinámica
     $('#controles').innerHTML = m === 'exhibicion' ? tirar + correr + mart + elige + b('bandeja', 'Cambiar a mano', !!app.coleccion.puesta) + b('abrirmag', 'Abrir cargador') + b('auto', 'Rotación automática', app.auto) + luz + vis + sel + mun + equipo : m === 'mira' ? tirar + correr + mart + elige + sel + b('apuntar', app.mira.apuntando ? 'Bajar el arma' : 'Apuntar') + b('blanco', 'Reiniciar misión') + luz + vis + mun + equipo : m === 'despiece' ? `<label class="desl"><span>Separación</span><input id="sep" type="range" min="0" max="1.4" step="0.01" value="${app.sep}"></label>${app.sep > 0.05 ? b('juntar', 'Reunir piezas') : b('abrir', 'Separar piezas')}${app.armado?.activo ? b('pararmado', 'Detener') : b('verarmado', 'Ver cómo se arma') + b('verdesarmado', 'Ver cómo se desarma')}${elige}${b('abrirmag', 'Abrir cargador')}${luz}${vis}${sel}${mun}${equipo}`
       : mag ? (act && app.coleccion.reto ? `<span class="pie-texto">Tiempo <b id="t-reto">0:00</b></span>${b('reto', 'Repartir de nuevo')}${b('armar', 'Terminar reto')}` : act ? `${app.coleccion.sep > 0.05 ? b('armar', 'Armar') : `<button data-c="desarmar" class="tirar">Desarmar</button>`}<label class="desl"><span>Separación</span><input id="sep-mag" type="range" min="0" max="1.4" step="0.01" value="${app.coleccion.sep}"></label><label class="desl"><span>Cartuchos <b id="n-ver">${act.m.n}</b></span><input id="n-mag" type="range" min="0" max="${act.spec.cap}" step="1" value="${act.m.n}"></label>${b('poner', 'Poner en el arma')}${mun}${b('reto', 'Reto de armado')}${b('auto', 'Rotación automática', app.coleccion.gira)}${b('todos', 'Ver todos')}` : `<span class="pie-texto">Pulsa un cargador para abrirlo</span>${b('auto', 'Rotación automática', app.coleccion.gira)}`)
       : rec ? `<div class="seg">${b('mano', 'Mano', P.herramienta === 'mano')}${b('mover', 'Mover por ejes', P.herramienta === 'mover')}${b('girar', 'Girar', P.herramienta === 'girar')}</div>${b('pista', 'Pista')}${b('camara', 'Cámara', !!this.cam)}${b('ayuda', 'Controles')}${b('reiniciar', 'Reiniciar')}` : '';
-    $('#piezas').style.bottom = innerWidth > 760 ? `${$('#pie').offsetHeight + 28}px` : ''; // la lista termina donde empiezan los botones
+    this.#hueco(); // la lista termina donde empiezan los botones
     this.balas(); $('#vistas').hidden = (rec && !this.cam) || m === 'mira'; if (rec && P.estado === 'jugando' && !P.puestas && !this.visto) $('#mano').hidden = false;
     const f = $('#ficha'), dato = s ?? act?.spec, ver = !!dato && !['menu', 'preparar', 'mira'].includes(m); if (dato !== this.cerrada) this.cerrada = null; f.classList.toggle('on', ver && !this.cerrada); $('#b-etiquetas').hidden = m !== 'despiece' && !act; $('#b-etiquetas').setAttribute('aria-pressed', app.cfg.etiquetas !== false); $('[data-f=centrar]').hidden = !s; $('[data-f=seguro]').hidden = !(s?.id === 'gatillo' && app.disparo.lengua && !rec);
     if (ver && dato !== this.dato) { this.dato = dato; f.scrollTop = 0; $('.funcion', f).textContent = dato.funcion ?? ''; $('.funcion', f).hidden = $('.mas h3', f).hidden = !dato.funcion; $('.datos', f).innerHTML = (dato.datos ?? []).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''); }

@@ -39,7 +39,7 @@ No se incluye el 6,8 mm: solo existió como prototipo para un concurso.
 
 ## Accesorios
 
-Punto rojo, visor holográfico o ELCAN de dos aumentos, miras de hierro, silenciador, empuñadura delantera corta o con bípode, linterna, módulo láser y culata plegable. El láser es solo decorativo.
+Punto rojo, visor holográfico o ELCAN con dos aumentos (1× y 4×), miras de hierro, silenciador, empuñadura delantera corta o con bípode, linterna, módulo láser y culata plegable. El láser se enciende en el juego.
 
 ## Montaje
 

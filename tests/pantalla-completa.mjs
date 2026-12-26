@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const url = process.argv[2] ?? 'http://localhost:8080', perfil = await mkdtemp(join(tmpdir(), 'sim19x-')), w = (ms) => new Promise((r) => setTimeout(r, ms));
+const url = process.argv[2] ?? 'http://localhost:8080/?arma=19x', perfil = await mkdtemp(join(tmpdir(), 'sim19x-')), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--remote-debugging-port=9333', `--user-data-dir=${perfil}`, '--no-first-run', '--window-size=1100,700', '--screen-info={1600x900}', url], { stdio: 'ignore' });
 let mal = 1;
 try {

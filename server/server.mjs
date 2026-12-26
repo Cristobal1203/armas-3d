@@ -1,6 +1,7 @@
 // Servidor web sin dependencias: archivos estáticos + récords persistentes.
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat, rename } from 'node:fs/promises';
+import { pipeline } from 'node:stream';
 import { createReadStream } from 'node:fs';
 import { createGzip } from 'node:zlib';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -17,9 +18,9 @@ export function validar(r) {
 
 export function crear({ raiz, datos }) {
   const archivo = join(datos, 'records.json'), base = resolve(raiz); let cola = Promise.resolve();
-  const leer = async () => { try { return JSON.parse(await readFile(archivo, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return []; throw e; } };
+  const leer = async () => { try { return JSON.parse(await readFile(archivo, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return []; if (!(e instanceof SyntaxError)) throw e; await rename(archivo, `${archivo}.danado-${Date.now()}`).catch(() => {}); return []; } }; // un archivo dañado se aparta, no se borra
   const guardar = (rec) => (cola = cola.catch(() => {}).then(async () => {
-    const l = await leer(); l.push(rec); l.sort((a, b) => b.puntos - a.puntos); const top = NIVELES.flatMap((d) => l.filter((x) => x.dif === d).slice(0, 20));
+    const l = await leer(); l.push(rec); l.sort((a, b) => b.puntos - a.puntos); const top = ARMAS.flatMap((a) => NIVELES.flatMap((d) => l.filter((x) => x.dif === d && (x.arma ?? '19x') === a).slice(0, 20))); // cada arma tiene su lista
     await mkdir(datos, { recursive: true }); await writeFile(`${archivo}.tmp`, JSON.stringify(top, null, 1)); await rename(`${archivo}.tmp`, archivo); return top;
   }));
   const json = (res, c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
@@ -30,6 +31,7 @@ export function crear({ raiz, datos }) {
       if (ruta === '/api/records') {
         if (req.method === 'GET') return json(res, 200, await leer());
         if (req.method !== 'POST') return json(res, 405, { error: 'Método no permitido' });
+        if (['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) return json(res, 403, { error: 'Origen no permitido' });
         let b = ''; for await (const c of req) { b += c; if (b.length > 2000) return json(res, 413, { error: 'Petición demasiado grande' }); }
         let r = null; try { r = validar(JSON.parse(b)); } catch { /* JSON inválido */ }
         return r ? json(res, 200, await guardar(r)) : json(res, 400, { error: 'Récord no válido' });
@@ -42,7 +44,7 @@ export function crear({ raiz, datos }) {
       const gz = ['.js', '.css', '.html', '.glb', '.json'].includes(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
       if (gz) { h['content-encoding'] = 'gzip'; h.vary = 'accept-encoding'; } else h['content-length'] = s.size;
       res.writeHead(200, h); if (req.method === 'HEAD') return res.end();
-      const st = createReadStream(f); st.on('error', () => res.destroy()); gz ? st.pipe(createGzip({ level: 5 })).pipe(res) : st.pipe(res);
+      pipeline([createReadStream(f), ...(gz ? [createGzip({ level: 5 })] : []), res], () => {}); // si el navegador corta, se cierra también el archivo
     } catch (e) { if (e instanceof URIError) return json(res, 400, { error: 'Dirección no válida' }); console.error(e); if (!res.headersSent) json(res, 500, { error: 'Error interno' }); else res.destroy(); }
   });
 }
