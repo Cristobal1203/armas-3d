@@ -47,7 +47,8 @@ export const SHADOW2 = {
     { id: 'hp', culote: ['FC', '9MM +P'], fulminante: 'niquel', nombre: '124 gr punta hueca +P', tipo: 'hp', golpe: 1.12, tono: 1.02, vol: 1.03, gr: 124, vel: 355, texto: 'De defensa, con la vaina niquelada como los cartuchos de tu foto.', casco: '#c9c9c4' },
     { id: 'sub', culote: ['FC', '9MM LUGER'], nombre: '147 gr subsónica', tipo: 'fmj', golpe: 0.95, tono: 0.94, vol: 0.93, gr: 147, vel: 300, texto: 'Pesada y tranquila: la que mejor agrupó en las pruebas publicadas.' },
   ] },
-  MODOS: { semi: { nombre: 'Semi', giro: 0 } }, modo: 'semi', dobleAccion: true, abatible: 0.24,
+  MODOS: { semi: { nombre: 'Semi', giro: 0 } }, modo: 'semi', dobleAccion: true, abatible: 0.24, juegoGatillo: { eje: [7.767,-2.267], simple: 0.3, fondo: 0.39 }, // el gatillo acompaña al martillo: giros visuales, comparando las dos fotos
+ 
   TIRO: { semi: { tiros: 1, cadencia: 0.08, ciclo: 0.06, golpe: 1.35 } }, rpm: null, rpmNota: 'Semiautomática: un tiro por pulsación',
   moviles: mueve, tira: mueve, recorrido: 4.2, boca: [17.87, 0, 0], bocaLarga: [17.87, 0, 0], ventana: [9.0, 0.6, 1.0],
   equipo: [

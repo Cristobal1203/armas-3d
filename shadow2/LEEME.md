@@ -6,6 +6,7 @@ Maqueta visual, no funcional. La versión de porte de la Shadow 2: armazón de a
 - Modo de tiro: Semi. No tiene seguro manual
 - Doble y simple acción: con el martillo bajado, el gatillo primero lo levanta
 - El desamartillador está a los dos lados y baja el martillo sin disparar
+- El gatillo acompaña al martillo: al echarlo atrás retrocede, y al bajarlo vuelve adelante. Las dos posiciones salen de las fotos
 
 ## Cargadores
 

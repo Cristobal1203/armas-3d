@@ -72,6 +72,7 @@ export class Disparo {
     // Vaina o cartuchos atascados en la ventana
     this.trabados = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; });
     if (W.cabeza) this.cabeza = app.parts.get(W.cabeza.pieza).root.getObjectByName('cabeza'); if (this.cabeza) this.cabezaX = this.cabeza.position.x; this.holgura = this.cabeza ? W.cabeza.libre * W.E : 0;
+    if (W.juegoGatillo) { const { root, centro } = this.gatillo, g = new THREE.Group(), [x, y] = W.juegoGatillo.eje; g.position.set(x - centro.x, y - centro.y, 0); for (const o of [...root.children]) { g.add(o); o.position.sub(g.position); } root.add(g); this.juego = { g, j: 0, pico: 1, antes: 0 }; }
     if (W.martillo) this.martillo = app.parts.get('martillo').root.getObjectByName('martillo_eje'), this.amartillar();
     // Cartucho que sube del cargador a la recámara, y la boca de la recámara, oscura, al final del cañón
     [this.sube, this.saca] = [0, 1].map(() => { const g = new THREE.Group(); for (const m of [this.vainas, this.balas]) { const o = new THREE.Mesh(m.geometry, m.material); o.castShadow = o.receiveShadow = true; g.add(o); } g.visible = false; group.add(g); return g; }); // `saca`: el que sale de la recámara
@@ -171,7 +172,7 @@ export class Disparo {
   /** Lo acompaña hasta abajo o hasta que engancha atrás. */
   dejarMartillo(atras, dur = 0.32) { const a = this.caido; if (atras && a < 0.98) sonido.martillo(); tween(dur * Math.max(0.15, Math.abs(a - (atras ? 1 : 0))), (k) => this.llevarMartillo(a + ((atras ? 1 : 0) - a) * k, true), { key: 'martillo', easing: ease.inOut, onDone: () => { this.llevarMartillo(atras ? 1 : 0, true); if (!atras) sonido.traba(0.3); this.app.ui.refresh(); } }); }
   /** La corredera lo empuja un poco más allá de donde queda enganchado, y al volver se asienta. */
-  #martillo(d) { this.martillo.rotation.z = Math.max(W.martillo * Math.min(1, d / 0.9), W.martillo * 0.88 * this.caido); }
+  #martillo(d) { this.martillo.rotation.z = Math.max(W.martillo * Math.min(1, d / 0.9), W.martillo * 0.88 * this.caido); if (this.juego) this.#dedo(); }
   /** El cierre empuja el cartucho por la base: sale del cargador, levanta la punta, se endereza y entra en la recámara. */
   #lleva(d) {
     const g = this.sube; if (!this.subiendo || d <= 1e-3) { g.visible = this.subiendo = false; return; }
@@ -227,8 +228,13 @@ export class Disparo {
   cerrar(dur = 0.075) { if (!this.abierta) return; this.abierta = false; if (ABIERTO && this.app.modo === 'seguro') this.app.setModo('auto'); cancel('cierre'); this.subir(); this.app.manos?.reten(0, dur); if (!dur) return this.correr(0); const c0 = this.corrida, clic = 0.05; sonido.reten(0, 0.95); sonido.adelante(1, clic + dur); this.app.ui.refresh(); tween(dur, (k) => this.correr(c0 * (1 - k)), { key: 'cierre', delay: clic, easing: (t) => t * t, onDone: () => { this.correr(0); this.giro.v -= 0.7; this.atras.v -= 2; this.app.montaje.vivo.sacudir(4); } }); }
 
   #listo() { return !isActive('grupo') && !isActive('cierre') && !this.app.manos.ocupado && ![...this.app.parts.keys()].some((id) => isActive(`p:${id}`)); }
+  /** Doble y simple acción: con el martillo atrás, el gatillo espera más atrás; al bajarlo, vuelve adelante. Mientras el dedo aprieta no se adelanta aunque el martillo caiga. */
+  #acompana() {
+    const J = this.juego, k = this.dedo, h = Math.min(1, Math.max(this.caido, (this.corrida || 0) / 0.9)); if (!k) J.j = h; else if (k >= J.antes) { J.j = Math.max(J.j, h); J.pico = k; } J.antes = k;
+    const j = h + Math.max(0, J.j - h) * Math.min(1, k / J.pico), { simple, fondo } = W.juegoGatillo; J.g.rotation.z = -(simple * j + (fondo - simple * j) * k);
+  }
   /** Primero se hunde la lengüeta del seguro, si la tiene; después retrocede el gatillo. */
-  #dedo() { const g = this.gatillo, k = this.lengua ? Math.max(0, (this.dedo - 0.4) / 0.6) : this.dedo; if (this.lengua) this.lengua.rotation.z = -(W.giroSeguro ?? 0.13) * Math.min(1, this.dedo / 0.4); g.root.position.copy(g.home); g.root.position.x -= 0.2 * k; g.root.rotation.z = -0.1 * k; }
+  #dedo() { if (this.juego) return this.#acompana(); const g = this.gatillo, k = this.lengua ? Math.max(0, (this.dedo - 0.4) / 0.6) : this.dedo; if (this.lengua) this.lengua.rotation.z = -(W.giroSeguro ?? 0.13) * Math.min(1, this.dedo / 0.4); g.root.position.copy(g.home); g.root.position.x -= 0.2 * k; g.root.rotation.z = -0.1 * k; }
   /** Suma retroceso y pose de recarga, y gira el arma sobre su propio centro. */
   colocar() {
     const { app } = this, g = app.group, r = g.rotation.y, P = this.pose; if (app.mode === 'reconstruccion' || app.puzzle.estado !== 'espera') return;
