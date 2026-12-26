@@ -31,6 +31,7 @@ FRT significa «Forced Reset Trigger», gatillo de reinicio forzado. En un gatil
 ## Datos y aproximaciones
 
 - Cañón de 104 mm, 179 mm de largo, 138 mm de alto, 32 mm de ancho y 490 g
+- Toro de Taurus en la base de la empuñadura, a los dos lados, calcado de una [foto lateral](https://www.americanrifleman.org/content/review-taurus-tx22-black-t-o-r-o/)
 - Formas sacadas de tus fotos. Medidas aproximadas de los accesorios
 - No se pudo leer el manual oficial. El armado sigue la forma de sacar la corredera que describe Handguns; el orden del muelle y el cañón es el habitual en pistolas parecidas
 - Sonidos: el disparo es de una Ruger del .22 LR real y el manejo, de una Glock 17. Ver `CREDITOS.md`

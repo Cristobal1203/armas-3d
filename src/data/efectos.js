@@ -24,6 +24,6 @@ export const GRANADAS = {
   humo: { nombre: 'M713, de señales', ojiva: 0xa3262b, texto: 'Suelta humo rojo durante unos segundos.' }, bengala: { nombre: 'M583, bengala', ojiva: 0xe6e6e2, texto: 'Se enciende en el aire y baja despacio con su paracaídas.' },
 };
 /** Cuánto cambia el retroceso con cada accesorio puesto (1, nada). */
-export const APOYO = { vertical: 0.82, corta: 0.86, bipode: 0.6, tope: 0.92, paneles: 0.95, m203: 0.88, monopie: 0.88, correa: 0.96, ctr: 0.97, sopmod: 0.96, cachas_goma: 0.94, freno: 0.88, abierto: 0.68, 'culata:plegada': 1.28, recogida: 1.07, bajada: 0.8, tapas: 0.97 };
+export const APOYO = { vertical: 0.82, corta: 0.86, bipode: 0.6, tope: 0.92, paneles: 0.95, m203: 0.88, monopie: 0.88, correa: 0.96, ctr: 0.97, sopmod: 0.96, cachas_goma: 0.94, freno: 0.88, abierto: 0.68, 'culata:plegada': 1.28, 'version:radian': 0.8, recogida: 1.07, bajada: 0.8, tapas: 0.97 };
 /** Cuánto cambia la llama con lo que lleva en la boca. */
 export const LLAMA = { bocacha: 0.7, tuerca: 1.3, tapon: 1.35, protector: 1.1 };

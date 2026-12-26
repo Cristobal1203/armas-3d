@@ -58,7 +58,7 @@ const GP = 0.075;
 /** Empuñadura entera, antes de separar el dorso. `h` la engorda por detrás. */
 function puno(T, x, y, z, h = 0) { const az = abs(z), palma = 0.1 * max(0, 1 - ((y + 8.3) / 3.6) ** 2); return smax(T.G(x, y) - h, az - 1.31 - palma, 0.42); }
 const letrasEn = (T, x, y, z) => { const s = z > 0 ? 1 : -1, c = cos(0.235), k = sin(0.235), a = x - T.o[0], b = y - T.o[1], largo = -(a * k + b * c), ancho = a * c - b * k; return s < 0 ? letras((largo + 0.0) / 0.56, (ancho + 0.3) / 0.56) * 0.56 : letras((2.7 - largo) / 0.56, (0.3 - ancho) / 0.56) * 0.56; };
-export const rugosa = (T) => (x, y, z) => { if (y > -4.6) return 1; const az = abs(z), a = max(T.P(x, y) + 0.05, 0.9 - az, -letrasEn(T, x, y, z)), b = max(T.F(x, y) + 0.03, az - 1.18); return min(a, b); };
+export const rugosa = (T) => (x, y, z) => { if (y > (T.techoR ?? -4.6)) return 1; const az = abs(z), a = max(T.P(x, y) + 0.05, 0.9 - az, -letrasEn(T, x, y, z)), b = max(T.F(x, y) + 0.03, az - 1.18); return min(a, b); };
 function armazon(T) {
   const U = techo(T.D), R = rugosa(T);
   return (x, y, z) => {
@@ -66,15 +66,16 @@ function armazon(T) {
     let g = puno(T, x, y, z); g = smax(g, -(T.L(x, y) - 0.012), 0.015); d = smin(d, g, 0.12); d = smax(d, -HUECO(x, y), 0.08); if (y < -7) d = smax(d, -(T.L(x, y) - 0.012), 0.015);
     if (T.prime) d = smax(d, 0.12 - hypot(x - 7.0, (y + 6.05) * 1.0), 0.15);
     // carril
-    let r = span(x, y, z, 10.9, 15.05 + T.D, -3.12, -2.3, -1.05, 1.05, 0.05); for (const c of [12.38, 13.38, 14.38, 15.38]) r = smax(r, -max(abs(x - c) - 0.24, y + 2.88), 0.02); r = smax(r, (az + abs(y + 2.82) * 0.9 - 1.24) * 0.74, 0.02); d = smin(d, r, 0.05);
+    let r = span(x, y, z, 10.9, 15.05 + T.D, -3.12, -2.3, -1.05, 1.05, 0.05); for (const c of T.muescas ?? [12.38, 13.38, 14.38, 15.38]) r = smax(r, -max(abs(x - c) - 0.24, y + 2.88), 0.02); r = smax(r, (az + abs(y + 2.82) * 0.9 - 1.24) * 0.74, 0.02); d = smin(d, r, 0.05);
     d = hunde(d, max(rect(x, y, 11.6, 16 + T.D, -2.37, -2.02, 0.12), 0.9 - az), 0.16, 0.06);                               // canal largo sobre el carril
     d = hunde(d, max(pz5(x, y), 0.8 - az), 0.09, 0.12);                                                                        // vaciado para el dedo
     d = hunde(d, max(rect(x, y, 4.15, 7.4, -2.36, -1.5, 0.1), 1.1 - az), 0.09, 0.02);                                         // cajeado del retén
-    if (x > 10.6 && x < 11.7 && az < 0.7) { const m = (y + 4.7) / 0.27, f = abs(m - Math.round(m)) * 0.27; if (y < -3.75 && y > -5.75) d = hunde(d, max(f - 0.055, 10.9 - x), 0.07, 0.02); }
+    if (T.radian && x > 11.6 && az < 0.5 && y < -3.55 && y > -5.35) d -= 0.035 * grano(z + 5, y); else if (!T.radian && x > 10.6 && x < 11.7 && az < 0.7) { const m = (y + 4.7) / 0.27, f = abs(m - Math.round(m)) * 0.27; if (y < -3.75 && y > -5.75) d = hunde(d, max(f - 0.055, 10.9 - x), 0.07, 0.02); }
     d = hunde(d, max(T.P(x, y), 0.85 - az), 0.05, 0.02); const w = R(x, y, z); if (w < 0.02) d -= 0.026 * min(1, max(0, 0.02 - w) * 14) * (az > 0.85 && T.P(x, y) < 0 ? grano(x, y) : grano(z + 9, y)); if (az > 0.85 && y < -4.6) d = alza(d, max(letrasEn(T, x, y, z), T.P(x, y) + 0.1, 0.85 - az), 0.035, 0.012);
-    if (T.D) { const m = max(rect(x, y, 10.5, 11.6, -2.3, -1.75, 0.1), 1.0 - az); if (m < 0) d -= 0.028 * min(1, -m * 14) * grano(x, y); }                                                                    // apoyo rugoso del índice
-    d = alza(d, max(BM(x, y) - 0.12, 1.05 - az), 0.05, 0.05);
-    const [u, s] = enMag(x, y); { const w = 0.98 + (ZM - 0.98) * min(1, max(0, (s - 1.5) / 0.8)); d = smax(d, -max(rect(u, z, -1.92, 1.92, -w, w, 0.3), 0.3 - s), 0.03); }
+    if (T.radian) { d = hunde(d, max(RI(x, y), 1.0 - az), 0.05, 0.015); d = hunde(d, max(abs(rect(x, y, 13.05, 14.75, -1.98, -1.74, 0.05)) - 0.012, 1.0 - az), 0.025, 0.008); d = alza(d, max(rect(x, y, 1.94, 3.9, -2.4, -1.78, 0.06), 1.1 - az), 0.02, 0.01); }
+    if (T.D) { const m = max(T.radian ? RI(x, y) : rect(x, y, 10.5, 11.6, -2.3, -1.75, 0.1), 1.0 - az); if (m < 0) d -= 0.028 * min(1, -m * 14) * grano(x, y); }                                                                    // apoyo rugoso del índice
+    d = alza(d, max(BM(x, y) - 0.12, 1.05 - az), T.radian ? 0.08 : 0.05, 0.05);
+    const [u, s] = enMag(x, y); { const w = 0.98 + (ZM - 0.98) * min(1, max(0, T.radian ? s - 4.2 : (s - 1.5) / 0.8)); d = smax(d, -max(rect(u, z, -1.92, 1.92, -w, w, 0.3), 0.3 - s), 0.03); }
     d = smax(d, -span(x, y, z, 0.85, 11.3, -2.6, 0, -0.98, 0.98, 0.1), 0.03); d = smax(d, -max(rect(z, y, -0.88, 0.88, -2.5, 0, 0.5), 10.9 - x), 0.03);
     d = smax(d, -span(x, y, z, 7.3, 9.05, -3.35, -2, -0.45, 0.45, 0.08), 0.03); d = smax(d, -max(BM(x, y) - 0.03, 0.45 - az), 0.02); d = smax(d, -max(rect(x, y, 8.98, 9.68, -2.6, -1.4, 0.05), 0.8 - az), 0.02);
     for (const [a, b] of PINES) d = smax(d, -max(hypot(x - a, y - b) - 0.17, 1.0 - az), 0.02);
@@ -132,12 +133,76 @@ function linterna(x, y, z) { const Y = y - LY, r = hypot(Y, z), a = atan2(z, Y),
 /** Embudo bajo de la boca del cargador, para los armazones largos. */
 function embudo(x, y, z) { const [u, s] = enMag(x, y), az = abs(z), k = max(0, -11.35 - y); let d = max(rect(x, z, -0.35, 4.95 + k * 0.2, -1.5 - k * 0.14, 1.5 + k * 0.14, 0.5), abs(y + 11.62) - 0.34); d = smax(d, -max(rect(u, z, -2.0 - k * 0.35, 2.0 + k * 0.35, -ZM - 0.05 - k * 0.28, ZM + 0.05 + k * 0.28, 0.35), -9), 0.05); d = smax(d, -max(rect(x, y, -9, 1.0, -11.9, -11.0, 0.1), -9, az - 9, x - 0.05), 0.05); return smax(d, -max(puno(TIPOS.mc9l, x, y, z) - 0.015, -11.58 - y), 0.02); }
 
+// ---- Prime Radian: contornos calcados de su foto lateral, ya en centímetros ----
+const RG = pz([[6.35, -2.3], [7.0, -3.4, 0.2], [7.28, -4.6, 0.3], [6.9, -5.6, 0.35], [6.35, -5.95, 0.4], [6.05, -6.9, 0.6], [5.62, -8.8, 1], [5.2, -10.6, 0.6], [5.12, -11.4, 0.06], [0.55, -11.45, 0.06], [0.16, -11.3, 0.1], [0.1, -10.3, 0.8], [0.24, -9.0, 1.4], [0.55, -7.6, 1.4], [1.0, -6.6, 1], [1.6, -5.8, 0.6], [1.86, -4.6, 0.5], [1.86, -4.0, 0.6], [1.35, -3.15, 0.6], [0.6, -2.72, 0.3], [-0.14, -2.66, 0.14], [-0.2, -2.35, 0.15], [0, -1.72, 0.1]], 0.05);
+const RL = pz([[2.2, -4.55, 0.1], [2.12, -5.2, 0.2], [1.75, -6.9, 0.3], [1.1, -9.2, 0.3], [0.55, -11.5], [0.5, -13], [-2, -13], [-2, -4.55]], 0.02), RP = pz([[3.0, -3.4, 0.4], [4.6, -2.85, 0.6], [6.35, -2.85, 0.1], [6.05, -4.35, 0.2], [5.5, -4.6, 0.3], [5.22, -5.1, 0.3], [5.5, -5.6, 0.3], [5.75, -5.95, 0.15], [5.45, -7.3], [4.5, -10.6, 0.12], [4.36, -10.8, 0.1], [0.86, -10.75, 0.12], [0.88, -10.4, 0.1], [1.55, -8.2], [2.35, -4.9], [2.5, -3.95, 0.4]], 0.04), RF = pz([[7.2, -6.05], [5.92, -6.05, 0.1], [4.68, -10.75, 0.1], [5.8, -11]], 0.03);
+const RI = pz([[9.86, -1.75, 0.08], [11.5, -1.8, 0.1], [11.42, -2.55, 0.12], [10.4, -2.56, 0.1], [10.12, -2.28, 0.1], [9.76, -2.2, 0.1]], 0.02);
+TIPOS.radian = { G: RG, L: RL, P: RP, F: RF, D: 1.62, o: [2.36, -7.62], suelo: -11.45, prime: true, techoR: -2.8, muescas: [13.2, 14.2, 15.2], radian: true };
+/** Triángulo de tres aspas de la marca, para grabarlo en las piezas. */
+const TRI = '<path d="M46 4L60 40 45 56 30 48ZM34 54L49 62 40 84H4ZM62 46L96 92 62 80 52 62Z" fill="#fff"/>';
+const tri = (x, y, w, s, m, o = {}) => rot('', x, y, w, w, s, m, { svg: TRI, vb: [0, 0, 100, 96], ...o });
+const PSR = pz([[0, -1.53, 0.05], [0, 0.18, 0.1], [0.42, 0.76, 0.1], [15.46, 0.76, 0.04], [15.46, 0.42, 0.1], [15.34, -0.4, 0.3], [15.16, -0.72, 0.1], [15.16, -1.53, 0.05]], 0.05), REALCE = [7.95, 10.75].map((c) => pz([[5.55, -0.02, 0.1], [5.95, 0.34, 0.1], [6.3, 0.9, 0.1], [c, 0.9], [c - (c > 8 ? 0.35 : 0), -0.55, 0.1], [5.9, -0.55, 0.1]], 0.04));
+function corrRadian(x, y, z) {
+  const az = abs(z); let d = extrude(PSR(x, y), z, 1.27, 0.05); d = smax(d, (az - 1.27) * 0.68 + (y - 0.2) * 0.73, 0.03);
+  if (y < -0.98) d -= 0.028; d = hunde(d, max(abs(y + 1.0) - 0.018, 0.8 - az, x - 15.0), 0.03, 0.01);                                            // escalón corrido
+  const t = x - (min(y, 0.36) - 0.36) * 0.245, g = (a, w, h, alto, bajo) => { const u = (t - a) / w; if (abs(u) < 1.6) d = hunde(d, max(abs(t - a) - w, y - alto, bajo - y), h * (0.62 - 0.38 * max(-1, min(1, u))), 0.012); };
+  for (let i = 0; i < 6; i++) g(11.6 + i * 0.634, 0.185, 0.1, i < 4 ? 2 : 0.56, -0.95);                                                        // estrías delanteras, dobladas en el bisel
+  for (let i = 0; i < 6; i++) g(2.2 + i * 0.52, 0.16, 0.1, 2, -0.95); g(0.98, 0.3, 0.07, 0.3, -0.95);
+  d = alza(d, max(REALCE[z > 0 ? 0 : 1](x, y), 0.8 - az), 0.035, 0.03);
+  d = smin(d, max(rect(z, y, -0.82, 0.82, -2.42, -1.2, 0.55), abs(x - 14.9) - 0.23), 0.03);
+  d = smax(d, -max(rect(x, y, 7.81, 10.74, -0.7, 3, 0.16), 0.12 - z - 9 * max(0, y - 0.42)), 0.02); d = smax(d, -max(rect(x, y, 7.81, 10.74, 0.5, 3, 0.1), az - 0.66), 0.02);
+  d = smax(d, -max(rect(x, y, 3.56, 7.9, -0.76, -0.2, 0.26), 1.06 - z), 0.012); d = smax(d, -span(x, y, z, 1.62, 5.6, 0.36, 2, -2, 2, 0.06), 0.02);
+  d = smax(d, -max(hypot(x - 6.35, y - 0.5) - 0.12, 0.5 - az), 0.012); d = smax(d, -max(rect(x, z, 11.35, 13.75, -0.36, 0.36, 0.1), 0.1 - y), 0.02);
+  d = smax(d, -span(x, y, z, 0.9, 14.4, -3, -0.55, -0.98, 0.98, 0.12), 0.03); d = smax(d, -cylX(x, y, z, 6.4, 18, 0, 0, 0.705, 0.02), 0.02); return smax(d, -cylX(x, y + 1.52, z, 10, 18, 0, 0, 0.47, 0.02), 0.02);
+}
+/** Tapa del visor con las estrías de la corredera, que siguen por encima. */
+const placaRa = (x, y, z) => { let d = placa(x, y, z); for (let i = 0; i < 6; i++) d = hunde(d, max(abs(x - 2.2 - i * 0.52) - 0.16, 0.62 - abs(z)), 0.07, 0.012); return hunde(d, max(rect(x, z, 1.9, 5.3, -0.3, 0.3, 0.1), 0.6 - y), 0.03, 0.02); };
+// Cañón con planos y corona, y compensador de una sola cámara unido a su punta
+function canonRa(x, y, z) {
+  const az = abs(z), r = hypot(y, z), a = atan2(z, y); let d = span(x, y, z, 7.45, 10.72, -0.78, 0.7, -0.98, 0.98, 0.1); d = smax(d, (az - 0.98) * 0.68 + (y - 0.28) * 0.73, 0.04); d = smin(d, cylX(x, y, z, 10.5, 15.85, 0, 0, 0.675, 0.05), 0.06); d = min(d, span(x, y, z, 7.45, 10, -1.35, -0.6, -0.5, 0.5, 0.08));
+  const m = (((a / (PI / 3)) % 1) + 1.5) % 1 - 0.5; if (r > 0.3) d = hunde(d, max(abs(m) * (PI / 3) * 0.62 - 0.17, 11.2 - x, x - 14.6, 0.4 - r), 0.07, 0.03);                  // seis planos
+  d = min(d, cylX(x, y, z, 15.7, 17.05, 0, 0, 0.56, 0.02)); d = smax(d, -max(rect(x, z, 15.92, 16.76, -3, 3, 0.08), 0.12 - y), 0.02);                                // abierto bajo la cámara
+  let c = cylX(x, y, z, 16.95, 17.36, 0, 0, 0.68, 0.06); for (let i = 0; i < 3; i++) c = smax(c, abs(y * cos(i * PI / 3 + 0.26) + z * sin(i * PI / 3 + 0.26)) - 0.635, 0.01); d = min(d, c); d = hunde(d, max(abs(x - 17.2) - 0.02, 0.5 - r), 0.03, 0.01);
+  return smax(d, -max(r - 0.452 - max(0, x - 17.22) * 0.9, 10.8 - x), 0.02);
+}
+const RC = pz([[15.52, 0.76, 0.05], [15.52, 0.4, 0.1], [15.4, -0.4, 0.3], [15.22, -0.75, 0.1], [15.22, -1.52, 0.04], [17.19, -1.52, 0.04], [17.2, -1.35, 0.1], [17.16, 0.45, 0.1], [17.0, 0.72, 0.08]], 0.03);
+const RLE = pz([[16.2, -1.3], [16.2, -2.42, 0.06], [16.9, -2.36, 0.12], [17.18, -1.45, 0.1], [17.18, -1.3]], 0.03);
+function compRadian(x, y, z) {
+  const az = abs(z); let d = extrude(RC(x, y), z, 1.27, 0.04); d = smax(d, (az - 1.27) * 0.68 + (y - 0.2) * 0.73, 0.03); 
+  d = smax(d, (x - 0.12 * (y - 0.4) - 16.97) * 0.79 + (az - 1.27) * 0.616, 0.015);                                                               // chaflán del frente
+  d = smax(d, (az - 1.27) * 0.88 - (y + 0.62 + (17.1 - x) * 0.75) * 0.3 * (x > 15.9 ? 1 : 0) - 0.12, 0.02);                                      // faceta baja del costado
+  d = smax(d, -max(rect(x, y, 15.8, 16.86, 0.32, 3, 0.1), -9), 0.02); d = smax(d, -max(rect(x, y, 15.8, 16.86, -0.62, 3, 0.1), az - 0.8), 0.03);        // cámara abierta por arriba y a los lados
+  d = smax(d, -max(hypot(y, z) - 0.6, x - 17), 0.02); d = smax(d, -max(hypot(y, z) - 0.7, 16.95 - x), 0.015); d = smax(d, -max(hypot(y, z) - 0.7, x - 15.7), 0.02);
+  d = smin(d, max(RLE(x, y), rect(z, y, -0.84, 0.84, -2.4, -1.0, 0.54)), 0.03);                                                                       // lengua que llena la punta del armazón
+  const r = hypot(x - 16.32, y + 0.86); if (z > 0) { d = smax(d, -max(r - 0.27, 1.12 - z), 0.012); } return d;
+}
+const tornilloRa = (x, y, z) => { const a = x - 16.32, b = y + 0.86, r = hypot(a, b), t = atan2(b, a); return max(r - 0.235, z - 1.2, 1.05 - z, -max(r - 0.1 - 0.025 * cos(t * 6), 1.13 - z)); };
+const muelleRa = (x, y, z) => { const Y = y + 1.52; return min(cylX(x, Y, z, 9.2, 14.95, 0, 0, 0.17, 0.04), resorteX(x, Y, z, 9.4, 14.75, 0.32, 0.065, 0.4), max(cylX(x, Y, z, 14.75, 15.1, 0, 0, 0.44, 0.05), -max(abs(hypot(Y, z) - 0.33) - 0.018, 15.06 - x)), cylX(x, Y, z, 9.1, 9.4, 0, 0, 0.42, 0.05)); };
+// Gatillo de costados vaciados con la zapata plana delante, que hace de lengüeta
+const RT = pz([[7.32, -3.36, 0.1], [7.5, -3.18, 0.2], [7.72, -3.02, 0.15], [7.8, -2.5], [9.2, -2.5], [9.2, -3.05, 0.1], [9.02, -3.4, 0.2], [8.98, -4.0, 0.15], [9.42, -5.36, 0.06], [9.4, -5.52, 0.06], [9.2, -5.5, 0.08], [7.93, -4.0, 0.08], [7.86, -3.72, 0.08]], 0.03), RTI = pz([[7.96, -3.42, 0.08], [8.9, -3.36, 0.08], [8.86, -4.02, 0.1], [9.22, -5.2, 0.1], [9.12, -5.28, 0.08], [7.92, -3.86, 0.1]], 0.02), RZ = pz([[9.1, -3.96, 0.05], [9.24, -3.93, 0.05], [10.02, -4.98, 0.06], [9.88, -5.2, 0.06], [9.68, -5.22, 0.06], [9.2, -4.5, 0.2]], 0.02);
+function gatRa(x, y, z) { const az = abs(z); let d = extrude(RT(x, y), z, 0.46, 0.07); d = hunde(d, max(abs(RTI(x, y)) - 0.02, 0.3 - az), 0.03, 0.01); d = smax(d, -(capsula(x, y, 8.92, -4.72, 9.04, -4.98, 0.1)), 0.012); d = smax(d, -max(hypot(x - 8.4, y + 3.66) - 0.1, 0.42 - az), 0.01); if (x > 8.75 && y < -3.8) d = smax(d, -max(az - 0.13, 8.95 - x - (y + 4) * 0.33), 0.015); return d; }
+function zapata(x, y, z) { let d = extrude(RZ(x, y), z, 0.4, 0.04); const u = (x - 9.24) * 0.596 - (y + 3.93) * 0.803, v = (x - 9.24) * 0.803 + (y + 3.93) * 0.596, m = u / 0.085, f = abs(m - Math.round(m)) * 0.085; if (u > 0.04 && u < 1.28) d = hunde(d, max(f - 0.02, -0.06 - v), 0.03, 0.008); return min(d, extrude(capsula(x, y, 9.12, -4.3, 8.88, -3.75, 0.09), z, 0.11, 0.02)); }
+// Dorso de metal con escalones y embudo facetado
+function dorsoRa(x, y, z) {
+  const az = abs(z); let d = smax(puno(TIPOS.radian, x, y, z), RL(x, y) + 0.012, 0.02); d = smax(d, (az - 1.28) * 0.85 + (0.9 - x - (y + 8.5) * 0.12) * 0.42 - 0.2, 0.03);
+  if (y < -5.9 && y > -10.9) { const k = 0.32 + (y + 6.5) * 0.15, v = (-(y - k * (x - 1)) - 6.55) / 0.445, f = v - Math.floor(v); if (v > 0 && v < 8) d += 0.13 * min(1, max(0, (1.75 + (y + 6.5) * 0.24 - x) * 3)) * (f < 0.8 ? f / 0.8 : (1 - f) / 0.2) * 0.9; }
+  d = hunde(d, max(abs(y + 10.42 + (x - 0.4) * 0.12) - 0.02, 0.2 - az), 0.03, 0.01); const [u, s] = enMag(x, y); return smax(d, -max(rect(u, z, -1.92, 1.92, -ZM, ZM, 0.3), 0.3 - s), 0.03);
+}
+const RE = pz([[-0.04, -11.16, 0.06], [0.5, -11.3, 0.2], [1.05, -11.42, 0.2], [2.6, -10.93, 0.3], [4.4, -10.86, 0.3], [5.18, -10.66, 0.06], [5.44, -10.86, 0.25], [6.0, -11.42, 0.05], [6.0, -11.6, 0.06], [5.55, -12.07, 0.08], [4.44, -12.12, 0.1], [4.0, -11.9, 0.15], [0.9, -11.86, 0.15], [0.34, -12.08, 0.12], [-0.02, -11.7, 0.12]], 0.03);
+function embudoRa(x, y, z) {
+  const az = abs(z), fr = max(0, x - 4.1), lab = -11.68 - 0.1 * min(1, fr); let w = y > -11.4 ? 1.44 + 0.16 * min(1, max(0, (-10.95 - y) / 0.12)) : y > lab ? 1.6 - 0.14 * min(1, (-11.4 - y) / 0.12) : 1.46 + 0.17 * min(1, (lab - y) / 0.07);
+  w -= 0.55 * max(0, x - 5.0) ** 1.2; w -= 0.5 * max(0, 0.75 - x) ** 1.4; let d = smax(RE(x, y), (az - w) * 0.75, 0.02); if (x > 4.2) d = smax(d, 0.42 - hypot(y + 10.6, max(0, 5.95 - x) * 0.55), 0.05);   // pico delantero cóncavo
+  const [u, s] = enMag(x, y), k = max(0, -11.45 - y); d = smax(d, -max(rect(u, z, -1.88, 1.98 + k * 0.5, -ZM - 0.04 - k * 0.32, ZM + 0.04 + k * 0.32, 0.35), 0.3 - s), 0.03);
+  return smax(d, -max(puno(TIPOS.radian, x, y, z) - 0.012, -11.47 - y), 0.02);
+}
+
 // ---- Lista de piezas ----
 const plano = (x, y, z, w, h, mat, o = {}) => ({ mat, plano: { x, y, z, w, h, r: o.r ?? 0.2, ...(o.del && { delante: 1 }) } }), C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o });
 const N = 'negro_mc', P = 'polimero_negro', G = 'grab_mc';
 const MARCA = '<g fill="none" stroke="#fff" stroke-width="5"><path d="M62 9H20Q8 9 8 21V39Q8 51 20 51H62V38H26Q22 38 22 34V26Q22 22 26 22H62Z"/><path d="M68 51L96 9H112L128 51H113L110 42H93L87 51ZM100 31H108L105 21Z"/><path d="M136 51V9H151L176 32V9H190V51H176L150 27V51Z"/><path d="M199 51V22H213V51ZM199 16V9H213V16Z"/><path d="M222 51V9H236V24L262 9H284L250 29 286 51H264L236 35V51Z"/></g>';
 const marcaS = (x, y, w, s, m = G) => rot('', x, y, w, w * 0.2, s, m, { svg: MARCA, vb: [0, 0, 292, 60] });
 const METE = (t) => `<text x="4" y="46" font-family="Arial" font-size="46" letter-spacing="5" fill="#fff">METE</text><text x="176" y="26" font-family="Arial" font-size="24" letter-spacing="2" fill="#fff">${t}</text>`;
+const FLORIDA = '<text x="8" y="36" font-family="Arial" font-size="28" letter-spacing="2" fill="#fff">CANIK USA</text><text x="8" y="74" font-family="Arial" font-size="28" fill="#fff">West Palm Beach, FL</text>', NOMBRE = '<g font-family="Arial" font-size="36" font-weight="600" fill="#fff"><text x="4" y="34" letter-spacing="12">PRIME</text><text x="4" y="74" letter-spacing="5">RADIAN</text></g>';
 const rotulos = (D, t) => [marcaS(9.75 + D, -0.18, 2.3, -1), rot('', 6.85 + D * 0.7, -0.18, 2.15, 0.42, -1, G, { svg: METE(t), vb: [0, 0, 260, 52] }), rot('9x19', 11.2 + D, -1.12, 0.78, 0.2, 1, G, { peso: 600 })];
 const marcasArm = (D) => [rot('Read Manual Before Use', 2.7, -1.9, 2.1, 0.15, -1, G, { peso: 400 }), rot('Made in Turkey', 2.7, -1.85, 1.6, 0.16, 1, G, { peso: 500 }), rot('CENTURY ARMS INC GEORGIA, VT', 12.9 + D, -1.8, 3.0, 0.15, 1, G, { peso: 400 })];
 const arma = (id, k, D, atras, y0) => C(id, armazon(TIPOS[k]), [atras, 15.1 + D, y0, -1.5, -1.52, 1.52], 0.036, 100000, 'arm_mc', { rugoso: rugosa(TIPOS[k]), matRugoso: 'rug_mc', decals: marcasArm(D) });
@@ -147,11 +212,16 @@ const hojaG = (id, seg, P, H, m) => [{ nodo: id, pivote: [0, 0, 0], sdf: soloHoj
 const punto = (x, y, z, w, m) => ({ mat: m, plano: { x, y, z, w, h: w, r: 1 } });
 export const PARTS = [
   arma('armazon', 'mc9', 0, -0.1, -10), arma('armazon_l', 'mc9l', 0, -0.5, -11.85), arma('armazon_ls', 'mc9ls', DX, -0.5, -11.85), arma('armazon_prime', 'prime', DX, -0.5, -11.85),
+  C('armazon_ra', armazon(TIPOS.radian), [-0.3, 16.75, -11.6, -1.5, -1.52, 1.52], 0.034, 125000, 'arm_mc', { rugoso: rugosa(TIPOS.radian), matRugoso: 'rug_mc', decals: [1, -1].map((l) => rot('', 2.92, -2.09, 1.86, 0.54, l, G, { svg: FLORIDA, vb: [0, 0, 300, 87] })) }),
+  C('corredera_ra', corrRadian, [-0.06, 15.55, -2.5, 0.85, -1.4, 1.4], 0.025, 110000, 'corr_mc', { decals: [marcaS(9.05, -0.12, 2.1, -1), rot('', 7.12, -0.12, 1.35, 0.5, -1, G, { svg: NOMBRE, vb: [0, 0, 216, 80] }), tri(6.0, -0.1, 0.5, -1, G), rot('9x19', 10.52, -1.32, 0.66, 0.24, 1, G, { peso: 600 })] }),
+  C('canon_ra', canonRa, [7.35, 17.45, -1.45, 0.8, -1.05, 1.05], 0.025, 34000, N, { decals: [tri(8.78, 0.18, 0.56, 1, 'grabado')] }), C('compensador_ra', compRadian, [15.1, 17.3, -2.5, 0.85, -1.35, 1.35], 0.022, 26000, 'corr_mc', { extra: [{ sdf: tornilloRa, b: [16.0, 16.65, -1.2, -0.5, 1.0, 1.25], cell: 0.013, tris: 3000, mat: N }] }), C('muelle_ra', muelleRa, [9, 15.2, -2.05, -1, -0.5, 0.5], 0.026, 13000, 'acero_claro'),
+  C('dorso_ra', dorsoRa, [-0.3, 2.4, -11.6, -4.4, -1.5, 1.5], 0.026, 22000, 'arm_mc', { decals: [1, -1].map((l) => tri(0.42, -10.85, 0.42, l, G)) }), dor('dorso_rg', 'radian', 0.28, 0), dor('dorso_re', 'radian', 0.3, -1.8), C('embudo_ra', embudoRa, [0, 6.1, -12.25, -10.55, -1.75, 1.75], 0.026, 26000, 'bronce_mc'),
+  C('mira_delantera_ra', miraDel(14.8), [14.08, 15.53, 0.55, 1.35, -0.5, 0.5], 0.016, 4000, N, { extra: [punto(14.165, 1.07, 0, 0.26, 'naranja'), punto(14.16, 1.07, 0, 0.12, 'punto_blanco')] }), C('mira_trasera_ra', miraTra, [0.3, 1.85, 0.5, 1.4, -1.1, 1.1], 0.018, 9000, N, { extra: [punto(0.46, 1.08, 0.48, 0.13, 'punto_blanco'), punto(0.46, 1.08, -0.48, 0.13, 'punto_blanco')] }), C('placa_ra', placaRa, [1.6, 5.65, 0.3, 0.85, -1.2, 1.2], 0.022, 14000, 'corr_mc'),
   corr('corredera', 'mc9', 0, 'MC9'), corr('corredera_l', 'mc9l', 0, 'MC9L'), corr('corredera_ls', 'ls', DX, 'MC9LS'), corr('corredera_prime', 'prime', DX),
   C('canon', tubo(15.55), [7.35, 15.65, -1.45, 0.8, -1.05, 1.05], 0.03, 15000, N), C('canon_ls', tubo(15.55 + DX), [7.35, 15.65 + DX, -1.45, 0.8, -1.05, 1.05], 0.03, 15000, N), C('canon_prime', tubo(15.55 + DX, { prime: true }), [7.35, 15.65 + DX, -1.45, 0.8, -1.05, 1.05], 0.027, 22000, N, { decals: [rot('PRIME', 12.18, 0, 1.45, 0.3, 1, 'grabado', { cara: 'arriba', peso: 700 })] }), C('canon_r', tubo(16.7, { rosca: true }), [7.35, 16.8, -1.45, 0.8, -1.05, 1.05], 0.03, 18000, N),
   C('muelle', muelle(0), [9, 15.6, -2.05, -1, -0.5, 0.5], 0.026, 13000, 'acero_claro'), C('muelle_l', muelle(DX), [9, 15.6 + DX, -2.05, -1, -0.5, 0.5], 0.026, 14000, 'acero_claro'), C('nucleo', nucleo, [0.9, 2.2, -2.65, -1.2, -1, 1], 0.035, 3000, P),
   C('extractor', extractor, [3.5, 7.95, -0.85, -0.1, 0.95, 1.3], 0.018, 5000, N), C('tapa', tapa, [-0.15, 0.15, -1.42, 0.2, -0.88, 0.88], 0.018, 5000, N, { extra: [{ mat: 'rojo_mc', plano: { x: -0.03, y: -0.42, z: 0, w: 0.18, h: 0.18, r: 1 } }] }),
-  C('gatillo', soloAlto, [6.9, 9.35, -3.75, -2.5, -0.5, 0.5], 0.018, 5000, 'gat_mc', { extra: [...hojaG('gatillo_curvo', 'gatillo_seguro', PT, HO, 'rojo_mc'), ...hojaG('gatillo_plano', 'gatillo_seguro_p', PTP, HOP, 'oro_mc')] }), C('reten', reten, [4.1, 9.05, -2.8, -1.5, -1.6, 1.6], 0.02, 13000, N), C('desmontaje', desmontaje, [8.95, 9.72, -2.42, -1.5, -1.45, 1.45], 0.02, 5000, N), C('boton', boton, [5.4, 6.65, -5.65, -4.55, -1.6, 1.6], 0.02, 7000, N), C('pasadores', pasadores, [2.1, 10.3, -3.45, -2.3, -1.4, 1.4], 0.024, 3500, N),
+  C('gatillo', soloAlto, [6.9, 9.35, -3.75, -2.5, -0.5, 0.5], 0.018, 5000, 'gat_mc', { extra: [...hojaG('gatillo_curvo', 'gatillo_seguro', PT, HO, 'rojo_mc'), ...hojaG('gatillo_plano', 'gatillo_seguro_p', PTP, HOP, 'oro_mc'), { nodo: 'gatillo_radian', pivote: [0, 0, 0], sdf: gatRa, b: [7.2, 9.6, -5.65, -2.5, -0.55, 0.55], cell: 0.017, tris: 12000, mat: 'gat_mc' }, { nodo: 'gatillo_seguro_r', pivote: [0, 0, 0], sdf: zapata, b: [8.7, 10.15, -5.35, -3.6, -0.5, 0.5], cell: 0.013, tris: 7000, mat: 'bronce_mc' }] }), C('reten', reten, [4.1, 9.05, -2.8, -1.5, -1.6, 1.6], 0.02, 13000, N), C('desmontaje', desmontaje, [8.95, 9.72, -2.42, -1.5, -1.45, 1.45], 0.02, 5000, N), C('boton', boton, [5.4, 6.65, -5.65, -4.55, -1.6, 1.6], 0.02, 7000, N), C('pasadores', pasadores, [2.1, 10.3, -3.45, -2.3, -1.4, 1.4], 0.024, 3500, N),
   dor('dorso', 'mc9', 0, 0), dor('dorso_g', 'mc9', 0.28, 0), dor('dorso_e', 'mc9', 0.3, -1.6), dor('dorso_l', 'mc9l', 0, 0), dor('dorso_lg', 'mc9l', 0.28, 0), dor('dorso_le', 'mc9l', 0.3, -1.8), C('embudo', embudo, [-0.6, 5.3, -12.1, -11.1, -1.75, 1.75], 0.03, 14000, 'gat_mc'),
   C('mira_delantera', miraDel(14.42), [13.7, 15.15, 0.55, 1.35, -0.5, 0.5], 0.016, 4000, N, { extra: [punto(13.785, 1.07, 0, 0.2, 'punto_blanco')] }), C('mira_delantera_l', miraDel(14.42 + DX), [13.7 + DX, 15.15 + DX, 0.55, 1.35, -0.5, 0.5], 0.016, 4000, N, { extra: [punto(13.785 + DX, 1.07, 0, 0.2, 'punto_blanco')] }), C('mira_delantera_p', miraDel(14.42), [13.7, 15.15, 0.55, 1.35, -0.5, 0.5], 0.016, 4000, N, { extra: [punto(13.785, 1.07, 0, 0.26, 'naranja'), punto(13.78, 1.07, 0, 0.12, 'punto_blanco')] }),
   C('mira_trasera', miraTra, [0.3, 1.85, 0.5, 1.4, -1.1, 1.1], 0.018, 9000, N), C('placa', placa, [1.6, 5.65, 0.3, 0.85, -1.2, 1.2], 0.024, 8000, 'corr_mc'),
