@@ -34,6 +34,7 @@ Cada arma tiene su propio campo y su propia misión. Son sitios imaginados a par
 | `draco` | Draco: claro de bosque sobre Cugir: hayas en otoño, ruinas de piedra con arcos, hogueras encendidas y niebla baja | El dragón de las ruinas |
 | `tx22` | Taurus TX22: merendero de latas junto al río Flint, en Bainbridge: cercas de madera, mesas de pícnic, una camioneta tapada y pinos altos | Tarde de latas |
 | `mc9` | Canik METE MC9: escollera del puerto de Samsun, en el mar Negro: faro, barcas de pesca, redes, bloques de hormigón y colinas verdes con casas | Faro de Samsun |
+| `shadow2` | CZ Shadow 2 Carry: campo de tiro deportivo en un claro de los Cárpatos Blancos, junto a Uherský Brod: vallas de pista, neumáticos, taludes de hierba y bosque | Ejercicio en los Cárpatos Blancos |
 
 ## Cómo funciona
 

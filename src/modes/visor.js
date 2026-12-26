@@ -6,7 +6,7 @@ const NIVELES = 10, SERIE = 7;
 export class Visor {
   constructor(app) {
     this.app = app; this.encendido = true; this.nivel = SERIE; this.puntos = []; this.tapas = []; this.botones = new Map();
-    for (const id of ['visor', 'aems', 'eotech', 'acog']) {
+    for (const id of ['visor', 'visor_h', 'aems', 'eotech', 'acog']) {
       const p = app.parts.get(id); if (!p) continue;
       for (const m of p.meshes) if (m.material.name === 'reticula') { m.material.transparent = true; m.material.depthWrite = false; m.renderOrder = 3; m.castShadow = false; this.puntos.push({ p, m, color: m.material.color.clone() }); }
       for (const [n, nombre] of [['tapa_ojo', 'trasera'], ['tapa_frente', 'delantera']]) { const g = p.root.getObjectByName(n); if (g) this.tapas.push({ p, g, nombre, giro: g.rotation.z, abierta: true }); }

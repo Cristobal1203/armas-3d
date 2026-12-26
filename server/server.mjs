@@ -8,7 +8,7 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
-const NIVELES = ['aprendiz', 'estandar', 'experto'], ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper', 'glock18', 'glock17g6', 'glock19g6', 'glock17g5', 'glock22', 'glock20', 'tti34', 'ppsh41', 'kimber', 'luger', 'staccato', 'fnx45', 'p211', 'm4a1', 'scar', 'beretta93r', 'colt1911', 'deagle', 'mp40', 'ppk', 'ak47', 'draco', 'tx22', 'mc9'];
+const NIVELES = ['aprendiz', 'estandar', 'experto'], ARMAS = ['19x', 'kuna', 'scorpion', 'fiveseven', 'm82', 'pitviper', 'glock18', 'glock17g6', 'glock19g6', 'glock17g5', 'glock22', 'glock20', 'tti34', 'ppsh41', 'kimber', 'luger', 'staccato', 'fnx45', 'p211', 'm4a1', 'scar', 'beretta93r', 'colt1911', 'deagle', 'mp40', 'ppk', 'ak47', 'draco', 'tx22', 'mc9', 'shadow2'];
 
 export function validar(r) {
   const n = (v, a, b) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;

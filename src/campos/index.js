@@ -31,4 +31,5 @@ export const CAMPOS = {
   'draco': { nombre: 'Claro del bosque de Cugir' },
   'tx22': { nombre: 'Merendero de latas de Bainbridge, Georgia' },
   'mc9': { nombre: 'Escollera del puerto de Samsun' },
+  'shadow2': { nombre: 'Campo de los Cárpatos Blancos' },
 };

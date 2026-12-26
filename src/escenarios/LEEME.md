@@ -35,6 +35,7 @@ Cada arma se expone en un sitio inspirado en uno real de su marca: su sede, su f
 | `draco.js` | Draco: la entrada de la Uzina Mecanică de Cugir, en Transilvania, en los años de la Rumanía socialista: portería blanca de teja roja, tapia y montes de otoño | [Wikipedia](https://en.wikipedia.org/wiki/Cugir_Arms_Factory) |
 | `tx22.js` | Taurus TX22: la nave de montaje de Taurus USA en Bainbridge (Georgia): cinta de rodillos, puestos con lámpara y muelle de carga abierto a los pinos | [Taurus USA](https://www.taurususa.com/pistols/taurustx-22/taurustx-22-22lr-black-22rds) |
 | `mc9.js` | Canik METE MC9: vestíbulo de la Facility 4 de Canik en Samsun: cubo de vidrio con vistas a las colinas, máquinas tras el cristal y azulejo turco | [Canik News](https://news.canik.com/en/sayi-10/haberler/caniks-new-factory-canik-facility-4-challenges-the-cookie-cutter-buildings-in-the-vicinity) |
+| `shadow2.js` | CZ Shadow 2 Carry: sala de estreno de CZ, entre plató y estand de feria: muro con las escamas de sus cachas, costillas de luz y suelo oscuro | Imaginada, sin modelo real |
 | `ppsh41.js` | PPSh-41: el taller de Viatskie Poliany en el invierno de 1942: mesas largas de montaje, cajones, estufa, bandera roja y carteles de la época | [Wikiwand](https://wikiwand.com/en/Vyatskiye_Polyany_Machine-Building_Plant) |
 
 ## Cómo funciona

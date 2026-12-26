@@ -24,6 +24,7 @@ COPY kimber ./kimber
 COPY luger ./luger
 COPY staccato ./staccato
 COPY fnx45 ./fnx45
+COPY shadow2 ./shadow2
 COPY tx22 ./tx22
 COPY mc9 ./mc9
 COPY p211 ./p211

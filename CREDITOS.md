@@ -42,6 +42,8 @@ De la misma Free Firearm Sound Library salen también el 9 mm corto de la PPK (u
 
 De esa biblioteca salen también los disparos de la PPSh-41, de una PPSh real. La Combat Master usa grabaciones de Glock 17, y la Glock 20, una mezcla de Glock 17 y de una pistola del .45. El lanzagranadas M203 suena con un sonido sintético.
 
+Tampoco hay una libre de la CZ Shadow 2 Carry: su disparo mezcla una Beretta de 9 mm, una Glock 17 y una pistola del .45 reales; su percutor en seco es de una P38 y una 1911, y su manejo, de una 1911.
+
 Tampoco hay una libre de la Canik METE MC9: su disparo mezcla una Walther PPQ, una Glock 17 y una pistola del .45 reales, y su manejo es de una Glock 17.
 
 Tampoco hay una libre de un disparo de .40 S&W: la Glock 22 mezcla una Glock 17 y una pistola del .45 reales.
