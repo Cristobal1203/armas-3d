@@ -39,7 +39,7 @@ Además de estas, lleva las variantes comunes de `src/data/cargas.js`: 6 en tota
 - El recorrido de la corredera (6,2 cm) es el que permite el modelo: no encontré la cifra
 - La altura del hombro del .429 DE es aproximada
 - El medallón de las cachas es liso: no hay un logotipo de Magnum Research con licencia libre
-- El número de serie es inventado. El interior es macizo y simplificado
+- No lleva número de serie, para no inventar inscripciones. El interior es macizo y simplificado
 - Sonidos: el .50 es de dos Desert Eagle reales; el .44 y el .357, de revólveres reales; el .429, sin grabación libre, mezcla el .50 y el .44. El manejo es de una 1911 real. Ver `CREDITOS.md`
 
 ## Fuentes

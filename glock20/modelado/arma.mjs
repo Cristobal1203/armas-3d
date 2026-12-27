@@ -39,16 +39,16 @@ const agarre = (x, y) => smoothstep(-2.6, -3.9, y) * smoothstep(7.2, 6.0, x), cu
 function cuerpo(x, y, z) {
   const az = abs(z), f = FR(x, y); if (f > 0.7) return f; const [u, s] = enMag(x, y), t = agarre(x, y), g = smoothstep(6.5, 7.3, x) * smoothstep(-2.75, -3.2, y), w = 1.27 + 0.24 * t - 0.45 * g + 0.04 * smoothstep(-10.1, -10.35, y);
   let d = extrude(f, z, w, 0.09 + 0.4 * t * smoothstep(-2.9, -4.4, y)); d = smax(d, -(HU(x, y) - 0.05 * smoothstep(0.5, 0.82, az)), 0.05); if (d > 0.5) return d;
-  if (x > 11.5) { d = hunde(d, max(X(590) - x, Y(399) - y, 0.7 - az), 0.075, 0.03); d = hunde(d, max(X(588) - x, abs(y - Y(352)) - 0.015, 0.7 - az), 0.115, 0.01); d = hunde(d, max(X(584) - x, x - X(112), abs(y - Y(384)) - 0.13, 0.6 - az), 0.24, 0.02); d = smax(d, -max(abs(x - X(306)) - 0.17, y - Y(400)), 0.015); }
+  if (x > 11.5) { d = hunde(d, max(X(590) - x, Y(399) - y, 0.7 - az), 0.075, 0.03); d = hunde(d, max(X(588) - x, abs(y - Y(352)) - 0.015, 0.7 - az), 0.115, 0.01); d = smax(d, -max(X(584) - x, x - X(112), abs(y - Y(384)) - 0.13, 0.96 - az), 0.02); d = smax(d, -max(abs(x - X(306)) - 0.17, y - Y(400)), 0.015); }
   d = alza(d, max(PUL(x, y), 0.9 - az), 0.045, 0.04);
   d = smax(d, -(hypot((x - X(1450)) / 1.55, (y - Y(528)) / 0.5, (az - 1.6) / 0.32) - 1) * 0.28, 0.2);
   d = alza(d, max(rect(x, y, X(1404), X(1243), Y(389), Y(347), 0.05), z + 0.9), 0.1, 0.05); d = smax(d, -max(RTN(x, y) - 0.035, z + 1.14), 0.015);
   // Costados: los cuadritos se apartan del botón, del logotipo (izquierda) y de la chapa lisa (derecha)
   const p = TEX(x, y), l = z < 0 ? logoP(x, y) : CHAPA(x, y), [ba, bb] = BT(x, y), bt = max(abs(ba) - 0.52, abs(bb) - 0.56);
-  if (p < 0.02 && az > 0.7 && f < -0.02) { const k = smoothstep(0, -0.05, p) * smoothstep(0, 0.05, min(l, bt)); if (k > 0) d -= 0.042 * k * cubo(u, s, 0.215); }
+  if (p < 0.02 && az > 0.7 && f < -0.02) { const k = smoothstep(0, -0.05, p) * smoothstep(0, 0.05, min(l, bt)); if (k > 0) d -= 0.042 * k * cubo(u, s, 0.178); }
   d = hunde(d, max(abs(l) - 0.014, 0.8 - az), 0.025, 0.008);
   // Frente, dentro de los surcos de los dedos, y dorso
-  if (y < -4.95 && y > -10.3 && f > -0.45 && x < 6.6) { const atras = u < 0, y0 = atras ? -5.7 : -5.0, y1 = atras ? -10.1 : -10.0, k = smoothstep(y0, y0 - 0.08, y) * smoothstep(y1, y1 + 0.08, y) * smoothstep(1.04, 0.96, az); if (k > 0) d -= 0.045 * k * cubo(z, s, 0.215); if (atras) d = hunde(d, max(abs(rect(z, y, -1.12, 1.12, -10.22, -5.6, 0.1)) - 0.014, u + 1), 0.022, 0.008); }
+  if (y < -4.95 && y > -10.3 && f > -0.45 && x < 6.6) { const atras = u < 0, y0 = atras ? -5.7 : -5.0, y1 = atras ? -10.1 : -10.0, k = smoothstep(y0, y0 - 0.08, y) * smoothstep(y1, y1 + 0.08, y) * smoothstep(1.04, 0.96, az); if (k > 0) d -= 0.045 * k * cubo(z, s, 0.178); if (atras) d = hunde(d, max(abs(rect(z, y, -1.12, 1.12, -10.22, -5.6, 0.1)) - 0.014, u + 1), 0.022, 0.008); }
   if (z > 0.8) d = hunde(d, max(abs(rect(x, y, 3.7, 6.3, -2.0, -1.46, 0.12)) - 0.016, 0.8 - z), 0.03, 0.01);
   if (x > 10.7 && y < -3.2) d = hunde(d, max(cada(y, 0.165) - 0.03, X(778) - x, -5.45 - y, az - 0.66), 0.05, 0.01);
   d = smax(d, -max(hypot(y + 10.75, z) - 0.17, x + 0.2), 0.015);                                                                                                  // agujero del cordón
@@ -72,11 +72,14 @@ const g = 'grabado_fino', logo = { svg: LOGO, vb: [0, 0, 104, 86] }, fino = { pe
 const esc = (p, { sdf = p.sdf, b = p.b, lados, decals = p.decals, ...o } = {}) => { const f = lados ? ancha(sdf) : sdf, e = lados ? 0.12 : 0, pl = (q) => ({ x: q.x * K, y: q.y * K, z: q.z * K, w: q.w * K, h: q.h * K, r: q.r }); return { ...p, ...o, sdf: (x, y, z) => f(x / K, y / K, z / K) * K, b: b.map((v, i) => v * K + (i === 4 ? -e : i === 5 ? e : 0)), decals: decals?.map((q) => ({ ...q, x: q.x * K, y: q.y * K, w: q.w * K, h: q.h * K })), extra: p.extra?.map((q) => (q.plano ? { ...q, plano: pl(q.plano) } : { ...q, pivote: q.pivote?.map((v) => v * K), sdf: (x, y, z) => q.sdf(x / K, y / K, z / K) * K, b: q.b.map((v) => v * K) })) }; };
 const LADOS = new Set(['extractor', 'reten', 'palanca', 'pasadores']);
 const CAMBIA = {
-  corredera: { sdf: corredera, lados: true, b: [-0.1, 18.75, -2.1, 1.2, -1.45, 1.45], decals: [rot('', (X(185) + X(289)) / 2, Y(193), 1.11, 0.92, -1, g, logo), rot('20', 15.32, -0.13, 0.62, 0.5, -1, g, fino), rot('Gen4', 14.5, -0.24, 0.84, 0.29, -1, g, fino), rot('AUSTRIA', 12.95, -0.2, 1.38, 0.28, -1, g, fino), rot('10mm Auto', 9.6, -0.2, 1.78, 0.32, -1, g, fino), rot('GVS 020', 8.9, -0.42, 1.5, 0.24, 1, g, fino), rot('', 5.35, -0.35, 0.44, 0.36, 1, g, logo)] },
-  canon: { sdf: canon, b: [7.35, 19, -0.9, 1.2, -0.95, 1.25], decals: [rot('GVS 020', 9, 0.68, 1.3, 0.2, 1, g, fino), rot('10mm Auto', 9, 0.3, 1.1, 0.22, 1, g, fino)] },
+  corredera: { sdf: corredera, lados: true, b: [-0.1, 18.75, -2.1, 1.2, -1.45, 1.45], decals: [rot('', (X(185) + X(289)) / 2, Y(193), 1.11, 0.92, -1, g, logo), rot('20', 15.32, -0.13, 0.62, 0.5, -1, g, fino), rot('Gen4', 14.5, -0.24, 0.84, 0.29, -1, g, fino), rot('AUSTRIA', 12.95, -0.2, 1.38, 0.28, -1, g, fino), rot('10mm Auto', 9.6, -0.2, 1.78, 0.32, -1, g, fino), rot('', 5.35, -0.35, 0.44, 0.36, 1, g, logo)] },
+  canon: { sdf: canon, b: [7.35, 19, -0.9, 1.2, -0.95, 1.25], decals: [rot('10mm Auto', 9, 0.3, 1.1, 0.22, 1, g, fino)] },
   boton: { sdf: boton, lados: true, b: [5.2, 6.95, -5.4, -4.05, -1.72, 1.6] },
 };
 export const PARTS = G18.filter((p) => p.id !== 'selector').map((p) => (p.id === 'armazon'
   ? { id: 'armazon', sdf: armazon, b: [-1.45, 19.4, -11.75, -0.95, -1.85, 1.85], cell: 0.032, tris: 330000, mat: 'polimero_negro', decals: [rot('', LG[0] * K, aY(LG[1]), 0.92, 0.76, -1, g, logo), rot('MADE IN AUSTRIA', 5.0 * K, -1.73 * K, 2.15, 0.2, 1, g, fino)] }
   : esc(p, { lados: LADOS.has(p.id), ...CAMBIA[p.id] }))).map((p) => (p.id === 'nucleo' ? { ...p, sdf: (x, y, z) => smax(p.sdf(x, y, z), -hueco(x, y, z), 0.04) } : p));
 export const MODELOS = modelosDe(CARGADORES);
+export const FUENTE = 'Bahnschrift, Arial'; // letra de palo seco tipo DIN, como la de la marca
+/** Cuarta generación: corredera gris satinada, como en las fotos, y polímero mate. */
+export const MATERIALES = { tenifer: [0x37383b, 0.66, 0.42, 'metal', 0.3], polimero_negro: [0x27292b, 0, 0.68, 'polimero', 0.24], grabado_fino: [0x64666a, 0.4, 0.5, null, 0, { tinta: 0.75 }] };

@@ -1,0 +1,11 @@
+// Logotipo y letra ancha de Taran Tactical, dibujados a trazos a partir de las fotos. Los usan la Pit Viper y la Combat Master.
+const L = { T: [[[0, 0], [10, 0]], [[5, 0], [5, 6]]], A: [[[0, 6], [0, 1.6], [1.6, 0], [10, 0], [10, 6]], [[0, 3.6], [10, 3.6]]], R: [[[0, 6], [0, 0], [10, 0], [10, 3.2], [2.5, 3.2]], [[6, 3.2], [10, 6]]], N: [[[0, 6], [0, 0], [8.6, 0], [10, 1.4], [10, 6]]], C: [[[10, 0], [1.4, 0], [0, 1.4], [0, 6], [10, 6]]], I: [[[0, 0], [0, 6]]], L: [[[0, 0], [0, 6], [9, 6]]], O: [[[0, 0], [10, 0], [10, 6], [0, 6], [0, 0]]], V: [[[0, 0], [5, 6], [10, 0]]], S: [[[10, 0], [0, 0], [0, 3], [10, 3], [10, 6], [0, 6]]], M: [[[0, 6], [0, 0], [6, 4], [12, 0], [12, 6]]], B: [[[0, 6], [0, 0], [9.4, 0], [9.4, 3], [0, 3]], [[9.4, 3], [10, 3.4], [10, 6], [0, 6]]], E: [[[10, 0], [0, 0], [0, 6], [10, 6]], [[0, 3], [8.6, 3]]] };
+/** Texto en su letra: `[svg, caja]`. `cap`: la inicial de cada texto más alta, como en «Combat Master»; `cae`: inclinación en grados. */
+export function letrero(t, { grosor = 1.7, cap = 1, cae = 0 } = {}) {
+  let x = 0, s = ''; [...t].forEach((c, i) => { if (c === ' ') { x += 7; return; } const k = i ? 1 : cap; let w = 0; for (const l of L[c]) { s += `<path d="M${l.map(([a, b]) => `${(x + a * k).toFixed(2)} ${(6 - (6 - b) * k).toFixed(2)}`).join('L')}"/>`; w = Math.max(w, ...l.map((p) => p[0] * k)); } x += w + 3.4; });
+  const h = 6 * (cap - 1), g = Math.tan((cae * Math.PI) / 180) * 6; return { svg: `<g fill="none" stroke="#fff" stroke-width="${grosor}" stroke-linejoin="miter" transform="skewX(${-cae})">${s}</g>`, vb: [-1 - g, -1 - h, x - 1.4 + g + (cae ? 1 : 0), 8 + h] };
+}
+/** Emblema: cuernos en «T», la «V» que baja hasta la punta y la letra pequeña de dentro. */
+export const EMBLEMA = { svg: '<g fill="#fff"><path d="M0 0H100L85 27H73V18H80L87 8H13L20 18H27V27H15Z"/><path d="M25 31H42L53 68 57 55H66L52 100Z"/><path d="M59 32H75V38H66V43H73V56H62L64 50H67V48H59Z"/></g>', vb: [0, 0, 100, 100] };
+/** Contorno del estado de Texas con el emblema dentro, como en el costado derecho. */
+export const TEXAS = { svg: `<path fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" d="M31 4H50V25L62 29 73 30 86 32 88 43 93 52 91 62 79 69 69 78 67 95 57 92 49 78 40 66 32 69 25 63 18 53 6 41H31Z"/><g transform="translate(41 37) scale(.32)">${EMBLEMA.svg}</g>`, vb: [0, 0, 100, 100] };

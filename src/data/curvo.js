@@ -96,7 +96,7 @@ function fina(cal, tipo, b) {
   // Ojiva: arco de círculo tangente al cuerpo de la bala que termina en la punta
   const m = plano / 2, fin = total, y0 = fin - ojiva, fmj = tipo === 'fmj'; let N = ojiva, R = 1, fi = 0, ro = 0; for (let i = 0; i < 6; i++) { R = ((q - m) ** 2 + N * N) / (2 * (q - m)); fi = Math.asin(N / R); ro = fmj ? m / Math.cos(fi) : 0; N = ojiva - ro * (1 - Math.sin(fi)); } // la punta es una esfera que continúa la ojiva
   const arco = (x) => q - R + Math.sqrt(R * R - x * x), bala = [[q, o.L3 - 0.8], [q, o.L3], [q, (o.L3 + y0) / 2], ...Array.from({ length: 25 }, (_, i) => { const x = N * Math.sin((i / 24) * Math.PI / 2) ** 0.85; return [arco(x), y0 + x]; })];
-  if (fmj) for (let i = 1; i <= 6; i++) { const t = fi + (Math.PI / 2 - fi) * (i / 6); bala.push([i === 6 ? 0 : ro * Math.cos(t), fin - ro + ro * Math.sin(t)]); }
+  if (fmj) for (let i = 1; i <= 14; i++) { const t = fi + (Math.PI / 2 - fi) * (i / 14); bala.push([i === 14 ? 0 : ro * Math.cos(t), fin - ro + ro * Math.sin(t)]); }
   else if (tipo === 'pico') bala.push([m * 0.7, fin + 0.12], [0, fin + 0.16]);
   else bala.push([m * 0.9, fin + 0.05], [m * 0.66, fin], [m * 0.56, fin - 0.8], [m * 0.4, fin - 2.4], [0, fin - 2.6]);
   const cm = (l) => l.map(([a, y]) => [a / 10, (y - h) / 10]); return { vaina: cm([...base, ...lado.slice(1)]), bala: cm(bala), fina: { base: cm(base), lado: cm(lado), F: F / 10, hombro: (o.L1 - h) / 10, largo: o.L3 / 10 } };

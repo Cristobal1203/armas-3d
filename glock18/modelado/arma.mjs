@@ -56,8 +56,6 @@ export const HU = px([[806, 530, 0.4], [812, 462, 0.4], [852, 436, 0.3], [910, 4
 export const PAN = px([[1350, 616, 0.12], [1480, 614, 0.6], [1616, 594, 0.1], [1660, 690, 0.5], [1846, 1117, 0.08], [1542, 1117, 0.1]], 0.1), PUL = px([[830, 291, 0.1], [945, 291, 0.2], [982, 408, 0.25], [905, 412, 0.4], [862, 392, 0.4]]), LG = [X(1699), Y(1016)];
 const agarre = (x, y) => smoothstep(-2.6, -3.9, y) * smoothstep(7.2, 6.0, x), logoP = (x, y) => rect(x, y, LG[0] - 0.56, LG[0] + 0.56, LG[1] - 0.46, LG[1] + 0.46, 0.16);
 export const rugoso = (x, y, z) => max(PAN(x, y) + 0.03, 1.05 - abs(z), z < 0 ? 0.03 - logoP(x, y) : -9);
-const azar = (i, j, k) => { const s = sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
-const grano = (x, y) => { const u = x / 0.078, v = y / 0.078, i = Math.floor(u), j = Math.floor(v); let m = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) m = min(m, hypot(i + p + azar(i + p, j + q, 1) - u, j + q + azar(i + p, j + q, 2) - v)); return 1 - min(1, m * 1.25) * 2; };
 export const CUADROS = [[735, 808], [892, 966], [1038, 1118]], RTN = px([[1274, 288, 0.04], [1374, 288, 0.04], [1374, 336, 0.12], [1352, 351, 0.08], [1290, 351, 0.08], [1276, 336, 0.08]]);
 export const PAL = (x, y) => [x - X(904) + (y - Y(362)) * 0.18, y - Y(362)];
 export const BT = (x, y) => { const a = x - X(1285), b = y - Y(621); return [a * 0.978 - b * -0.208, a * -0.208 + b * 0.978]; };
@@ -68,11 +66,11 @@ function armazon(x, y, z) {
   const az = abs(z), f = FR(x, y); if (f > 0.7) return f; const t = agarre(x, y), g = smoothstep(6.5, 7.3, x) * smoothstep(-2.75, -3.2, y), w = 1.27 + 0.24 * t - 0.45 * g + 0.04 * smoothstep(-10.1, -10.35, y);
   let d = extrude(f, z, w, 0.09 + 0.4 * t * smoothstep(-2.9, -4.4, y)); d = smax(d, -(HU(x, y) - 0.05 * smoothstep(0.5, 0.82, az)), 0.05); if (d > 0.5) return d;
   // Guardapolvo: costado rebajado con escalón, ranura del carril y muesca inferior
-  if (x > 11.5) { d = hunde(d, max(X(590) - x, Y(399) - y, 0.7 - az), 0.075, 0.03); d = hunde(d, max(X(588) - x, abs(y - Y(352)) - 0.015, 0.7 - az), 0.115, 0.01); d = hunde(d, max(X(584) - x, x - X(112), abs(y - Y(384)) - 0.13, 0.6 - az), 0.24, 0.02); d = smax(d, -max(abs(x - X(306)) - 0.17, y - Y(400)), 0.015); }
+  if (x > 11.5) { d = hunde(d, max(X(590) - x, Y(399) - y, 0.7 - az), 0.075, 0.03); d = hunde(d, max(X(588) - x, abs(y - Y(352)) - 0.015, 0.7 - az), 0.115, 0.01); d = smax(d, -max(X(584) - x, x - X(112), abs(y - Y(384)) - 0.13, 0.96 - az), 0.02); d = smax(d, -max(abs(x - X(306)) - 0.17, y - Y(400)), 0.015); }
   d = alza(d, max(PUL(x, y), 0.9 - az), 0.045, 0.04);                                                                                                           // resalte de la palanca
   d = smax(d, -(hypot((x - X(1450)) / 1.55, (y - Y(528)) / 0.5, (az - 1.6) / 0.32) - 1) * 0.28, 0.2);                                                                // apoyo del pulgar
   d = alza(d, max(rect(x, y, X(1404), X(1243), Y(389), Y(347), 0.05), z + 0.9), 0.1, 0.05); d = smax(d, -max(RTN(x, y) - 0.035, z + 1.14), 0.015);                     // repisa y alojamiento del retén
-  const p = max(PAN(x, y), 0.95 - az); if (p < 0.2) { d = hunde(d, max(abs(PAN(x, y)) - 0.02, 0.95 - az), 0.03, 0.02); const l = z < 0 ? logoP(x, y) : 9; if (l < 0.02) d = hunde(d, max(abs(l) - 0.018, 0.9 - az), 0.035, 0.012); else if (p < -0.03) d -= 0.014 * grano(x, y) * smoothstep(-0.03, -0.09, p); }
+  const p = max(PAN(x, y), 0.95 - az); if (p < 0.2) { d = hunde(d, max(abs(PAN(x, y)) - 0.02, 0.95 - az), 0.03, 0.02); const l = z < 0 ? logoP(x, y) : 9; if (l < 0.02) d = hunde(d, max(abs(l) - 0.018, 0.9 - az), 0.035, 0.012); else if (p < -0.03) d -= 0.012 * smoothstep(-0.03, -0.09, p); }
   if (z > 0.8) d = hunde(d, max(abs(rect(x, y, 3.7, 6.3, -2.0, -1.46, 0.12)) - 0.016, 0.8 - z), 0.03, 0.01);                                                             // recuadro del rótulo
   // Cuadrícula en los tres surcos de los dedos, y dorso con estrías
   if (x > 3 && x < 6.6) for (const [a, b] of CUADROS) { const k = max(Y(b) - y, y - Y(a)); if (k > 0.1) continue; const yy = y + x * 0.3, lado = f > -0.3 ? cada(z, 0.2) : cada(f, 0.2); d = hunde(d, max(k, -f - 0.72, min(cada(yy, 0.2), lado) - 0.036), 0.06, 0.012); }
@@ -117,8 +115,8 @@ const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, ma
 const fina = (t, a, b, p, q, s = -1, o = {}) => rot(t, (X(a) + X(b)) / 2, (Y(p) + Y(q)) / 2, X(a) - X(b), Y(p) - Y(q), s, g, { peso: 400, ...o });
 export const PARTS = [
   C('armazon', armazon, [-1.4, 18.7, -11.5, -0.9, -1.75, 1.75], 0.032, 300000, N, { rugoso, matRugoso: 'polimero_rugoso', decals: [rot('', ...LG, 0.86, 0.71, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] }), rot('MADE IN AUSTRIA', 5.0, -1.73, 2.1, 0.2, 1, g, { peso: 400 })] }),
-  C('corredera', corredera, [-0.1, 18.75, -2.1, 1.2, -1.4, 1.4], 0.025, 190000, S, { decals: [rot('', (X(185) + X(289)) / 2, Y(193), 1.11, 0.92, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] }), fina('18C', 354, 437, 174, 219), fina('AUSTRIA', 505, 643, 183, 211), fina('9x19', 857, 932, 181, 215), rot('GVS 018', 8.9, -0.42, 1.5, 0.24, 1, g, { peso: 400 }), rot('', 5.1, -0.35, 0.44, 0.36, 1, g, { svg: LOGO, vb: [0, 0, 104, 86] })] }),
-  C('canon', canon, [7.5, 19, -0.9, 1.2, -0.95, 1.25], 0.022, 60000, T, { decals: [rot('GVS 018', 9, 0.68, 1.3, 0.2, 1, g, { peso: 400 }), rot('9x19', 9, 0.3, 0.62, 0.22, 1, g, { peso: 400 })] }),
+  C('corredera', corredera, [-0.1, 18.75, -2.1, 1.2, -1.4, 1.4], 0.025, 190000, S, { decals: [rot('', (X(185) + X(289)) / 2, Y(193), 1.11, 0.92, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] }), fina('18C', 354, 437, 174, 219), fina('AUSTRIA', 505, 643, 183, 211), fina('9x19', 857, 932, 181, 215), rot('', 5.1, -0.35, 0.44, 0.36, 1, g, { svg: LOGO, vb: [0, 0, 104, 86] })] }),
+  C('canon', canon, [7.5, 19, -0.9, 1.2, -0.95, 1.25], 0.022, 60000, T, { decals: [rot('9x19', 9, 0.3, 0.62, 0.22, 1, g, { peso: 400 })] }),
   C('muelle', muelle, [9.6, 18.7, -1.85, -0.85, -0.5, 0.5], 0.022, 16000, 'acero_claro'), C('nucleo', nucleo, [0.8, 5.3, -1.85, -1.1, -0.85, 0.85], 0.03, 5000, N),
   C('gatillo', gatillo, [6.8, 8.25, -5.25, -2.7, -0.45, 0.45], 0.015, 22000, 'polimero_liso', { extra: [{ nodo: 'gatillo_seguro', pivote: [...EJE, 0], sdf: seguro, b: [-0.2, 0.75, -1.3, 0.6, -0.16, 0.16], cell: 0.012, tris: 12000, mat: 'polimero_liso' }] }),
   C('selector', ejeSel, [CX - 0.4, CX + 0.4, CY - 0.4, CY + 0.4, -1.3, -1.05], 0.02, 1500, T, { extra: [{ nodo: 'giro_izq', pivote: [CX, CY, 0], sdf: disco, b: [-0.75, 0.75, -0.75, 1.15, -1.85, -1.1], cell: 0.013, tris: 26000, mat: T }] }),
@@ -129,3 +127,7 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial'; // letra de palo seco tipo DIN, como la de la marca
+export const GRANO = { celda: 0.058, hueco: 0.4 };
+/** Tercera generación: corredera negra satinada, polímero mate y granulado de la época. */
+export const MATERIALES = { tenifer: [0x2b2b2d, 0.62, 0.46, 'metal', 0.3], polimero_negro: [0x252628, 0, 0.66, 'polimero', 0.26], polimero_rugoso: [0x232426, 0, 0.74, 'granulado', 1], grabado_fino: [0x5b5d61, 0.4, 0.5, null, 0, { tinta: 0.7 }] };

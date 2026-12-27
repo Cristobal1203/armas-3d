@@ -5,20 +5,20 @@ Los sonidos son recortes de grabaciones reales, filtrados y mezclados con `tools
 | Grabación | Autor | Licencia | Se usa en |
 | --- | --- | --- | --- |
 | [CZ Scorpion EVO 3 A1](https://commons.wikimedia.org/wiki/File:CZ_Scorpion_EVO_3_A1.ogv) (vídeo) | tvarmycz, Ministerio de Defensa y Ejército de la República Checa | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la Scorpion; cerrojo de la Scorpion y de la Kuna. Recortado, filtrado y mezclado |
-| [Glock 19X](https://freesound.org/people/areniporgen/sounds/828786/) | areniporgen | CC0 | Disparo de la 19X |
+| [Glock 19X](https://freesound.org/people/areniporgen/sounds/828786/) | areniporgen | CC0 | Disparo de la 19X (usado hasta diciembre de 2026; la grabación satura y ya no suena en el juego) |
 | [Glock 19 Handgun Pistol Slide Cocking Sounds](https://freesound.org/people/jackthemurray/sounds/393734/) | jackthemurray | CC0 | Corredera y retén |
 | [G17 Handling 08](https://freesound.org/people/qubodup/sounds/844191/) | qubodup, a partir de Stoniac | CC0 | Botón del cargador de la 19X, de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5 |
 | [S&W M&P9 M2.0 handling](https://freesound.org/people/AnthonyChan0/sounds/427505/) | AnthonyChan0 | CC0 | Cargador, gatillo, percusión en vacío |
 | [Bouncing Shell Casings](https://freesound.org/people/GryffDavid/sounds/318964/) | GryffDavid | CC0 | Caída de los casquillos |
-| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (refuerzo de la 19X), Carl Gustav M45 (Kuna de 9 mm, MP40 y refuerzo de la Scorpion), 1911 (Kuna .40 y Colt 1911), Ruger Mark III (Scorpion .22 LR), AR-15 (5,56 de la M4A1 y la SCAR), Savage 10 (.300 Blackout de la SCAR), Tikka .30-06 (6,5 Creedmoor y refuerzo del 7,62 de la SCAR), mezclas de la Staccato |
+| [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library) | Ben Jaszczak, Brian Nelson, Kevin Heras y Matthew Nanney | CC0 | Walther PPQ (disparo de la 19X, con dos Glock 17), Carl Gustav M45 (Kuna de 9 mm, MP40 y refuerzo de la Scorpion), 1911 (Kuna .40 y Colt 1911), Ruger Mark III (Scorpion .22 LR), AR-15 (5,56 de la M4A1 y la SCAR), Savage 10 (.300 Blackout de la SCAR), Tikka .30-06 (6,5 Creedmoor y refuerzo del 7,62 de la SCAR), mezclas de la Staccato |
 | [Five-seveN](https://freesound.org/people/vabadus/sounds/151073/) | vabadus | CC0 | Disparo de la Five-seveN, con la cola de la Walther PPQ |
 | [Disparo de .50 BMG](https://freesound.org/people/ajhartman42295/sounds/668071/) | ajhartman42295 | CC0 | Disparo de la M82 en .50 BMG y en .416 |
 | [Palanca de carga de una Barrett M82A1](https://freesound.org/people/qubodup/sounds/855599/) | qubodup | CC0 | Cerrojo de la M82 |
 | [Cartucho .50 entrando en un cargador](https://freesound.org/people/qubodup/sounds/855580/) | qubodup | CC0 | Carga de cartuchos de la M82 |
 | [Springfield Armoury 1911 Lightweight Operator handling](https://freesound.org/people/AnthonyChan0/sounds/487500/) | AnthonyChan0 | CC0 | Corredera, martillo, cargador y mandos de la Pit Viper, la Kimber, la Staccato y la Colt 1911; cierre, cargador y mandos de la Luger |
 | [1911 .45 Inserting Magazine Chambering Round](https://freesound.org/people/shelbyshark/sounds/508242/) | shelbyshark | CC0 | Cargador de la Pit Viper, la Kimber, la Luger y la Colt 1911 |
-| [Glock 17 9mm](https://freesound.org/people/gsparrysound/sounds/591428/) | gsparrysound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5. Recortado, filtrado y mezclado |
-| [Glock 17](https://freesound.org/people/gezortenplotz/sounds/34982/) | gezortenplotz | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5. Recortado, filtrado y mezclado |
+| [Glock 17 9mm](https://freesound.org/people/gsparrysound/sounds/591428/) | gsparrysound | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Disparo de la 19X, de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5. Recortado, filtrado y mezclado |
+| [Glock 17](https://freesound.org/people/gezortenplotz/sounds/34982/) | gezortenplotz | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Disparo de la 19X, de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5. Recortado, filtrado y mezclado |
 | [Glock 17, gatillo y manejo](https://freesound.org/people/Stoniac/sounds/842732/) | Stoniac | CC0 | Corredera y percusión en vacío de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5 |
 | [Recarga de una Glock 17](https://freesound.org/people/KNO_SFX/sounds/121765/) | KNO SFX | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Cargador de la 18C y de las 17 Gen6 y Gen5 y de la 22 Gen5. Recortado y filtrado |
 | [Cal .9 Gunshot](https://freesound.org/s/157970/) | KNO SFX | CC0 | Disparo de la Beretta 93R |

@@ -36,7 +36,7 @@ function armazon(x, y, z) {
   d = smax(d, -(hypot(y, z) - 0.545), 0.01); d = smax(d, -span(x, y, z, 9.6, 14.2, -1.55, 0, -0.66, 0.66, 0.1), 0.02);
   d = smax(d, -hueco(x, y, z), 0.02); d = smax(d, -span(x, y, z, 0.8, 3.7, -2.4, 0, -0.33, 0.33, 0.05), 0.02); d = smax(d, -span(x, y, z, 7.3, 9.1, -2.6, -1.62, -0.42, 0.42, 0.05), 0.02);
   d = smax(d, -max(hypot(x - X(200), y - Y(167)) - 0.43, 0.7 + z), 0.01);                                                            // asiento del botón
-  return hunde(d, max(abs(hypot(x - X(207), (y - Y(196)) * 0.75) - 0.3) - 0.012, 0.7 + z), 0.012, 0.004);                           // sello ovalado
+  return d;
 }
 // Guardamonte: en la real bascula hacia abajo para desmontarla
 const GD = px([[205, 212, 0.1], [207, 222.5, 0.3], [226, 226.5, 0.5], [256, 227.4, 0.5], [281, 220, 0.6], [296, 203, 0.6], [300.5, 186, 0.4], [308, 176.5, 0.4], [321, 170.9, 0.05], [205, 170.9, 0.05]]), HG = px([[214, 171, 0.05], [287, 171, 0.5], [292.5, 184, 0.6], [288.5, 202, 0.6], [273, 217.5, 0.6], [252, 222.3, 0.5], [226, 221, 0.5], [213, 211, 0.4]]);
@@ -61,7 +61,7 @@ function canon(x, y, z) {
   d = smax(d, -(r - 0.47 + (15.54 - x) * 1.1), 0.02); return smax(d, -max(r - 0.4 - 0.016 * clamp(cos(6 * (atan2(z, y) - x * 0.35)) * 2.5, -1, 1), 13 - x), 0.012);
 }
 const muelle = (x, y, z) => resorteX(x, y, z, 9.42, 14.55, 0.63, 0.045, 0.3);
-const nucleo = (x, y, z) => { let d = span(x, y, z, 7.4, 9.0, -2.5, -1.68, -0.38, 0.38, 0.08); return hunde(d, max(abs(y + 2.1) - 0.08, 0.25 - abs(z)), 0.06); };
+const nucleo = (x, y, z) => { let d = span(x, y, z, 7.4, 9.0, -1.75, -0.93, -0.38, 0.38, 0.08); return hunde(d, max(abs(y + 1.35) - 0.08, 0.25 - abs(z)), 0.06); };
 
 // ---- Mandos ----
 const TR = px([[227, 170, 0.04], [257, 170, 0.06], [251, 178, 0.4], [248.5, 190, 0.8], [254, 204, 0.8], [268.5, 216.5, 0.05], [266, 219, 0.05], [250, 211, 0.9], [240, 194, 0.8], [236, 180, 0.4]]);
@@ -82,14 +82,14 @@ const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, ma
 const tinta = (t, p, q, w, h, s = -1, o = {}) => rot(t, X(p), Y(q), w, h, s, 'grab_w', { peso: 500, ...o }), logo = (x, y, w, s, m) => rot('', x, y, w, w * 0.294, s, m, { svg: L0, vb: VB });
 const CAL = { '32acp': ['Cal. 7,65 mm', '7,65'], 380: ['Cal. 9 mm kurz', '9 mm k'], '22lr': ['Cal. .22 l.r.', '.22 l.r.'], '25acp': ['Cal. 6,35 mm', '6,35'] };
 export const PARTS = [
-  C('armazon', armazon, [-0.2, 14.4, -9.1, 0.6, -1.1, 1.1], 0.024, 130000, 'pavon_w', { decals: [tinta('123456 A', 224, 165.2, 1.35, 0.17, 1)] }),
+  C('armazon', armazon, [-0.2, 14.4, -9.1, 0.6, -1.1, 1.1], 0.024, 130000, 'pavon_w'),
   C('guardamonte', guarda, [6.6, 12.5, -4.8, -1.8, -0.5, 0.5], 0.02, 26000, 'pavon_w'),
   C('corredera', corredera, [2.5, 15.5, -1.6, 1.3, -1.15, 1.15], 0.021, 230000, 'pavon_w', { rugoso: (x, y) => 0.24 - y, matRugoso: 'pavon_wp',
     extra: [{ sdf: estriaLomo, b: [3.9, 14, 0.9, 1.3, -0.45, 0.45], cell: 0.02, tris: 14000, mat: 'pavon_wm' }],
     decals: [logo(X(318), Y(135.5), 1.75, -1, 'grab_w'), tinta('Made in W.Germany', 318, 148.5, 2.35, 0.23), tinta('Carl Walther Waffenfabrik Ulm/Do.', 240, 136.5, 4.15, 0.23), ...Object.entries(CAL).map(([c, [t]]) => tinta(`Modell PPK  ${t}`, 240, 148.5, 3.1, 0.23, -1, { cal: c })), rot('', X(135), Y(152), 0.2, 0.2, -1, 'rojo', { svg: '<circle cx="5" cy="5" r="5" fill="#fff"/>', vb: [0, 0, 10, 10] })] }),
   C('canon', canon, [7.3, 15.6, -0.8, 0.8, -0.8, 0.8], 0.02, 46000, 'acero_w', { decals: Object.entries(CAL).map(([c, [, t]]) => rot(t, 9, 0.3, 1.5, 0.26, 1, 'grab_w', { cal: c, peso: 600 })) }),
-  C('muelle', muelle, [9.3, 14.7, -0.75, 0.75, -0.75, 0.75], 0.022, 15000, 'acero_claro'), C('nucleo', nucleo, [7.3, 9.1, -2.6, -1.6, -0.45, 0.45], 0.03, 2500, 'polimero_negro'),
-  C('cachas', cachas, [0, 6.3, -9.2, -1.6, -1.4, 1.4], 0.023, 230000, 'baquelita_w', { alcance: 2.4, decals: [1, -1].map((s) => logo(...BA, 2.2, s, 'grabado')) }),
+  C('muelle', muelle, [9.3, 14.7, -0.75, 0.75, -0.75, 0.75], 0.022, 15000, 'acero_claro'), C('nucleo', nucleo, [7.3, 9.1, -1.85, -0.85, -0.45, 0.45], 0.03, 2500, 'polimero_negro'),
+  C('cachas', cachas, [0, 6.3, -9.2, -1.6, -1.4, 1.4], 0.023, 230000, 'baquelita_w', { alcance: 2.4, decals: [1, -1].map((s) => logo(...BA, 2.2, s, 'relieve_w')) }),
   C('tornillo', tornillo, [2, 3, -6.2, -5.2, -1.4, 1.4], 0.016, 6000, G),
   C('gatillo', gatillo, [7.7, 10, -4.3, -1.8, -0.35, 0.35], 0.016, 14000, G),
   C('selector', tamborS, [2.7, 3.7, -0.5, 0.45, -1.3, -0.7], 0.018, 2500, G, { extra: [{ nodo: 'giro_izq', pivote: [...DR, 0], sdf: aleta, b: [-0.6, 2.1, -0.6, 0.6, -1.5, -0.95], cell: 0.017, tris: 14000, mat: G }] }),
@@ -100,3 +100,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Rótulos finos en gris claro, como los de la foto, y emblema de las cachas en su mismo negro. */
+export const MATERIALES = { grab_w: [0xaeb0b2, 0.4, 0.42, null, 0, { tinta: 0.85 }], relieve_w: [0x2b2b2e, 0, 0.32, null, 0, { tinta: 0.9 }] };

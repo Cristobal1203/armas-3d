@@ -32,7 +32,7 @@ const riel = (x, y, z) => { let e = carril(x, y - 4.75, z, 23.6, 36.6, 24.6, 35.
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), M = 'madera_ak', G = 'acero_ak', L = 'acero_claro';
 const g = (t, x, y, w, h, s, o = {}) => rot(t, x, y, w, h, s, 'grab_w', { peso: 600, ...o });
 export const PARTS = [
-  C('cajon', A.cajon(false), [-0.1, 26.4, -3.95, 1.2, -1.75, 1.75], 0.038, 95000, G, { decals: [g('MINI DRACO', 22.6, -1.1, 3.4, 0.42, -1), g('CAL. 7.62x39', 22.6, -1.75, 3.1, 0.34, -1), g('CUGIR ROMANIA', 7.2, -1.1, 4.4, 0.36, -1), g('DR-0047-19', 7.2, -1.75, 2.9, 0.34, -1), g('S', 14.3, 0.02, 0.24, 0.3, 1), g('F', 13.3, -2.3, 0.24, 0.32, 1)] }),
+  C('cajon', A.cajon(false), [-0.1, 26.4, -3.95, 1.2, -1.75, 1.75], 0.038, 95000, G, { decals: [g('MINI DRACO', 22.6, -1.1, 3.4, 0.42, -1), g('CAL. 7.62x39', 22.6, -1.75, 3.1, 0.34, -1), g('CUGIR ROMANIA', 7.2, -1.1, 4.4, 0.36, -1), g('S', 14.3, 0.02, 0.24, 0.3, 1), g('F', 13.3, -2.3, 0.24, 0.32, 1)] }),
   C('tapa', A.tapa(true), [0.1, 24.7, 0, 3.6, -1.75, 1.75], 0.034, 90000, G), C('tope', A.tope, [-0.2, 1.4, 1, 2.2, -0.5, 0.5], 0.022, 5000, G),
   C('cerrojo', A.cerrojo(true), [12.4, 35.1, -0.9, 3.4, -1.4, 4], 0.034, 74000, 'acero_gris_ak', { extra: [A.CABEZA] }), C('muelle', A.muelle, [1, 15.8, 1.2, 2.6, -0.7, 0.7], 0.034, 18000, L), C('nucleo', A.nucleo, [2, 7.2, -2.9, -0.6, -1.2, 1.2], 0.06, 2500, 'polimero_negro'),
   C('canon', canon, [21.8, 41.9, -0.95, 0.95, -0.95, 0.95], 0.032, 34000, G), C('tubo', tubo, [30.2, 38.1, 1.4, 3.7, -1.1, 1.1], 0.032, 14000, G),
@@ -48,3 +48,5 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.62;
+export const FUENTE = 'Bahnschrift, Arial';
+export const MATERIALES = { grab_w: [0xa4a5a4, 0.3, 0.55, null, 0, { tinta: 0.85 }] };

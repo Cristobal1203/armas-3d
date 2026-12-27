@@ -32,7 +32,7 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 - 155 mm de largo, cañón fijo de 83 mm y 590 g
 - Las proporciones salen de una foto lateral escalada a los 155 mm. Las marcas, de tus fotos de la PP, su hermana mayor
 - No tiene palanca para dejar la corredera atrás: la real tampoco. Se queda atrás sola con el cargador vacío
-- El número de serie es inventado. El interior es macizo y simplificado
+- No lleva número de serie, para no inventar inscripciones. El interior es macizo y simplificado
 - Velocidades del .22 estimadas para un cañón tan corto
 - Sonidos: 9 mm corto, .22 y 7,65 de pistolas reales de esos calibres. El 6,35 no tiene grabación libre: se obtiene del 7,65 y del .22. Ver `CREDITOS.md`
 

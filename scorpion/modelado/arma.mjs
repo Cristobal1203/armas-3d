@@ -1,4 +1,5 @@
 // Aspecto exterior de la CZ Scorpion EVO 3. Volúmenes visuales: el interior es macizo y simplificado, sin mecanismo.
+import { EMBLEMA } from '../../shadow2/modelado/letras.mjs';
 import { abs, max, min, hypot, atan2, sin, cos, box, span, cylX, extrude, smin, smax, pz, discoZ, discoY, capsula, ranura, rect, hunde, alza, carril, tornillo, resorteX, rot, PI } from '../../tools/util.mjs';
 import { silenciador, linterna } from '../../kuna/modelado/arma.mjs';
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
@@ -80,10 +81,11 @@ const tope = (x, y, z) => { let d = extrude(PTO(x, y), z, 1.25, 0.25); d = min(d
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), P = 'polimero_negro', AN = 'aluminio_negro', A = 'acero_negro', LADOS = [1, -1];
 const plano = (x, r, y, z, w, h, mat) => ({ plano: { x, y, z, w, h, r }, mat });
-const CZ = '<circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="6"/><text x="50" y="67" text-anchor="middle" font-family="Arial" font-weight="800" font-size="46" fill="#fff">CZ</text>';
+/** Emblema redondo de CZ, el mismo trazo que en la Shadow 2. */
+const CZ = `<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="45" stroke-width="5"/>${EMBLEMA.map((l) => `<path stroke-width="6" d="M${l.map(([a, b]) => `${(50 + a * 45).toFixed(1)} ${(47 - b * 45).toFixed(1)}`).join('L')}"/>`).join('')}</g>`;
 const RAFAGA = (n) => Array.from({ length: n }, (_, i) => `<circle cx="${14 + i * 26}" cy="14" r="10" fill="#fff"/>`).join('');
 export const PARTS = [
-  C('cajon', cajon, [-0.1, 27.4, -6.95, 5.95, -2.35, 2.35], 0.052, 100000, P, { rugoso, decals: [rot('CZ SCORPION EVO 3 A1', 16.4, 1.82, 8.2, 0.62, -1, 'grabado', { peso: 800, svg: '<g transform="skewX(-14)"><text x="110" y="78" font-family="Arial" font-weight="800" font-size="88" textLength="1010" lengthAdjust="spacingAndGlyphs" fill="#fff">CZ SCORPION EVO 3 A1</text></g>', vb: [60, 0, 1080, 100] }), rot('9x19', 21.0, 0.62, 1.2, 0.32, 1, 'pintura', { cal: '9mm' }), rot('.22 LR', 21.0, 0.62, 1.4, 0.32, 1, 'pintura', { cal: '22lr' }), rot('A000319', 20.3, -1.9, 2.0, 0.34, 1), rot('MADE IN CZECH REPUBLIC', 8.6, 1.82, 4.6, 0.3, 1, 'grabado'),
+  C('cajon', cajon, [-0.1, 27.4, -6.95, 5.95, -2.35, 2.35], 0.052, 100000, P, { rugoso, decals: [rot('CZ SCORPION EVO 3 A1', 16.4, 1.82, 8.2, 0.62, -1, 'grabado', { peso: 800, svg: '<g transform="skewX(-14)"><text x="110" y="78" font-family="Arial" font-weight="800" font-size="88" textLength="1010" lengthAdjust="spacingAndGlyphs" fill="#fff">CZ SCORPION EVO 3 A1</text></g>', vb: [60, 0, 1080, 100] }), rot('9x19', 21.4, 0.62, 1.2, 0.32, 1, 'pintura', { cal: '9mm' }), rot('.22 LR', 21.45, 0.62, 1.4, 0.32, 1, 'pintura', { cal: '22lr' }), rot('MADE IN CZECH REPUBLIC', 8.6, 1.82, 4.6, 0.3, 1, 'grabado'),
     ...LADOS.flatMap((s) => [rot('', 11.4, -0.02, 0.3, 0.3, s, 'pintura', { svg: '<circle cx="15" cy="15" r="11" fill="none" stroke="#fff" stroke-width="5"/>', vb: [0, 0, 30, 30] }), rot('', 12.0, -0.02, 0.24, 0.24, s, 'pintura', { svg: RAFAGA(1), vb: [0, 0, 28, 28] }), rot('', 12.6, -0.02, 0.56, 0.2, s, 'rojo', { svg: RAFAGA(3), vb: [0, 0, 80, 28] }), rot('', 13.35, -0.02, 0.74, 0.2, s, 'rojo', { svg: RAFAGA(4), vb: [0, 0, 106, 28] })])] }),
   C('guardamanos', guardamanos, [25.5, 40.95, -3.4, 5.3, -2.3, 2.3], 0.05, 52000, P),
   C('riel', riel, [25.8, 40.7, -4.25, 1.85, -3.1, 3.1], 0.045, 60000, AN),
@@ -101,3 +103,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.6;
+export const FUENTE = 'Bahnschrift, Arial';
+export const GRANO = { celda: 0.05, hueco: 0.3 };
+export const MATERIALES = { polimero_rugoso: [0x212224, 0, 0.8, 'granulado', 1.1], grabado: [0x63666b, 0.2, 0.55, null, 0, { tinta: 0.85 }] };

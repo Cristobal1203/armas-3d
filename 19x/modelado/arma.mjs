@@ -326,12 +326,12 @@ const pin = (cx, cy, r, z1) => (x, y, z) => extrude(Math.hypot(x - cx, y - cy) -
 
 const dot = (x, y, z, r, nx) => ({ x, y, z, r, nx });
 export const PARTS = [
-  { id: 'armazon', sdf: frame, b: [-1.8, 17.5, -10.8, 0.3, -1.75, 1.75], cell: 0.046, tris: 100000, mat: 'polimero_coyote', grip: true,
+  { id: 'armazon', sdf: frame, b: [-1.8, 17.5, -10.8, 0.3, -1.75, 1.75], cell: 0.032, tris: 190000, mat: 'polimero_coyote', grip: true,
     extra: [{ sdf: pin(8.23, -1.07, 0.18, 1.262), b: [8, 8.46, -1.3, -0.84, -1.4, 1.4], cell: 0.022, tris: 1500, mat: 'polimero_negro' },
       { sdf: pin(2.05, -2.54, 0.13, 1.385), b: [1.85, 2.25, -2.74, -2.34, -1.5, 1.5], cell: 0.02, tris: 1200, mat: 'polimero_negro' }],
     decals: [{ m: 'grabado', s: -1, x: [0.84, 1.8], y: [-8.26, -7.3], uv: [0, 256, 256, 256] }, { m: 'grabado', s: 1, x: [0.95, 2.55], y: [-9.02, -8.48], uv: [0, 1280, 768, 256] }] },
-  { id: 'corredera', sdf: slide, b: [-0.3, 17.7, -1.0, 2.5, -1.5, 1.5], cell: 0.034, tris: 64000, mat: 'metal_coyote', decals: [{ m: 'grabado', s: -1, x: [5.2, 11.2], y: [0.78, 1.53], uv: [0, 0, 2048, 256] }] },
-  { id: 'canon', sdf: barrel, b: [7.6, 17.9, 0.2, 2.4, -1, 1], cell: 0.036, tris: 16000, mat: 'acero_negro' },
+  { id: 'corredera', sdf: slide, b: [-0.3, 17.7, -1.0, 2.5, -1.5, 1.5], cell: 0.021, tris: 190000, mat: 'metal_coyote', decals: [{ m: 'grabado', s: -1, x: [5.2, 11.2], y: [0.78, 1.53], uv: [0, 0, 2048, 256] }] },
+  { id: 'canon', sdf: barrel, b: [7.6, 17.9, 0.2, 2.4, -1, 1], cell: 0.026, tris: 24000, mat: 'acero_negro' },
   { id: 'muelle', sdf: spring, b: [6.3, 17.6, -0.8, 0.4, -0.6, 0.6], cell: 0.03, tris: 26000, mat: 'acero_claro' },
   { id: 'nucleo', sdf: core, b: [0.4, 6.1, -0.9, 0.3, -1, 1], cell: 0.03, tris: 8000, mat: 'polimero_negro' },
   { id: 'gatillo', sdf: trigger, b: [6.8, 9.05, -4.05, -0.8, -0.5, 0.5], cell: 0.013, tris: 30000, mat: 'polimero_negro', extra: [
@@ -361,6 +361,6 @@ export const PARTS = [
     { sdf: glass, b: [5.5, 5.8, 3, 4.9, -1.1, 1.1], cell: 0.025, tris: 1500, mat: 'vidrio' },
     { sdf: screw(1, 2.75, 2.66, 0.28, 1.1, 1.26), b: [2.4, 3.1, 2.3, 3.0, 1.0, 1.35], cell: 0.02, tris: 2000, mat: 'acero_claro' }],
     discs: [[5.585, 3.9, 0.035, 'reticula', -1]],
-    decals: [{ m: 'pintura', s: -1, x: [4.55, 6.25], y: [3.78, 4.35], uv: [0, 768, 768, 256] }, { m: 'pintura', s: 1, x: [4.55, 6.25], y: [3.78, 4.35], uv: [0, 768, 768, 256] }, { m: 'pintura', s: -1, x: [2.75, 4.2], y: [2.32, 2.56], uv: [0, 1024, 768, 128] }, { m: 'pintura', s: 1, x: [3.35, 5.75], y: [2.5, 2.9], uv: [0, 1024, 768, 128] }] },
+    decals: [{ m: 'pintura', s: -1, x: [4.55, 6.25], y: [3.78, 4.35], uv: [0, 768, 768, 256] }, { m: 'pintura', s: 1, x: [4.55, 6.25], y: [3.78, 4.35], uv: [0, 768, 768, 256] }, { m: 'pintura', s: -1, x: [2.75, 4.2], y: [2.32, 2.56], uv: [0, 1024, 768, 128] }, { m: 'pintura', s: 1, x: [3.35, 5.0], y: [2.5, 2.775], uv: [0, 1024, 768, 128] }] },
   { id: 'anilla', sdf: lanyard, b: [-1.4, -0.4, -11.4, -10.2, -0.5, 0.5], cell: 0.022, tris: 5000, mat: 'polimero_negro' },
 ];

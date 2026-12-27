@@ -2,6 +2,8 @@
 import { abs, max, min, hypot, atan2, sin, cos, box, span, cylX, extrude, smin, smax, pz, discoZ, discoY, capsula, ranura, rect, hunde, alza, carril, tornillo, resorteX, rot } from '../../tools/util.mjs';
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { CARGADORES } from '../datos/arma.js';
+/** Nombre en letra ancha de contorno, como en el cajón real. */
+const KU = { svg: '<text x="4" y="84" font-family="Arial" font-weight="800" font-size="104" letter-spacing="14" fill="none" stroke="#fff" stroke-width="5">KUNA</text>', vb: [0, 0, 400, 100] };
 
 // ---- Cajón superior ----
 const PC = pz([[1.1, -1.85], [5, -1.85], [5.7, -0.92], [12.4, -0.92], [13.2, -1.85], [24.4, -1.85], [24.7, -1.72], [33.75, -1.72], [34.1, -1.1], [34.1, 1.0], [32.2, 4.0], [1.35, 4.0], [1.1, 3.6]], 0.05);
@@ -129,12 +131,12 @@ const plano = (x, r0, y0, z0, w, h, mat, o = {}) => ({ plano: { x, y: y0, z: z0,
 const CANON = '<path d="M14 30 78 74M86 30 22 74" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M8 24l12 14M92 24 80 38" stroke="#fff" stroke-width="6"/><circle cx="50" cy="52" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M30 14h40l-6 12H36z" fill="#fff"/>';
 const BALA = '<rect x="3" y="16" width="94" height="38" rx="9" fill="none" stroke="#fff" stroke-width="6"/>';
 export const PARTS = [
-  C('cajon', cajon, [1, 34.3, -1.95, 4.95, -2.1, 2.1], 0.052, 105000, AN, { decals: [rot('KUNA', 5.2, 2.92, 2.7, 0.58, 1, 'grabado', { peso: 900 }), rot('KUNA', 5.2, 2.92, 2.7, 0.58, -1, 'grabado', { peso: 900 }), rot('KN-000019', 16.9, -1.3, 1.9, 0.27), rot('SPRINGFIELD ARMORY  GENESEO, IL', 22.0, -1.42, 4.6, 0.2), rot('HS PRODUKT  MADE IN CROATIA', 22.1, -1.42, 4.6, 0.2, -1), rot('', 19.6, 1.05, 1.5, 1.2, -1, 'grabado', { svg: CANON, vb: [0, 6, 100, 76] })] }),
+  C('cajon', cajon, [1, 34.3, -1.95, 4.95, -2.1, 2.1], 0.052, 105000, AN, { decals: [rot('', 5.2, 2.92, 2.3, 0.575, 1, 'grabado', KU), rot('', 5.2, 2.92, 2.3, 0.575, -1, 'grabado', KU), rot('SPRINGFIELD ARMORY', 17.0, -1.0, 2.7, 0.2, 1, 'grabado'), rot('GENESEO, IL', 17.0, -1.3, 1.45, 0.17, 1, 'grabado'), rot('HS PRODUKT  MADE IN CROATIA', 18.6, -1.0, 4.0, 0.2, -1, 'grabado'), rot('', 19.6, 1.05, 1.5, 1.2, -1, 'grabado', { svg: CANON, vb: [0, 6, 100, 76] })] }),
   C('armazon', armazon, [1, 24.9, -8.3, -0.8, -2.1, 2.1], 0.05, 62000, P, { rugoso: rugosoArmazon, decals: [1, -1].flatMap((s) => [rot('', 9.35, -1.62, 0.62, 0.3, s, 'rojo', { svg: `${BALA}<path d="M16 25h32a22 12 0 0 1 0 20H16z" fill="#fff"/><path d="M62 28 84 44M84 28 62 44" stroke="#fff" stroke-width="7"/>`, vb: [0, 12, 100, 46] }), rot('', 9.55, -2.3, 0.62, 0.3, s, 'pintura', { svg: `${BALA}<path d="M20 25h34a22 12 0 0 1 0 20H20z" fill="#fff"/>`, vb: [0, 12, 100, 46] }), rot('', 9.2, -2.98, 0.86, 0.3, s, 'rojo', { svg: '<rect x="3" y="16" width="134" height="38" rx="9" fill="none" stroke="#fff" stroke-width="6"/><path d="M14 27h18a14 9 0 0 1 0 16H14zM54 27h18a14 9 0 0 1 0 16H54zM94 27h18a14 9 0 0 1 0 16H94z" fill="#fff"/>', vb: [0, 12, 140, 46] })]) }),
   C('empunadura', empunadura, [1.2, 8.4, -15.3, -2.9, -1.9, 1.9], 0.045, 26000, P, { rugoso: rugosoGrip, decals: [1, -1].map((s) => rot('KUNA', 4.6, -14.5, 1.1, 0.22, s, 'grabado', { peso: 900 })) }),
   C('canon', canon, [14, 36, -1.1, 1.1, -1.1, 1.1], 0.038, 14000, A, { decals: [rot('9x19', 26, 0.45, 1.3, 0.34, 1, 'pintura', { cal: '9mm' }), rot('40 S&amp;W', 26, 0.45, 1.5, 0.34, 1, 'pintura', { cal: '40sw' })] }),
   C('freno', freno, [35.1, 39.9, -1.1, 1.1, -1.1, 1.1], 0.026, 14000, A),
-  C('cerrojo', cerrojo, [6.4, 20.9, -0.9, 1.75, -1.55, 1.55], 0.036, 16000, 'acero_claro', { decals: [rot('9x19', 16.7, 1.05, 1.1, 0.3, 1, 'grabado', { cal: '9mm' }), rot('.40', 16.7, 1.05, 0.8, 0.3, 1, 'grabado', { cal: '40sw' }), rot('KN-000019', 18.4, 1.05, 1.4, 0.22, 1, 'grabado')] }),
+  C('cerrojo', cerrojo, [6.4, 20.9, -0.9, 1.75, -1.55, 1.55], 0.036, 16000, 'acero_claro', { decals: [rot('9x19', 16.7, 1.05, 1.1, 0.3, 1, 'grabado', { cal: '9mm' }), rot('.40', 16.7, 1.05, 0.8, 0.3, 1, 'grabado', { cal: '40sw' })] }),
   C('muelle', muelle, [1.9, 14.2, 1.5, 2.55, -0.55, 0.55], 0.026, 16000, 'acero_claro'),
   C('nucleo', nucleo, [5.7, 13.8, -3.5, -1.2, -1.3, 1.3], 0.05, 4000, P),
   C('tirador', tirador, [21.4, 28.8, 2.2, 3.3, -2.75, 2.35], 0.034, 14000, A),
@@ -158,3 +160,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.6;
+export const FUENTE = 'Bahnschrift, Arial';
+export const GRANO = { celda: 0.052, hueco: 0.3 };
+export const MATERIALES = { polimero_rugoso: [0x212224, 0, 0.8, 'granulado', 1.2], grabado: [0x686b70, 0.3, 0.52, null, 0, { tinta: 0.85 }] };

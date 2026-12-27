@@ -42,7 +42,7 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 
 - 833 mm con la culata abierta y 630 mm plegada; cañón de 251 mm; unos 4 kg
 - Las proporciones salen de un dibujo lateral escalado a los 630 mm
-- No lleva emblemas de la época. Los números grabados son decorativos
+- No lleva emblemas de la época. No lleva número de serie
 - No encontré grabaciones libres de una MP40: dispara con un Carl Gustav M45, otro subfusil de 9 mm a cerrojo abierto. Ver `CREDITOS.md`
 
 ## Fuentes

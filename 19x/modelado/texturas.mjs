@@ -97,7 +97,7 @@ export async function makeTextures(grupo) {
   }
   // Atlas de marcas exteriores (blanco; el color lo pone el material)
   if (grupo !== 'marcas') return T;
-  const capas = [], F = 'font-family="Arial, Helvetica, sans-serif" fill="#fff"';
+  const capas = [], F = 'font-family="Bahnschrift, Arial, sans-serif" fill="#fff"';
   // Cada texto se rasteriza, se recorta y se ajusta a su caja exacta: el resultado no depende de la fuente instalada
   const texto = async (x, y, w, h, txt, extra = 'font-weight="400"') => {
     const r = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="420"><text x="40" y="300" font-size="260" ${F} ${extra}>${txt}</text></svg>`)).png().toBuffer();

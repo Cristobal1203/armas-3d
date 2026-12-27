@@ -153,7 +153,7 @@ const uso = (m) => (/dlc/.test(m) ? 0.4 : undefined);
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, desgaste: uso(mat), ...o, ...(o.extra && { extra: o.extra.map((e) => (e.plano ? e : { desgaste: uso(e.mat), ...e })) }) }), T = 'metal_p', B = 'dlc', F = 'bast_p', N = 'mando_p', A = 'mag_p';
 const plano = (x, y, w, h, mat, r = 0.2, o = {}) => ({ mat, plano: { x, y, z: 0, w, h, r, ...o } }), G = 'grabado', DX = 1.3, luz = DE_STACCATO.find((p) => p.id === 'linterna');
 export const PARTS = [
-  C('armazon', armazon, [0.3, 19.05, -3, -1.25, -1.25, 1.25], 0.0265, 90000, T, { alcance: 3.2, decals: [rot('SIG SAUER INC.', X(677), Y(171.5), 1.75, 0.17, 1, G, { peso: 500 }), rot('NEWINGTON, NH-USA', X(691), Y(180.5), 2.4, 0.19, 1, G, { peso: 500 }), rot('77A000026', X(906), Y(176), 1.95, 0.25, 1, G, { peso: 500 })] }),
+  C('armazon', armazon, [0.3, 19.05, -3, -1.25, -1.25, 1.25], 0.0265, 90000, T, { alcance: 3.2, decals: [rot('SIG SAUER INC.', X(677), Y(171.5), 1.75, 0.17, 1, G, { peso: 500 }), rot('NEWINGTON, NH-USA', X(691), Y(180.5), 2.4, 0.19, 1, G, { peso: 500 })] }),
   C('empunadura', modulo, [-2.3, 11.2, -11.7, -1.7, -1.5, 1.5], 0.0265, 130000, F),
   C('cachas', cachas, [-1.9, 5.2, -11.6, -1.75, -1.65, 1.65], 0.0235, 260000, 'cacha_p'),
   C('brocal', brocal, [-2.6, 4.7, -12.9, -11.45, -2.15, 2.15], 0.0255, 60000, A),
@@ -174,3 +174,5 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+export const MATERIALES = { grabado: [0x8d9096, 0.4, 0.5, null, 0, { tinta: 0.82 }] };

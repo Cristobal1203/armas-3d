@@ -144,6 +144,8 @@ Hasta 4000 puntos por colocar las piezas, 4000 por precisión y 2000 por tiempo;
 
 Los modelos se generan por código. `npm run recursos` lo rehace todo; `npm run recursos:19x`, `recursos:kuna`, `recursos:tx22`, `recursos:mc9`, `recursos:shadow2`, `recursos:scorpion`, `recursos:fiveseven`, `recursos:m82`, `recursos:pitviper`, `recursos:glock18`, `recursos:glock17g6`, `recursos:glock19g6`, `recursos:glock17g5`, `recursos:glock22`, `recursos:glock20`, `recursos:tti34`, `recursos:ppsh41`, `recursos:kimber`, `recursos:luger`, `recursos:staccato`, `recursos:fnx45`, `recursos:p211`, `recursos:m4a1`, `recursos:scar`, `recursos:beretta93r`, `recursos:colt1911`, `recursos:deagle`, `recursos:mp40`, `recursos:ppk`, `recursos:ak47`, `recursos:draco`, solo una.
 
+Cada `modelado/arma.mjs` puede exportar lo que da a su modelo un aspecto propio: `FUENTE` (letra de sus grabados), `GRANO` (granulado de la empuñadura: tamaño de grano y hondura) y `MATERIALES` (color, metal, rugosidad y textura, solo para esa arma). Los rótulos se ven hundidos salvo los pintados. No se inventan números de serie ni marcas: solo va lo que se ve en una foto o está documentado.
+
 ## Rendimiento
 
 En Ajustes puedes quitar «Escenario en exhibición» y volver al fondo liso. Si va lento, la aplicación baja sola la resolución y, si no basta, la calidad. Con el arma quieta deja de redibujar. También puedes elegirla en Ajustes. Necesita un navegador con WebGL 2.

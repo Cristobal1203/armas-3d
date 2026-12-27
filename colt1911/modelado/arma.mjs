@@ -91,11 +91,13 @@ const pasadores = (x, y, z) => min(discoZ(x, y, z, X(24), Y(341), 0.12, -0.93, 0
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), G = 'mando_c';
 const punto = (x, y, z, s) => ({ plano: { x, y, z, w: s, h: s, r: 1 }, mat: 'punto_blanco' });
 const tinta = (t, p, q, w, h, s = 1, o = {}) => rot(t, X(p), Y(q), w, h, s, 'grab_c', { peso: 600, ...o });
+/** Rótulo de la corredera: letras estrechas de contorno, con el «TM» arriba. */
+const ROTULO = '<text x="14" y="88" font-family="Bahnschrift, Arial" font-weight="400" font-stretch="semi-condensed" font-size="108" letter-spacing="34" fill="none" stroke="#fff" stroke-width="4.5">COLT M1991A1</text><text x="1000" y="42" font-family="Bahnschrift, Arial" font-size="44" fill="#fff">TM</text>';
 const interior = LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 export const PARTS = [
-  C('armazon', armazon, [-1.4, 15.3, -12.5, -1.5, -1.1, 1.1], 0.028, 130000, 'inox_a', { decals: [tinta("COLT'S PT.F.A. MFG. CO. HARTFORD, CONN. U.S.A.", 131, 154.3, 4.9, 0.15), tinta('GV000019', 182, 164, 1.75, 0.24)] }),
+  C('armazon', armazon, [-1.4, 15.3, -12.5, -1.5, -1.1, 1.1], 0.028, 130000, 'inox_a', { decals: [tinta("COLT'S PT.F.A. MFG. CO. HARTFORD, CONN. U.S.A.", 131, 154.3, 4.9, 0.15)] }),
   C('dorso', dorso, [-2.3, 0.7, -12, -6.4, -1, 1], 0.024, 26000, 'inox_m'), C('cola', cola, [-2.3, 1.6, -6.9, -2, -1.1, 1.1], 0.026, 22000, 'inox_m'),
-  C('corredera', corredera, [-0.2, 19.5, -2.6, 1.3, -1.25, 1.25], 0.023, 210000, 'inox_c', { rugoso: (x, y, z) => (y > 0.32 || abs(z) < 1.08 ? -1 : 1), matRugoso: 'inox_m', decals: [tinta('COLT GOVERNMENT MODEL', 224, 136, 3.95, 0.21), rot('COLT M1991A1', 9.5, -0.32, 5.7, 0.5, -1, 'grab_c', { peso: 400 })] }),
+  C('corredera', corredera, [-0.2, 19.5, -2.6, 1.3, -1.25, 1.25], 0.023, 210000, 'inox_c', { rugoso: (x, y, z) => (y > 0.32 || abs(z) < 1.08 ? -1 : 1), matRugoso: 'inox_m', decals: [tinta('COLT GOVERNMENT MODEL', 224, 136, 3.95, 0.21), rot('', 9.5, -0.32, 5.5, 0.5, -1, 'grab_c', { svg: ROTULO, vb: [0, 0, 1100, 100] })] }),
   C('casquillo', casquillo, [17.5, 19.7, -2.4, 1.1, -1.1, 1.1], 0.02, 16000, 'inox_m'), C('tapon', tapon, [16.3, 19.5, -2.3, -0.9, -0.7, 0.7], 0.02, 9000, 'inox_m'),
   C('canon', canon, [6.6, 19.8, -1.35, 0.95, -0.95, 0.95], 0.022, 46000, 'inox_p', { decals: [rot('COLT .45 AUTO', 8.55, 0, 1.75, 0.22, 1, 'grab_c', { cara: 'arriba', peso: 600 })] }),
   C('muelle', muelle, [9, 18.95, -2.3, -0.9, -0.7, 0.7], 0.022, 15000, 'acero_claro'), C('nucleo', nucleo, [7.1, 8.9, -2.4, -1.35, -0.8, 0.8], 0.035, 2500, 'polimero_negro'),
@@ -110,3 +112,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Grabado hundido del tono del acero, emblema de las cachas de goma en el mismo negro y goma mate. */
+export const MATERIALES = { grab_c: [0x39393b, 0.7, 0.42, null, 0, { tinta: 0.85 }], grabado: [0x202123, 0, 0.6, null, 0, { tinta: 0.8 }], goma: [0x1c1d1e, 0, 0.8, 'polimero', 0.4] };

@@ -5,6 +5,7 @@ import { exterior } from '../../src/data/curvo.js';
 import { CARGADORES, INCL, ORIGEN } from '../datos/arma.js';
 const CI = cos(INCL), SI = sin(INCL), Z57 = exterior('57') + 0.05;
 /** Ejes del cargador: `u` hacia delante, `s` hacia abajo. */
+import LOGO_FN from '../../src/escenarios/logos/fn.js';
 const enMag = (x, y) => { const a = x - ORIGEN[0], b = y - ORIGEN[1]; return [a * CI - b * SI, -a * SI - b * CI]; };
 
 // ---- Corredera ----
@@ -40,8 +41,6 @@ function grip(x, y, z) {
 }
 /** Puntos en relieve a los lados de las estrías. */
 const puntos = (x, y, z, x0) => { const m = (y + 6) / 0.236, j = Math.round(m), b = (y + 6 - j * 0.236), u = x - x0 - (y + 6) * 0.235, i = Math.round((u - (j & 1) * 0.12) / 0.26), a = u - (j & 1) * 0.12 - i * 0.26; return y > -6.5 || y < -11.1 || abs(i) > 1 ? 9 : hypot(a, b) - 0.062; };
-/** Granulado irregular de las zonas de agarre. */
-const grano = (x, y) => sin(x * 27 + 2.2 * sin(y * 17)) * sin(y * 25 + 2.0 * sin(x * 15));
 function armazon(x, y, z) {
   const az = abs(z); let g = extrude(GD(x, y), z, 0.62, 0.16); if (x > 12) for (let i = 0; i < 9; i++) g = hunde(g, max(abs(y + 3.95 + i * 0.22) - 0.055, HG(x, y) < 0.2 ? 1 : -1), 0.07, 0.015);
   let d = smin(extrude(PU(x, y), z, 1.44, 0.1), g, 0.22); d = smin(d, grip(x, y, z), 0.12); d = smax(d, -max(HG(x, y), -9), 0.07);
@@ -49,7 +48,7 @@ function armazon(x, y, z) {
   let r = span(x, y, z, 13.9, 19.32, -3.3, -2.1, -1.06, 1.06, 0.06); for (const c of [14.43, 15.41, 16.39, 17.37, 18.35]) r = smax(r, -max(abs(x - c) - 0.17, y + 3.02), 0.02); r = smax(r, (az + abs(y + 2.95) * 0.9 - 1.27) * 0.74, 0.02); d = smin(d, r, 0.05);
   d = hunde(d, max(abs(max(rect(x, y, 4.4, 8.4, -2.24, -1.0, 0.15), -(x - 4.55 - (y + 2) * 0.25))) - 0.022, 1.2 - az), 0.05, 0.015); d = alza(d, max(pz1(x, y), 1.2 - az), 0.11, 0.03); if (z > 0) d = hunde(d, max(rect(x, y, 5.38, 5.85, -2.74, -2.6, 0.04), 1), 0.3);
   d = hunde(d, max(rect(x, y, 14.85, 18.1, -2.76, -2.3, 0.04), 0.9 - z), 0.05, 0.015);                  // hueco de la chapa del número
-  d = hunde(d, max(PUNTA_A(x, y), 1.1 - az), 0.05, 0.02); d = hunde(d, max(PUNTA_B(x, y), 1.1 - az), 0.05, 0.02); if (az > 1) { const q = min(PUNTA_A(x, y), max(PUNTA_B(x, y), -LOGO(x, y) - 0.05)); if (q < -0.05) d -= 0.034 * min(1, (-q - 0.05) * 12) * grano(x, y); } d = alza(d, max(abs(LOGO(x, y)) - 0.035, 1.1 - az), 0.05, 0.015);
+  d = hunde(d, max(PUNTA_A(x, y), 1.1 - az), 0.05, 0.02); d = hunde(d, max(PUNTA_B(x, y), 1.1 - az), 0.05, 0.02); if (az > 1) { const q = min(PUNTA_A(x, y), max(PUNTA_B(x, y), -LOGO(x, y) - 0.05)); if (q < -0.05) d -= 0.012 * min(1, (-q - 0.05) * 12); } d = alza(d, max(abs(LOGO(x, y)) - 0.035, 1.1 - az), 0.05, 0.015);
   d = alza(d, max(puntos(x, y, z, 6.35), 0.9 - az, az - 1.55), 0.05, 0.02);
   d = smin(d, extrude(capsula(x, y, 3.3, -5.2, 6.6, -4.75, 0.12, 0.3), az - 1.36, 0.1, 0.05), 0.22);       // reposadedos
   const [u, s] = enMag(x, y); d = smax(d, -max(rect(u, z, -2.42, 2.42, -Z57, Z57, 0.2), 0.4 - s), 0.03); d = smax(d, -span(x, y, z, 1.0, 13.3, -2.95, 0, -1.02, 1.02, 0.12), 0.03); d = smax(d, -span(x, y, z, 12.9, 20.0, -1.75, 0, -0.62, 0.62, 0.2), 0.03);
@@ -98,12 +97,12 @@ const LX = -4.72; function linterna(x, y, z) {
 function silenciador(x, y, z) { const r = hypot(y, z), a = atan2(z, y); let d = cylX(x, y, z, 21, 36.5, 0, 0, 1.6, 0.12); d = smin(d, cylX(x, y, z, 20.75, 21.3, 0, 0, 0.75, 0.05), 0.1); for (const c of [22.2, 35.4]) d = hunde(d, abs(x - c) - 0.05, 0.06, 0.02); if (x > 22.6 && x < 25) d = hunde(d, max(abs(((((a * 20) / (2 * PI)) % 1) + 1) % 1 - 0.5) - 0.2, 1.4 - r), 0.06, 0.02); for (let i = 0; i < 6; i++) { const q = (i * PI) / 3; d = smax(d, -max(hypot(y - cos(q) * 1.05, z - sin(q) * 1.05) - 0.16, 36.2 - x), 0.02); } return smax(d, -max(r - 0.36, -9), 0.04); }
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), CM = 'coyote_metal', CP = 'coyote', A = 'acero_negro', P = 'polimero_negro', cv = 'tinta_oscura';
-const FNS = '<ellipse cx="60" cy="45" rx="54" ry="40" fill="none" stroke="#fff" stroke-width="6"/><path d="M30 68V24h24M30 45h18M58 68V24l28 44V24" fill="none" stroke="#fff" stroke-width="8"/>';
+const EST = 1.36, FNO = { svg: `<g transform="scale(${EST} 1) translate(-459.5 -1.5)">${LOGO_FN.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`, vb: [0, 0, 138.5 * EST, 138.5] };
 export const PARTS = [
-  C('armazon', armazon, [-0.1, 20.7, -12.7, -1.05, -1.75, 1.75], 0.042, 190000, CP, { rugoso: rugosoArmazon, matRugoso: 'coyote_rugoso', decals: [1, -1].map((s) => rot('', 3.86, -7.95, 1.12, 0.84, s, cv, { svg: FNS, vb: [0, 0, 120, 90] })) }),
+  C('armazon', armazon, [-0.1, 20.7, -12.7, -1.05, -1.75, 1.75], 0.042, 190000, CP, { rugoso: rugosoArmazon, matRugoso: 'coyote_rugoso', decals: [1, -1].map((s) => rot('', 3.86, -7.95, 1.1, 0.82, s, cv, FNO)) }),
   C('lomo', lomo, [-0.1, 3.6, -12.7, -2.35, -1.75, 1.75], 0.042, 26000, CP),
   C('corredera', corredera, [0.1, 20.9, -1.15, 1.15, -1.45, 1.45], 0.034, 90000, CM, { decals: [rot('Five-seveN', 9.35, -0.76, 2.9, 0.42, 1, cv, { peso: 600 }), rot('Mk3', 11.2, -0.66, 0.5, 0.2, 1, cv, { peso: 600 }), rot('cal. 5.7x28', 12.95, -0.76, 2.2, 0.36, 1, cv, { peso: 600 }), rot('FN HERSTAL BELGIUM', 11.25, -0.74, 5.0, 0.32, -1, cv, { peso: 500 })] }),
-  C('canon', canon, [8.8, 21.1, -1.15, 0.85, -0.85, 0.85], 0.03, 16000, A, { decals: [rot('5.7x28', 9.95, 0.2, 1.35, 0.3, 1, 'pintura'), rot('FN', 11.6, 0.38, 0.5, 0.28, 1, 'pintura', { peso: 900 })] }),
+  C('canon', canon, [8.8, 21.1, -1.15, 0.85, -0.85, 0.85], 0.03, 16000, A, { decals: [rot('5.7x28', 9.95, 0.2, 1.35, 0.3, 1, 'pintura'), rot('', 11.6, 0.36, 0.44, 0.324, 1, 'pintura', FNO)] }),
   C('protector', protector, [20.6, 21.9, -0.8, 0.8, -0.8, 0.8], 0.022, 7000, A),
   C('muelle', muelle, [12.8, 20.1, -1.5, -0.4, -0.55, 0.55], 0.024, 14000, 'acero_claro'),
   C('nucleo', nucleo, [1, 3, -3, -1.1, -1.05, 1.05], 0.04, 3000, P),
@@ -113,10 +112,14 @@ export const PARTS = [
   C('mira_delantera', miraDel, [18.6, 20.1, 0.9, 2.05, -0.5, 0.5], 0.018, 5000, A, { extra: [{ mat: 'punto_blanco', plano: { x: 18.86, y: 1.62, z: 0, w: 0.2, h: 0.2, r: 1 } }] }),
   C('mira_trasera', miraTra, [0.8, 3.2, 0.9, 2.1, -1.15, 1.3], 0.02, 9000, A, { extra: [-0.55, 0.55].map((z) => ({ mat: 'punto_blanco', plano: { x: 0.93, y: 1.66, z, w: 0.2, h: 0.2, r: 1 } })) }),
   C('placa', placa, [3.2, 8.35, 0.6, 1.3, -1.05, 1.05], 0.025, 5000, A),
-  C('visor', visor, [3.45, 8.15, 0.9, 3.85, -1.5, 1.5], 0.026, 38000, CM, { extra: [{ nodo: 'brillo_mas', pivote: [6.92, 2.05, 1.42], sdf: goma(1), b: [-0.8, 0.8, -0.9, 0.95, -0.2, 0.25], cell: 0.018, tris: 5000, mat: 'goma' }, { nodo: 'brillo_menos', pivote: [6.92, 2.05, -1.42], sdf: goma(-1), b: [-0.8, 0.8, -0.9, 0.95, -0.25, 0.2], cell: 0.018, tris: 5000, mat: 'goma' }, plano(7.0, 0, 2.45, 0, 1.96, 1.8, 'vidrio', { r: 0.6 }), plano(6.95, 0, 2.5, 0, 0.05, 0.05, 'reticula', { r: 1 })], decals: [rot('RMR', 5.65, 1.33, 0.62, 0.3, 1, 'pintura', { peso: 800 }), rot('TRIJICON', 4.95, 1.33, 1.6, 0.24, -1, 'pintura', { peso: 700 })] }),
-  C('pasadores', pasadores, [0.3, 13.4, -3, -1.4, -1.55, 1.55], 0.03, 5000, A), C('chapa', chapa, [14.7, 18.2, -2.9, -2.2, 0.85, 1.2], 0.025, 1200, 'acero_claro', { decals: [rot('386 000019', 16.48, -2.53, 2.5, 0.26, 1, cv, { peso: 600 })] }),
+  C('visor', visor, [3.45, 8.15, 0.9, 3.85, -1.5, 1.5], 0.026, 38000, CM, { extra: [{ nodo: 'brillo_mas', pivote: [6.92, 2.05, 1.42], sdf: goma(1), b: [-0.8, 0.8, -0.9, 0.95, -0.2, 0.25], cell: 0.018, tris: 5000, mat: 'goma' }, { nodo: 'brillo_menos', pivote: [6.92, 2.05, -1.42], sdf: goma(-1), b: [-0.8, 0.8, -0.9, 0.95, -0.25, 0.2], cell: 0.018, tris: 5000, mat: 'goma' }, plano(7.0, 0, 2.45, 0, 1.96, 1.8, 'vidrio', { r: 0.6 }), plano(6.95, 0, 2.5, 0, 0.05, 0.05, 'reticula', { r: 1 })], decals: [rot('RMR', 5.65, 1.33, 0.62, 0.3, 1, 'pintura', { peso: 800 })] }),
+  C('pasadores', pasadores, [0.3, 13.4, -3, -1.4, -1.55, 1.55], 0.03, 5000, A), C('chapa', chapa, [14.7, 18.2, -2.9, -2.2, 0.85, 1.2], 0.025, 1200, 'acero_claro'),
   C('linterna', linterna, [13.9, 20.1, -6.2, -3.25, -1.5, 1.5], 0.036, 26000, 'aluminio_negro', { extra: [plano(19.72, 1, LX, 0, 2.26, 2.26, 'lente', { r: 1 }), plano(19.6, 1, LX, 0, 0.6, 0.6, 'led', { r: 1 })].map((q) => ({ ...q, plano: { ...q.plano, al: 1 } })), decals: [rot('TLR-7 A', 16.5, LX, 1.7, 0.36, 1, 'pintura'), rot('STREAMLIGHT', 16.5, LX, 1.9, 0.24, -1, 'pintura')] }),
   C('silenciador', silenciador, [20.6, 36.7, -1.75, 1.75, -1.75, 1.75], 0.045, 34000, A, { decals: [rot('5.7x28', 29.5, 0.2, 2, 0.44, 1, 'grabado')] }),
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+export const GRANO = { celda: 0.1, hueco: 0.35 };
+/** Polímero arena con granulado moldeado y rótulos hundidos en tono tierra. */
+export const MATERIALES = { coyote_rugoso: [0x957651, 0, 0.78, 'granulado', 1.35], tinta_oscura: [0x5b4630, 0, 0.66, null, 0, { tinta: 0.85 }] };

@@ -132,7 +132,7 @@ const pasadores = (x, y, z) => { const w = abs(z), c = [X(664), Y(278)]; let d =
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), T = 'negro_k', B = 'bronce_k';
 const KIMBER = '<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="6.5" d="M52 20C44 40 36 62 24 88"/><path stroke-width="4.6" d="M96 22C76 28 56 44 42 58C52 60 58 74 70 82C78 86 86 80 92 72"/><path stroke-width="4.6" d="M100 52C94 64 88 78 94 82C100 84 108 70 114 56C110 68 106 76 104 84C110 70 120 56 126 56C130 57 124 72 122 84C128 70 138 56 144 56C149 58 141 74 143 81C146 86 154 78 158 70"/><path stroke-width="4" d="M182 10C172 34 162 60 158 80C164 88 180 82 182 68C183 58 170 58 162 70"/><path stroke-width="4.6" d="M182 78C196 76 208 64 204 56C196 52 184 66 188 78C194 88 208 80 216 68C220 62 222 58 224 54C224 62 230 60 236 58C230 68 226 78 230 82C234 86 242 78 246 72"/><path stroke-width="3.6" d="M4 74C10 50 40 14 98 10C120 10 118 22 104 26M34 96C70 112 150 116 196 96C214 86 208 30 182 10"/></g>';
 export const PARTS = [
-  C('armazon', armazon, [-0.2, 17.3, -4.4, -1.25, -1.25, 1.25], 0.028, 95000, T, { alcance: 3.2, decals: [rot('2K11', X(562), Y(209), 0.76, 0.27, 1, 'grabado', { peso: 400 }), rot('S2K000019', X(585), Y(246), 1.85, 0.25, 1, 'grabado', { peso: 400 }), ...['KIMBER', 'TROY AL', 'USA'].map((t, i) => rot(t, X(748) - i * 0.42, 0, [1.2, 1.25, 0.55][i], 0.24, 1, 'grabado', { cara: 'abajo', giro: PI / 2, peso: 400 }))] }),
+  C('armazon', armazon, [-0.2, 17.3, -4.4, -1.25, -1.25, 1.25], 0.028, 95000, T, { alcance: 3.2, decals: [rot('2K11', X(562), Y(209), 0.76, 0.27, 1, 'grabado', { peso: 400 }), ...['KIMBER', 'TROY AL', 'USA'].map((t, i) => rot(t, X(748) - i * 0.42, 0, [1.2, 1.25, 0.55][i], 0.24, 1, 'grabado', { cara: 'abajo', giro: PI / 2, peso: 400 }))] }),
   C('empunadura', empunadura, [-2.3, 10.4, -11.7, -1.4, -1.75, 1.75], 0.028, 330000, 'negro_modulo', { rugoso, matRugoso: 'negro_cuadro' }),
   C('dorso', dorso, [-2.3, 0, -10.6, -6.3, -1.15, 1.15], 0.028, 26000, 'negro_cuadro'),
   C('brocal', brocal, [-3.0, 4.2, -13.6, -10, -2.15, 2.15], 0.024, 70000, 'bronce_embudo'),
@@ -150,3 +150,5 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+export const MATERIALES = { grabado: [0x55575b, 0.4, 0.5, null, 0, { tinta: 0.75 }], tinta_oscura: [0x4a3524, 0.4, 0.5, null, 0, { tinta: 0.9 }] };

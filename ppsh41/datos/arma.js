@@ -49,7 +49,7 @@ export const PPSH41 = {
     { id: 'pst', bala: pb, casco: AC2, sello: R0, culote: ['38', '53'], nombre: 'Pst (57-N-134S), núcleo de acero', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 85, vel: 490, texto: 'Núcleo de acero en lugar de plomo.' },
     { id: 'p41', bala: { ...pb, plano: 2.6 }, sello: R0, punta: '#1c1c1e', largoPunta: 0.34, culote: ['539', '43'], nombre: 'P-41, incendiaria', tipo: 'fmj', golpe: 0.97, tono: 1.02, vol: 1, gr: 74, vel: 490, texto: 'Punta negra; la real lleva además un aro rojo. Más ligera, con núcleo de acero.' },
     { id: 'pt', bala: pb, sello: R0, punta: '#2f6b45', largoPunta: 0.36, culote: ['38', '44'], nombre: 'PT, trazadora', tipo: 'fmj', golpe: 0.98, tono: 1, vol: 1, gr: 85, vel: 488, texto: 'Punta verde. Deja un rastro luminoso para ver hacia dónde va.' },
-    { id: 'sb', bala: pb, culote: ['S&amp;B', '7.62x25'], nombre: '85 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 85, vel: 500, texto: 'La civil de Sellier & Bellot, con vaina de latón.' },
+    { id: 'sb', bala: pb, culote: ['S&B', '7.62x25'], nombre: '85 gr encamisada', tipo: 'fmj', golpe: 1, tono: 1, vol: 1, gr: 85, vel: 500, texto: 'La civil de Sellier & Bellot, con vaina de latón.' },
     { id: 'jhp', bala: { total: 34.2, ojiva: 8, plano: 4.4 }, culote: ['WOLF', '7.62x25'], nombre: '85 gr punta hueca', tipo: 'hp', golpe: 1, tono: 1.01, vol: 1, gr: 85, vel: 500, texto: 'De punta abierta, de Wolf.' },
     { id: 'sub', bala: { total: 35, ojiva: 13, plano: 1.8 }, casco: AC2, culote: ['11', '82'], nombre: 'Tipo P china, subsónica', tipo: 'fmj', golpe: 0.8, tono: 0.92, vol: 0.8, gr: 123, vel: 290, texto: 'Bala larga y pesada, para armas con silenciador. No rompe la barrera del sonido.' },
   ] },

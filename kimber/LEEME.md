@@ -31,7 +31,7 @@ Medidos en tus fotos: corredera, fondo mate del dibujo, embudo, gatillo y tornil
 - Peso: de 1,13 a 1,2 kg
 - Peso del gatillo: de 3,1 a 3,8 libras
 
-El número de serie es inventado. La trasera de la corredera y el interior son simplificados.
+No lleva número de serie, para no inventar inscripciones. La trasera de la corredera y el interior son simplificados.
 
 ## Fuentes
 

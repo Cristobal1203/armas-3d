@@ -103,10 +103,10 @@ const uso = (m) => (/pavon|aluminio/.test(m) ? 0.4 : /cacha/.test(m) ? 0.1 : und
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, desgaste: uso(mat), ...o, ...(o.extra && { extra: o.extra.map((e) => ({ desgaste: uso(e.mat), ...e })) }) }), P = 'pavon_b', A = 'aluminio_b', G = 'grabado_claro';
 const dot = (p, q, m) => rot('', X(p), Y(q), 0.17, 0.17, -1, m, { svg: '<circle cx="50" cy="50" r="48" fill="#fff"/>', vb: [0, 0, 100, 100] });
 export const PARTS = [
-  C('armazon', armazon, [-2.3, 17.1, -11.7, -1.4, -1.36, 1.36], 0.03, 170000, A, { decals: [dot(437, 71, 'pintura'), dot(431, 78, 'pintura'), dot(436, 78, 'pintura'), dot(441, 78, 'pintura'), dot(492, 86, 'rojo'), rot('ITALY BERETTA', 11.6, -2.45, 2.0, 0.27, 1, G)] }),
+  C('armazon', armazon, [-2.3, 17.1, -11.7, -1.4, -1.36, 1.36], 0.03, 170000, A, { decals: [dot(437, 71, 'pintura'), dot(431, 78, 'pintura'), dot(436, 78, 'pintura'), dot(441, 78, 'pintura'), dot(492, 86, 'rojo'), rot('ITALY BERETTA', 11.6, -2.45, 2.0, 0.24, 1, G, { peso: 500 })] }),
   C('cachas', cachas, [-1.8, 5.2, -10.8, -2.1, -1.9, 1.9], 0.026, 210000, 'cacha_b'),
   C('anilla', anilla, [-2.3, -0.9, -12.7, -11.2, -0.5, 0.5], 0.026, 8000, P),
-  C('corredera', corredera, [-0.1, 18.7, -2.8, 0.95, -1.34, 1.34], 0.0225, 230000, P, { decals: [rot('P.B.-MOD. 93R-POLIZIA', 13.2, -0.92, 4.2, 0.27, 1, G), rot('PIETRO BERETTA GARDONE V.T.-MOD. 93R-CAL. 9 PARABELLUM', 11.4, -0.92, 8.6, 0.25, -1, G)] }),
+  C('corredera', corredera, [-0.1, 18.7, -2.8, 0.95, -1.34, 1.34], 0.0225, 230000, P, { decals: [rot('P.B.-MOD. 93R-POLIZIA', 13.2, -0.92, 4.2, 0.24, 1, G, { peso: 500 }), rot('PIETRO BERETTA GARDONE V.T.-MOD. 93R-CAL. 9 PARABELLUM', 11.4, -0.92, 8.6, 0.23, -1, G, { peso: 500 })] }),
   C('extractor', extractor, [5.8, 7.5, -0.7, -0.1, 0.9, 1.35], 0.018, 4000, P),
   C('canon', canon, [7.2, 22.7, -1.3, 0.8, -0.8, 0.8], 0.0225, 70000, P), C('muelle', muelle, [9.8, 18.6, -2.7, -1.4, -0.65, 0.65], 0.024, 16000, 'acero_negro'), C('nucleo', nucleo, [7.4, 9.5, -3, -1.6, -0.9, 0.9], 0.035, 2500, 'acero_claro'),
   C('empunadura_del', ejeDel, [10.9, 14, -6, -3.4, -0.9, 0.9], 0.022, 12000, P, { extra: [{ nodo: 'giro_emp', pivote: [...PIV, 0], sdf: plegable, b: [-0.8, 8.3, -1.05, 1.2, -0.8, 0.8], cell: 0.026, tris: 36000, mat: A }] }),
@@ -119,3 +119,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Rótulos grabados: gris apagado, sin blanco. */
+export const MATERIALES = { grabado_claro: [0x85888d, 0.5, 0.42, null, 0, { tinta: 0.78 }] };

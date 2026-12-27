@@ -32,7 +32,7 @@ export function montaje(spec, modelo) {
   const t = { spec, piezas: { base, placa, muelle, elevador, cartuchos, cuerpo }, n: -1, vivo,
     /** Gasta uno: la columna salta hacia arriba empujada por el muelle. */
     gastar() { if (t.n < 1) return; const torre = enTorre(spec, t.n); t.poner(t.n - 1); vivo.empujar(spec.tambor && torre >= 17 ? 0.42 : 0.4); t.dibujar(); },
-    tipo(v, b) { viste(b).forEach(([g, m], i) => { malla[i].geometry = g; const q = malla[i].material; if (q.map !== m.map) { q.map = m.map; q.needsUpdate = true; } }); },
+    tipo(v, b) { viste(b).forEach(([g, m], i) => { malla[i].geometry = g; const q = malla[i].material; if (q.map !== m.map) { Object.assign(q, { map: m.map, bumpMap: m.bumpMap, roughnessMap: m.roughnessMap, needsUpdate: true }); } }); },
     mover(dt) { if (vivo.paso(dt)) t.dibujar(); },
     poner(n) {
       n = Math.max(0, Math.min(spec.cap, n)); if (n === t.n) return; t.n = n; t.dibujar(true);

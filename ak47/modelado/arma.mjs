@@ -45,7 +45,7 @@ const uso = (m) => (/^acero_ak/.test(m) ? 0.5 : /^acero_gris/.test(m) ? 0.35 : /
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, desgaste: uso(mat), ...o, ...(o.extra && { extra: o.extra.map((e) => ({ desgaste: uso(e.mat), ...e })) }) }), M = 'madera_ak', G = 'acero_ak', L = 'acero_claro';
 const g = (t, x, y, w, h, s, o = {}) => rot(t, x, y, w, h, s, 'grab_w', { peso: 600, ...o });
 export const PARTS = [
-  C('cajon', A.cajon(true), [-0.1, 26.4, -3.95, 1.2, -1.75, 1.75], 0.04, 95000, G, { decals: [g('АВ', 13.3, -0.95, 0.62, 0.34, 1), g('ОД', 11.9, -2.05, 0.62, 0.34, 1), rot('КБ 1953', 21.6, 0.02, 1.5, 0.2, -1, 'grabado_fino', { peso: 500 }), rot('АК 0047', 5.4, -1.5, 1.9, 0.28, -1, 'grabado_fino', { peso: 500 })] }),
+  C('cajon', A.cajon(true), [-0.1, 26.4, -3.95, 1.2, -1.75, 1.75], 0.04, 95000, G, { decals: [g('АВ', 13.3, -0.95, 0.62, 0.34, 1), g('ОД', 11.9, -2.05, 0.62, 0.34, 1)] }),
   C('tapa', A.tapa(false), [0.1, 24.7, 0, 3.6, -1.75, 1.75], 0.036, 80000, G), C('tope', A.tope, [-0.2, 1.4, 1, 2.2, -0.5, 0.5], 0.022, 5000, G),
   C('cerrojo', A.cerrojo(false), [12.4, 35.1, -0.9, 3.4, -1.4, 4], 0.034, 74000, 'acero_gris_ak', { extra: [A.CABEZA] }), C('muelle', A.muelle, [1, 15.8, 1.2, 2.6, -0.7, 0.7], 0.034, 18000, L), C('nucleo', A.nucleo, [2, 7.2, -2.9, -0.6, -1.2, 1.2], 0.06, 2500, 'polimero_negro'),
   C('canon', canon, [21.8, 63, -0.95, 0.95, -0.95, 0.95], 0.036, 60000, G), C('tubo', tubo, [30.2, X(415), 1.5, 3.6, -1.05, 1.05], 0.036, 26000, G),
@@ -61,3 +61,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.43;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Madera barnizada rojiza con veta larga. */
+export const MATERIALES = { madera_ak: [0x672a12, 0, 0.3, 'polimero', 0.2, { color: 'veta', paso: 5 }] };

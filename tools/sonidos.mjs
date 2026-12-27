@@ -22,7 +22,8 @@ const ARMAS = {
   '19x': {
     vacio: G17.vacio,
     boton: [['g17', 0, 0.075], ['g19', 26.94, 0.1]], atras: [['g19', 17.22, 0.12], ['g19', 2.24, 0.13]], tope: [['g19', 20.95, 0.12], ['g19', 22.81, 0.14]], adelante: [['g19', 15.67, 0.3], ['g19', 24.83, 0.3], ['g19', 21.11, 0.3]],
-    disparo_9mm: [[['g19x', 0, 1.05, 0.55], ['ppqa', 1.07, 0.5, 0.95]]],
+    // La grabación propia (g19x) satura durante 0,1 s y sonaba plana: el tiro sale de la PPQ y la Glock 17, también 9 mm
+    disparo_9mm: [[['ppqa', 1.07, 0.5, 1], ['g17a', 3.7, 0.4, 0.45], ['g17b', 7.2, 0.8, 0.2]]], disparo_9mm_auto: [[['ppqa', 1.07, 0.2, 1], ['g17a', 3.7, 0.1, 0.7], ['g17t', 23.06, 0.12, 0.12, 0.03]]],
   },
   kuna: {
     ...SECO,

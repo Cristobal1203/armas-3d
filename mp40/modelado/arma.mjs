@@ -91,7 +91,7 @@ const correa = (x, y, z) => { let d = 9; for (let i = 0; i < CC.length - 1; i++)
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), P = 'pavon_m', BK = 'baquelita';
 export const PARTS = [
-  C('cajon', cajon, [3.2, 30.4, -2.3, 2.3, -2.3, 2.3], 0.045, 90000, P, { decals: [rot('MP40', 10.4, 0, 1.7, 0.55, 1, 'grabado', { cara: 'arriba', peso: 700 }), rot('0019 c', 13.6, 0, 1.7, 0.42, 1, 'grabado', { cara: 'arriba', peso: 400 }), rot('S', 13.2, 1.45, 0.3, 0.38, -1, 'pintura')] }),
+  C('cajon', cajon, [3.2, 30.4, -2.3, 2.3, -2.3, 2.3], 0.045, 90000, P, { decals: [rot('MP40', 10.4, 0, 1.7, 0.55, 1, 'grabado', { cara: 'arriba', peso: 700 }), rot('S', 13.2, 1.45, 0.3, 0.38, -1, 'pintura')] }),
   C('bastidor', bastidor, [-0.2, 30, -11, 2.4, -2, 2], 0.05, 70000, P), C('cuna', cuna, [4.4, 30.3, -7, -0.4, -2.4, 2.4], 0.045, 130000, BK), C('empunadura', empunadura, [-1.8, 8, -17.8, -6.2, -1.8, 1.8], 0.042, 80000, BK),
   C('tornillos', tornillos, [2.6, 28.2, -12.6, -2, -2.4, 2.4], 0.035, 7000, 'acero_m'),
   C('brocal', brocal, [29.2, 39.5, -8.1, 2.4, -2.4, 2.4], 0.04, 90000, P), C('boton', boton, [30.4, 32.6, -4.3, -2.1, -2.1, 2.1], 0.032, 12000, 'acero_m'),
@@ -107,3 +107,4 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.46;
+export const FUENTE = 'Bahnschrift, Arial';

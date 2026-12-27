@@ -30,7 +30,7 @@ Los mismos siete cartuchos del AK-47. Las velocidades son menores y están estim
 - Es el Mini Draco, con cañón de 7,75 pulgadas. El largo total, 445 mm, está medido sobre tus fotos
 - El guardamanos curvo es el del Micro Draco
 - El cerrojo llega hasta el fondo del cajón y su cabeza gira un poco al abrirse, solo como efecto visual. No encontré publicado cuánto recorre: 9,8 cm es lo que deja el modelo
-- El número de serie es inventado. El interior es macizo y simplificado
+- No lleva número de serie, para no inventar inscripciones. El interior es macizo y simplificado
 - El orden de armado es el del manual del AK-47: no encontré uno del Draco
 - Disparo: grabaciones de un AK-47 y de un SKS reales, del mismo calibre. Ver `CREDITOS.md`
 

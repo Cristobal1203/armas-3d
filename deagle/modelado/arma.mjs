@@ -60,9 +60,12 @@ function armazon(x, y, z) {
 // ---- Cachas: goma granulada con una banda lisa en diagonal, o nogal liso ----
 const MED = [X(504), Y(281)], TOR = [X(569), Y(323)], BANDA = (x, y) => capsula(x, y, X(436), Y(222), X(505), Y(281), 0.5, 0.42), BANDB = (x, y) => capsula(x, y, X(505), Y(281), X(590), Y(332), 0.42, 0.75);
 function placa(x, y, z, Z) { const az = abs(z), q = PN(x, y); let d = smax(max(q, -max(FR(x, y) + 0.06, az - 1.05)), az - Z + 0.35 * clamp(1 + q / 0.75, 0, 1) ** 2, 0.1); d = smax(d, -hueco(x, y, z), 0.02); return smax(d, -max(hypot(x - TOR[0], y - TOR[1]) - 0.3, 1.2 - az), 0.02); }
-const grano = (x, y) => { let r = 9; const i = Math.floor(x / 0.17), j = Math.floor(y / 0.17); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const h = sin((i + a) * 127.1 + (j + b) * 311.7) * 43758.5, g = sin((i + a) * 269.5 + (j + b) * 183.3) * 43758.5; r = min(r, hypot(x - (i + a + 0.2 + 0.6 * (h - Math.floor(h))) * 0.17, y - (j + b + 0.2 + 0.6 * (g - Math.floor(g))) * 0.17)); } return r; };
+/** Águila del medallón, a trazos: ala, garras y cabeza, como en la foto. */
+const AGUILA = [[-0.6, -0.55, -0.55, -0.1], [-0.55, -0.1, -0.35, 0.3], [-0.35, 0.3, 0.62, 0.36], [0.62, 0.36, 0.62, 0.16], [0.62, 0.16, 0.3, 0.16], [0.3, 0.16, 0.02, -0.12], [0.08, 0.24, -0.2, -0.08], [-0.12, 0.24, -0.38, -0.02], [-0.38, -0.02, -0.42, -0.5], [-0.42, -0.5, -0.6, -0.55]];
 const lisa = (x, y) => min(-PN(x, y) - 0.2, BANDA(x, y), BANDB(x, y), hypot(x - MED[0], y - MED[1]) - 0.98, hypot(x - TOR[0], y - TOR[1]) - 0.5);
-function cachas(x, y, z) { let d = placa(x, y, z, 1.72); if (abs(z) < 1.1 || abs(d) > 0.15) return d; const m = lisa(x, y), r = hypot(x - MED[0], y - MED[1]); d = hunde(d, abs(r - 0.9) - 0.03, 0.05, 0.012); if (m > 0) d += min(1, m * 10) * (0.012 - 0.05 * clamp(1 - grano(x, y) / 0.085, 0, 1)); return d; }
+function cachas(x, y, z) { let d = placa(x, y, z, 1.72); if (abs(z) < 1.1 || abs(d) > 0.15) return d; const m = lisa(x, y), r = hypot(x - MED[0], y - MED[1]); d = hunde(d, abs(r - 0.9) - 0.03, 0.05, 0.012); if (m > 0) d -= 0.014 * min(1, m * 10);
+  if (r < 0.9) { const a = (x - MED[0]) * (z < 0 ? -1 : 1) / 0.9, b = (y - MED[1]) / 0.9; let e = 9; for (const [p, q, t, w] of AGUILA) e = min(e, capsula(a, b, p, q, t, w, 0.035)); d = hunde(d, e * 0.9, 0.04, 0.012); } return d; }
+const sinLiso = (x, y, z) => max(0.02 - lisa(x, y), 1.2 - abs(z));
 function nogal(x, y, z) { let d = placa(x, y, z, 1.74); if (abs(z) < 1.1 || abs(d) > 0.15) return d; const [u, s] = enMag(x, y), g = (q) => 1 - 2 * abs(q / 0.27 - Math.round(q / 0.27)), R = -PN(x, y) - 0.42, m = min(R, hypot(x - MED[0], y - MED[1]) - 0.8, hypot(x - TOR[0], y - TOR[1]) - 0.5); d = hunde(d, abs(R) - 0.02, 0.03, 0.01); d = hunde(d, abs(hypot(x - MED[0], y - MED[1]) - 0.62) - 0.02, 0.03, 0.01); return m > 0 ? d + 0.05 * min(1, m * 12) * (1 - clamp(min(g(u * 0.86 + s * 0.51), g(u * 0.86 - s * 0.51)) * 1.8, 0, 1)) : d; }
 
 // ---- Mandos ----
@@ -98,13 +101,13 @@ const punto = (x, y, z, s) => ({ plano: { x, y, z, w: s, h: s, r: 1 }, mat: 'pun
 const CAL = { '50ae': ['50 AE', 1.35], '44mag': ['.44 MAG', 1.75], '429de': ['429DE', 1.55], '357mag': ['.357 MAG', 1.9] }, SOL = '<circle cx="5" cy="5" r="5" fill="#fff"/>';
 const cal = (nodo, sdf, b, cell, tris, mat) => ({ nodo, pivote: [0, 0, 0], sdf, b, cell, tris, mat }), BC = [X(50) - 0.8, X(50) + 0.1, -0.75, 0.75, -0.75, 0.75];
 export const PARTS = [
-  C('armazon', armazon, [X(632), X(83), Y(400), Y(165), -1.75, 1.75], 0.031, 170000, I, { alcance: 2.6, rugoso: (x, y, z) => (abs(z) < 1.15 ? -1 : 1), matRugoso: IM, decals: [tinta('DK000025', 396, 174, 2.3, 0.3, 1)] }),
-  C('corredera', corredera, [X(574), X(111), Y(167), 1.25, -1.62, 1.62], 0.029, 190000, I, { alcance: 2.6, rugoso: (x, y, z) => (abs(z) < 1.3 || y > 0.23 || (y > -0.78 && x > X(384)) ? -1 : 1), matRugoso: IM, decals: [tinta('DESERT EAGLE PISTOL', 291, 140, 5.3, 0.36), tinta('MADE IN USA', 291, 150, 2.9, 0.36), tinta('MAGNUM RESEARCH INC.', 291, 140, 5.1, 0.36, 1), tinta('PILLAGER, MN USA', 291, 150, 3.9, 0.36, 1), ...[1, -1].flatMap((s) => [rot('', X(498), Y(120), 0.22, 0.22, s, 'rojo', { svg: SOL, vb: [0, 0, 10, 10] }), rot('', X(482), Y(120), 0.2, 0.2, s, 'pintura', { svg: SOL, vb: [0, 0, 10, 10] })])] }),
+  C('armazon', armazon, [X(632), X(83), Y(400), Y(165), -1.75, 1.75], 0.031, 170000, I, { alcance: 2.6, rugoso: (x, y, z) => (abs(z) < 1.15 ? -1 : 1), matRugoso: IM, decals: [] }),
+  C('corredera', corredera, [X(574), X(111), Y(167), 1.25, -1.62, 1.62], 0.029, 190000, I, { alcance: 2.6, rugoso: (x, y, z) => (abs(z) < 1.3 || y > 0.23 || (y > -0.78 && x > X(384)) ? -1 : 1), matRugoso: IM, decals: [tinta('DESERT EAGLE PISTOL ®', 291, 140, 5.6, 0.34), tinta('MADE IN USA', 291, 150, 2.9, 0.36), tinta('MAGNUM RESEARCH INC.', 291, 140, 5.1, 0.36, 1), tinta('PILLAGER, MN USA', 291, 150, 3.9, 0.36, 1), ...[1, -1].flatMap((s) => [rot('', X(498), Y(120), 0.22, 0.22, s, 'rojo', { svg: SOL, vb: [0, 0, 10, 10] }), rot('', X(482), Y(120), 0.2, 0.2, s, 'pintura', { svg: SOL, vb: [0, 0, 10, 10] })])] }),
   C('cerrojo', cerrojo, [3.3, X(387), -0.95, 0.95, -0.95, 0.95], 0.024, 16000, 'inox_p'),
   C('canon', canon, [X(388), X(49), -3.45, 1.05, -1.6, 1.6], 0.03, 150000, I, { alcance: 2.6, rugoso: (x, y, z) => (x < X(302) + 0.2 || y > 0.9 || x > X(50) - 0.1 ? -1 : 1), matRugoso: IM, decals: Object.entries(CAL).map(([c, [t, w]]) => tinta(t, 90, 150, w, 0.36, -1, { cal: c })),
     extra: [cal('cal_50ae', relleno, [X(304), X(111), -0.7, 0.5, -1.5, 1.5], 0.032, 14000, I), cal('cal_44mag_429de', manga(0.545), BC, 0.02, 5000, IM), cal('cal_357mag', manga(0.4534), BC, 0.02, 5000, IM)] }),
   C('muelle', muelle, [X(331), 21.3, -2.75, -1.7, -0.95, 0.95], 0.024, 30000, 'acero_claro'), C('nucleo', nucleo, [9.2, 11, -3.7, -1.8, -0.9, 0.9], 0.04, 2000, 'polimero_negro'),
-  C('cachas', cachas, [X(600), X(439), Y(379), Y(183), -1.8, 1.8], 0.026, 230000, 'goma'), C('cachas_nogal', nogal, [X(600), X(439), Y(379), Y(183), -1.8, 1.8], 0.028, 160000, 'palisandro'),
+  C('cachas', cachas, [X(600), X(439), Y(379), Y(183), -1.8, 1.8], 0.024, 200000, 'goma', { rugoso: sinLiso, matRugoso: 'goma_grano' }), C('cachas_nogal', nogal, [X(600), X(439), Y(379), Y(183), -1.8, 1.8], 0.028, 160000, 'palisandro'),
   C('gatillo', gatillo, [X(426), X(391), Y(251), Y(182), -0.5, 0.5], 0.019, 12000, G),
   C('selector', ejeSeguro, [PIV[0] - 0.3, PIV[0] + 0.3, PIV[1] - 0.3, PIV[1] + 0.3, -1.65, 1.65], 0.03, 1500, G, { extra: [{ nodo: 'giro_izq', pivote: [...PIV, 0], sdf: palanca, b: [-0.95, 2.45, -0.95, 0.95, -2.3, 2.3], cell: 0.024, tris: 24000, mat: G }] }),
   C('reten', reten, [X(494), X(400), Y(190), Y(165), -1.75, 1.55], 0.022, 14000, G), C('boton', boton, [X(438), X(418), Y(247), Y(227), -1.7, 1.5], 0.02, 9000, G), C('cierre', cierre, [X(351), X(316), Y(201), Y(166), -1.7, 1.8], 0.022, 12000, G),
@@ -116,3 +119,7 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Century Gothic, Bahnschrift, Arial'; // la letra redonda y fina de la marca
+export const GRANO = { celda: 0.09, hueco: 0.5 };
+/** Acero cepillado, grabado gris hundido y goma negra con granulado redondo. */
+export const MATERIALES = { grab_c: [0x3c3c3e, 0.7, 0.42, null, 0, { tinta: 0.85 }], goma: [0x1d1e20, 0, 0.78, 'polimero', 0.35], goma_grano: [0x1c1d1f, 0, 0.72, 'granulado', 1.3] };

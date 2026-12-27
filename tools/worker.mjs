@@ -2,7 +2,7 @@ import { parentPort } from 'node:worker_threads';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { PARTS } from '../19x/modelado/arma.mjs';
 import { MODELOS } from '../19x/modelado/cargadores.mjs';
-import { mesh, clamp, smoothstep } from './sdf.mjs';
+import { mesh, clamp, smoothstep, gradient } from './sdf.mjs';
 import { makeTextures } from '../19x/modelado/texturas.mjs';
 
 /** Ruido suave 3D de 0 a 1, para que el uso no quede uniforme. */
@@ -12,6 +12,8 @@ function ruido(x, y, z) { const i = Math.floor(x), j = Math.floor(y), k = Math.f
 export const MARGEN = 1.5;
 function malla(part) {
   const f = part.sdf, m = mesh(f, part.b, part.cell), nv = m.pos.length / 3;
+  // Cantos vivos: la normal se promedia en algo más de media celda. Si no, los vértices de un borde miran al azar a una cara o a la otra y se ven puntos
+  for (let i = 0; i < nv; i++) { const g = gradient(f, m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2], part.cell * 0.6), l = Math.hypot(...g); if (l > 0.35) for (let k = 0; k < 3; k++) m.nor[i * 3 + k] = g[k] / l; }
   // Oclusión ambiental y desgaste de cantos, horneados desde el SDF
   const ao = new Float32Array(nv), attr = new Float32Array(nv * 4);
   const metal = /^(metal|acero|aluminio)/.test(part.mat);

@@ -29,7 +29,7 @@ Siete cartuchos: la reglamentaria 57-N-231, la trazadora T-45 y la incendiaria B
 - 880 mm de largo, cañón de 415 mm, 3,47 kg y 378 mm entre miras
 - Las proporciones salen de una de tus fotos, escalada a los 880 mm
 - El cerrojo llega hasta el fondo del cajón y su cabeza gira un poco al abrirse, solo como efecto visual. No encontré publicado cuánto recorre: 9,8 cm es lo que deja el modelo
-- El número de serie es inventado. El interior es macizo y simplificado
+- No lleva número de serie, para no inventar inscripciones. El interior es macizo y simplificado
 - El largo de los cargadores de 40 y del tambor es aproximado
 - Disparo: grabaciones de un AK-47 real. El manejo es de otras armas largas. Ver `CREDITOS.md`
 

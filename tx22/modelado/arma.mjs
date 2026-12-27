@@ -3,6 +3,8 @@ import { abs, max, min, hypot, atan2, sin, cos, PI, span, cylX, extrude, smin, s
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { exterior } from '../../src/data/curvo.js';
 import { CARGADORES, INCL, ORIGEN } from '../datos/arma.js';
+/** «TAURUS» en letra ancha de contorno, como en el armazón real. */
+const TAU = { svg: '<text x="8" y="82" font-family="Arial" font-weight="800" font-size="94" fill="none" stroke="#fff" stroke-width="7">TAURUS</text>', vb: [0, 0, 437, 100] };
 const CI = cos(INCL), SI = sin(INCL), Z22 = exterior('22lr') + 0.05;
 const enMag = (x, y) => { const a = x - ORIGEN[0], b = y - ORIGEN[1]; return [a * CI - b * SI, -a * SI - b * CI]; };
 /** Estrías inclinadas: `t` es la posición a lo largo de la corredera. */
@@ -35,7 +37,6 @@ const RESALTE = pz([[1.6, -4.0], [3.1, -3.6, 0.2], [6.0, -4.75, 0.2], [6.35, -5.
 /** Cabeza de toro de la empuñadura: cuerno, oreja, hocico y cuerno bajo en un solo trazo, calcada de una foto lateral. */
 const TORO = pz([[1.89, -8.82], [1.99, -8.89], [2.10, -8.99], [2.23, -9.06], [2.38, -9.15], [2.52, -9.21], [2.59, -9.31], [2.62, -9.48], [2.57, -9.65], [2.54, -9.78], [2.62, -9.84], [2.75, -9.95], [3.04, -10.13], [2.88, -10.19], [2.62, -10.21], [2.29, -10.19], [2.20, -10.25], [2.10, -10.34], [2.02, -10.47], [1.97, -10.61], [1.84, -10.67], [1.68, -10.59], [1.55, -10.47], [1.47, -10.38], [1.43, -10.19], [1.42, -10.04], [1.35, -9.83], [1.31, -9.65], [1.35, -9.44], [1.43, -9.62], [1.47, -9.72], [1.56, -9.83], [1.60, -9.93], [1.56, -10.09], [1.57, -10.27], [1.65, -10.39], [1.78, -10.43], [1.93, -10.42], [2.04, -10.27], [2.12, -10.16], [2.08, -10.05], [2.01, -9.96], [2.15, -10.02], [2.31, -10.08], [2.49, -10.10], [2.74, -10.10], [2.59, -10.01], [2.49, -9.92], [2.33, -9.75], [2.20, -9.58], [2.11, -9.48], [2.02, -9.42], [1.84, -9.45], [1.94, -9.32], [2.07, -9.31], [2.20, -9.38], [2.33, -9.52], [2.40, -9.66], [2.44, -9.54], [2.37, -9.38], [2.24, -9.24], [2.11, -9.11], [1.99, -8.99]], 0.008, 0.004);
 export const rugosoArmazon = (x, y, z) => max(PANEL(x, y) + 0.03, 0.03 - TORO(x, y), 0.95 - abs(z));
-const grano = (x, y) => sin(x * 25 + 2.1 * sin(y * 16)) * sin(y * 24 + 2.1 * sin(x * 14));
 const PINES = [[6.95, -1.5], [10.7, -1.42], [2.62, -2.55]], BM = (x, y) => { const c = cos(0.14), s = sin(0.14), a = (x - 6.2) * c - (y + 4.42) * s, b = (x - 6.2) * s + (y + 4.42) * c; return rect(a, b, -0.58, 0.58, -0.32, 0.32, 0.08); };
 function grip(x, y, z) { const az = abs(z), palma = 0.13 * max(0, 1 - ((y + 8.1) / 4.2) ** 2); let d = smax(PG(x, y), az - 1.33 - palma, 0.52); if (y < -4.4) d = hunde(d, max(-RESALTE(x, y) + 0.0, RESALTE(x, y) - 0.09, 0.8 - az), 0.05, 0.03); const m = (y + 6 + x * 0.12) / 0.3, f = m - Math.round(m); if (y < -5.3 && y > -10.9 && az < 0.95) d = hunde(d, max(abs(f) * 0.3 - 0.05, az - 0.72), 0.045, 0.02); return d; }
 function armazon(x, y, z) {
@@ -43,7 +44,7 @@ function armazon(x, y, z) {
   let r = span(x, y, z, 13.3, 17.4, -2.98, -2.2, -1.03, 1.03, 0.06); for (const c of [14.4, 15.4, 16.4]) r = smax(r, -max(abs(x - c) - 0.22, y + 2.7), 0.02); r = smax(r, (az + abs(y + 2.66) * 0.9 - 1.24) * 0.74, 0.02); d = smin(d, r, 0.05);
   d = hunde(d, max(rect(x, y, 13.2, 17.25, -2.3, -2.16, 0.05), 1.0 - az), 0.06, 0.03); d = hunde(d, max(abs(y + 1.26 + max(0, x - 8.6) * 0.03) - 0.03, 3.8 - x, x - 17.2, 1.1 - az), 0.035, 0.02); // canto corrido bajo la corredera
   d = hunde(d, max(rect(x, y, 0.75, 4.35, -2.02, -1.0, 0.25), 1.1 - az), 0.08, 0.04);                                              // cajeado de la palanca
-  d = hunde(d, max(PANEL(x, y), 0.95 - az), 0.045, 0.025); if (az > 0.95) { const q = max(PANEL(x, y), -TORO(x, y)); if (q < -0.05) d -= 0.034 * min(1, (-q - 0.05) * 12) * grano(x, y); } d = alza(d, max(TORO(x, y), 0.95 - az), 0.03, 0.01);
+  d = hunde(d, max(PANEL(x, y), 0.95 - az), 0.045, 0.025); if (az > 0.95) { const q = max(PANEL(x, y), -TORO(x, y)); if (q < -0.05) d -= 0.01 * min(1, (-q - 0.05) * 12); } d = alza(d, max(TORO(x, y), 0.95 - az), 0.03, 0.01);
   d = alza(d, max(BM(x, y) - 0.13, 1.1 - az), 0.05, 0.06); d = smin(d, extrude(rect(x, y, 9.45, 10.75, -2.95, -2.25, 0.15), az - 1.28, 0.08, 0.04), 0.06);
   const [u, s] = enMag(x, y); d = smax(d, -max(rect(u, z, -1.93, 1.93, -Z22, Z22, 0.2), 0.4 - s), 0.03); d = smax(d, -span(x, y, z, 1.4, 12.4, -2.3, 0, -0.98, 0.98, 0.12), 0.03); d = smax(d, -span(x, y, z, 12.2, 17.1, -1.75, 0, -0.62, 0.62, 0.2), 0.03);
   d = smax(d, -span(x, y, z, 8.1, 9.5, -3.6, -2, -0.46, 0.46, 0.08), 0.03); d = smax(d, -max(BM(x, y) - 0.03, 0.45 - az), 0.02); d = smax(d, -max(rect(x, y, 9.68, 10.52, -2.78, -2.4, 0.06), 0.8 - az), 0.02);
@@ -87,7 +88,7 @@ const TX = '<path d="M4 6H78L70 24H49L30 74H8L27 24H-3Z" fill="#fff"/><path d="M
 /** El toro va aparte, con malla fina: liso y apenas por encima del punteado. */
 function toro(x, y, z) { return max(armazon(x, y, z) - 0.014, -armazon(x, y, z) - 0.05, TORO(x, y), 0.9 - abs(z)); }
 export const PARTS = [
-  C('armazon', armazon, [-0.1, 17.9, -11.8, -0.95, -1.6, 1.6], 0.038, 170000, P, { rugoso: rugosoArmazon, matRugoso: 'polimero_rugoso', extra: [{ sdf: toro, b: [1.2, 3.2, -10.75, -8.7, -1.65, 1.65], cell: 0.017, tris: 16000, mat: 'toro_tx' }], decals: [rot('TAURUS', 13.5, -1.72, 1.75, 0.42, 1, 'grabado', { peso: 800 }), rot('MIAMI, FL', 15.9, -1.74, 1.75, 0.28, 1, 'grabado', { peso: 500 }), rot('TAURUS', 14.6, -1.72, 1.75, 0.42, -1, 'grabado', { peso: 800 })] }),
+  C('armazon', armazon, [-0.1, 17.9, -11.8, -0.95, -1.6, 1.6], 0.038, 170000, P, { rugoso: rugosoArmazon, matRugoso: 'polimero_rugoso', extra: [{ sdf: toro, b: [1.2, 3.2, -10.75, -8.7, -1.65, 1.65], cell: 0.017, tris: 16000, mat: 'toro_tx' }], decals: [rot('', 13.5, -1.72, 1.75, 0.4, 1, 'grabado', TAU), rot('MIAMI, FL', 15.9, -1.74, 1.75, 0.28, 1, 'grabado', { peso: 500 }), rot('', 14.6, -1.72, 1.75, 0.4, -1, 'grabado', TAU)] }),
   C('corredera', corredera, [0.35, 17.95, -1.1, 1.1, -1.35, 1.35], 0.031, 90000, CM, { decals: [...rotTX(0.76), rot('TX22', 5.2, -0.5, 1.0, 0.3, -1, 'grabado', { peso: 700 })] }),
   C('corredera_comp', competicion, [0.35, 17.95, -1.1, 1.1, -1.35, 1.35], 0.031, 95000, CM, { decals: rotTX(0.76) }),
   C('canon', canon, [7.4, 18, -1.05, 0.85, -0.85, 0.85], 0.03, 14000, A, { decals: [rot('.22 LR', 8.9, 0.12, 1.1, 0.26, 1, 'pintura')] }),
@@ -107,3 +108,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+export const GRANO = { celda: 0.056, hueco: 0.3 };
+export const MATERIALES = { polimero_rugoso: [0x212224, 0, 0.8, 'granulado', 1.2], grabado: [0x777a7f, 0.2, 0.55, null, 0, { tinta: 0.85 }] };

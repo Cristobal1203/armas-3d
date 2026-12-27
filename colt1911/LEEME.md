@@ -32,7 +32,7 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 
 - 216 mm de largo, cañón de 127 mm y unos 1,1 kg
 - Las proporciones salen de una foto lateral escalada a los 216 mm
-- El número de serie es inventado. El interior es macizo y simplificado
+- No lleva número de serie, para no inventar inscripciones. El interior es macizo y simplificado
 - Sonidos: el disparo es de una 1911 del .45 real; el manejo, de otras 1911 reales. Ver `CREDITOS.md`
 
 ## Fuentes

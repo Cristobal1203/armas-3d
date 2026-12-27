@@ -110,13 +110,13 @@ const nucleo = (x, y, z) => { let d = span(x, y, z, 10.2, 12.6, -1.95, -1.15, -0
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), A = 'pavonado', g = (t, a, b, w, h, o = {}) => rot(t, a, b, w, h, o.s ?? -1, 'grabado_claro', { peso: 400, ...o });
 export const PARTS = [
   C('armazon', armazon, [-0.6, 14, -12.3, 1.45, -1.4, 1.4], 0.027, 230000, A, { decals: [g('P.08', X(384), Y(108), 0.95, 0.3), g('GESICHERT', X(434.4), Y(103.6), 1.2, 0.19, { giro: -1.1 })] }),
-  C('recamara', recamara, [0.6, 13.9, -1.1, 1.2, -1.15, 1.15], 0.024, 90000, A, { decals: [g('7318', X(216), Y(80), 0.95, 0.24), rot('1918', 12.75, 0, 0.95, 0.3, 1, 'grabado_claro', { cara: 'arriba', giro: -PI / 2, peso: 400 })] }),
+  C('recamara', recamara, [0.6, 13.9, -1.1, 1.2, -1.15, 1.15], 0.024, 90000, A, { decals: [rot('1918', 12.75, 0, 0.95, 0.3, 1, 'grabado_claro', { cara: 'arriba', giro: -PI / 2, peso: 400 })] }),
   C('canon', canon, [10.9, 21.6, -1.05, 1.05, -1.05, 1.05], 0.024, 60000, 'pavonado_pulido'), C('mira_delantera', miraDel, [19.7, 21.5, 0.5, 1.6, -0.35, 0.35], 0.013, 14000, A),
   C('cierre', cierre, [7.3, 11.1, -0.65, 1.2, -0.7, 0.7], 0.018, 30000, 'pavonado_pulido'), C('extractor', extractor, [9.6, 11.95, 0.55, 1.05, -0.35, 0.35], 0.012, 9000, 'mando_l'),
   C('eslabon_del', eslabonDel, [3.7, 9.8, -0.1, 1.5, -0.65, 0.65], 0.02, 36000, A, { decals: [rot('DWM', 6.4, 0, 0.8, 0.32, 1, 'grabado_claro', { cara: 'arriba', giro: -PI / 2, peso: 700 })] }),
   C('eslabon_tra', eslabonTra, [-0.1, 5.2, -0.4, 1.75, -1.55, 1.55], 0.02, 110000, A),
-  C('barra', barra, [5.9, 8.8, -0.55, 0.3, -1.1, -0.75], 0.015, 7000, 'acero_visto', { decals: [rot('18', X(342), Y(84), 0.32, 0.22, -1, 'tinta_oscura', { peso: 700 })] }), C('expulsor', expulsor, [4.1, 8.3, -0.35, 0.15, 0.8, 1.05], 0.015, 7000, 'mando_l'),
-  C('cubierta', cubierta, [8.6, 11.5, -1.9, 0.6, -1.6, -1], 0.018, 26000, A, { decals: [g('18', X(282), Y(95), 0.42, 0.28)] }),
+  C('barra', barra, [5.9, 8.8, -0.55, 0.3, -1.1, -0.75], 0.015, 7000, 'acero_visto'), C('expulsor', expulsor, [4.1, 8.3, -0.35, 0.15, 0.8, 1.05], 0.015, 7000, 'mando_l'),
+  C('cubierta', cubierta, [8.6, 11.5, -1.9, 0.6, -1.6, -1], 0.018, 26000, A),
   C('pestillo', pestillo, [11.6, 13.5, -2.2, -1.1, -1.55, 1.2], 0.015, 24000, 'mando_l'), C('gatillo', gatillo, [9.1, 10.7, -4.7, -2.1, -0.4, 0.4], 0.016, 14000, 'mando_l'), C('boton', boton, [7.9, 9, -4.4, -3.3, -1.5, 1.2], 0.014, 18000, 'mando_l'),
   C('selector', ejeSeguro, [3, 3.6, -2.4, -1.7, -1.5, -0.85], 0.018, 2000, 'mando_l', { extra: [{ nodo: 'giro_izq', pivote: [...EJE, 0], sdf: palanca, b: [-1.8, 0.6, -0.6, 2, -1.95, -1.2], cell: 0.016, tris: 16000, mat: 'mando_l' }] }),
   C('cachas', cachas, [-0.3, 9.7, -11.9, -1.8, -1.75, 1.75], 0.028, 330000, 'nogal', { rugoso: picado, matRugoso: 'nogal' }), C('tornillos', tornillos, [1.2, 2.1, -10.9, -10, -1.25, 1.25], 0.016, 7000, A), C('anilla', anilla, [-0.6, 1.1, -2.5, -1, -0.95, 0.95], 0.02, 6000, A),
@@ -124,3 +124,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial'; // DIN: la norma alemana de rotulación
+/** Grabados hundidos en el pavonado y nogal aceitado, más oscuro. */
+export const MATERIALES = { grabado_claro: [0x6d7076, 0.5, 0.45, null, 0, { tinta: 0.7 }], nogal: [0x74452c, 0, 0.46, 'polimero', 0.25, { color: 'nogal_color' }] };

@@ -6,6 +6,7 @@ import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { PARTS, gripMask, patchMask, gripUV } from './arma.mjs';
 import { gradient } from '../../tools/sdf.mjs';
+import { hundir } from '../../tools/grabado.mjs';
 
 const only = process.argv.includes('--solo-modelo');
 /** Las texturas comunes van a `public`; las propias de la 19X, a su carpeta. */
@@ -28,11 +29,12 @@ else {
   T = Object.assign({}, ...(await Promise.all(['polimero', 'grip', 'metal', 'tapete', 'aluminio', 'marcas'].map((g) => tarea({ textura: g })))));
   for (const [k, b] of Object.entries(T)) await writeFile(RUTA(k), b);
 }
+T.marcas_normal = await hundir(T.marcas);
 console.timeEnd('texturas');
 
 const doc = new Document(); const buf = doc.createBuffer(); const scene = doc.createScene('simulador_19x');
 doc.getRoot().getAsset().copyright = 'Modelo visual no funcional generado por código'; 
-const tex = {}; const getTex = (n) => (tex[n] ??= doc.createTexture(n).setImage(T[n]).setMimeType(n === 'marcas' ? 'image/png' : 'image/jpeg'));
+const tex = {}; const getTex = (n) => (tex[n] ??= doc.createTexture(n).setImage(T[n]).setMimeType(n.startsWith('marcas') ? 'image/png' : 'image/jpeg'));
 const lin = (hex) => [16, 8, 0].map((s) => { const c = ((hex >> s) & 255) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
 function mat(name, hex, metal, rough, set, normal = 1) {
   const m = doc.createMaterial(name).setBaseColorFactor([...lin(hex), 1]).setMetallicFactor(metal).setRoughnessFactor(rough);
@@ -50,7 +52,7 @@ const M = {
   punto_blanco: mat('punto_blanco', 0xf2f2ea, 0, 0.5),
   punto_verde: mat('punto_verde', 0x9be08a, 0, 0.35).setEmissiveFactor([0.08, 0.2, 0.06]),
 };
-M.grabado = doc.createMaterial('grabado').setBaseColorTexture(getTex('marcas')).setBaseColorFactor([...lin(0x3f3323), 0.85]).setAlphaMode('BLEND').setMetallicFactor(0.2).setRoughnessFactor(0.75);
+M.grabado = doc.createMaterial('grabado').setBaseColorTexture(getTex('marcas')).setBaseColorFactor([...lin(0x3f3323), 0.85]).setAlphaMode('BLEND').setMetallicFactor(0.2).setRoughnessFactor(0.68).setNormalTexture(getTex('marcas_normal'));
 M.pintura = doc.createMaterial('pintura').setBaseColorTexture(getTex('marcas')).setBaseColorFactor([...lin(0xe9e9e4), 0.95]).setAlphaMode('BLEND').setMetallicFactor(0).setRoughnessFactor(0.5);
 M.vidrio = doc.createMaterial('vidrio').setBaseColorFactor([...lin(0x5d86a8), 0.22]).setAlphaMode('BLEND').setMetallicFactor(0).setRoughnessFactor(0.04);
 M.lente = doc.createMaterial('lente').setBaseColorFactor([...lin(0xdfe8f2), 0.2]).setAlphaMode('BLEND').setMetallicFactor(0).setRoughnessFactor(0.03);

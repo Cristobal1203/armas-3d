@@ -33,7 +33,7 @@ En «Accesorios» se cambian los mandos de pavonados a color paja, como en mucha
 - Largo: 220 o 222 mm
 - Cañón: 100 o 102 mm
 
-El número de serie es inventado. El interior es simplificado.
+No lleva número de serie, para no inventar inscripciones. El interior es simplificado.
 
 ## Fuentes
 

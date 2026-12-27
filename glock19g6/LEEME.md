@@ -27,7 +27,7 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 
 - 185 mm de largo, corredera de 174 mm, 128 mm de alto con el cargador y cañón de 102 mm, según Glock
 - Parte de la geometría de la 17 Gen6: la corredera es 12 mm más corta y la empuñadura, 11 mm más baja. El frente, la ventana y los rótulos se ajustaron con el visor 3D de Glock
-- El número de serie es el que enseña ese visor. El interior es macizo y simplificado
+- No lleva número de serie. El interior es macizo y simplificado
 - Sonidos: disparo de Glock 17 reales con algo de una Walther PPQ, y manejo de una Glock 17 real. Ver `CREDITOS.md`
 
 ## Fuentes

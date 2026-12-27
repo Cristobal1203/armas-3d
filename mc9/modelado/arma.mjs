@@ -51,7 +51,7 @@ const PAN_C = P5([[438, 272, 0.12], [529, 256, 0.15], [537, 263, 0.12], [567, 38
 const FR_C = P5([[420, 318], [434, 318, 0.1], [452, 378, 0.1], [430, 384]]), FR_L = P1([[262, 262], [283, 262, 0.1], [308, 340, 0.1], [285, 350]]);
 /** Punteado irregular: un grano por celda, de altura y sitio distintos. */
 const az2 = (i, j) => { const h = sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
-const grano = (x, y) => { const X = x / 0.135, Y = y / 0.135, i = Math.floor(X), j = Math.floor(Y); let v = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const r = hypot(X - i - a - 0.2 - 0.6 * az2(i + a, j + b), Y - j - b - 0.2 - 0.6 * az2(j + b + 41, i + a + 17)); v = max(v, (0.55 + 0.45 * az2(i + a + 7, j + b + 3)) * max(0, 1 - r * r * 2.2)); } return v * 1.5 - 0.5; };
+const grano = (x, y) => { const X = x / 0.118, Y = y / 0.118, i = Math.floor(X), j = Math.floor(Y); let v = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const r = hypot(X - i - a - 0.2 - 0.6 * az2(i + a, j + b), Y - j - b - 0.2 - 0.6 * az2(j + b + 41, i + a + 17)); v = max(v, (0.55 + 0.45 * az2(i + a + 7, j + b + 3)) * max(0, 1 - r * r * 2.2)); } return v * 1.5 - 0.5; };
 const PINES = [[10.03, -2.57], [2.35, -3.2]], EJE = [6.02, -5.1], BM = (x, y) => { const c = cos(0.16), s = sin(0.16), a = (x - EJE[0]) * c - (y - EJE[1]) * s, b = (x - EJE[0]) * s + (y - EJE[1]) * c; return rect(a, b, -0.47, 0.47, -0.34, 0.34, 0.2); };
 const TIPOS = { mc9: { G: CORTA, L: LINEA_C, P: PAN_C, F: FR_C, D: 0, o: [2.62, -5.75], suelo: -9.6 }, mc9l: { G: LARGA, L: LINEA_L, P: PAN_L, F: FR_L, D: 0, o: [2.75, -7.35], suelo: -11.6 } }; TIPOS.mc9ls = { ...TIPOS.mc9l, D: DX }; TIPOS.prime = { ...TIPOS.mc9ls, P: PAN_P, prime: true };
 const GP = 0.075;
@@ -71,7 +71,7 @@ function armazon(T) {
     d = hunde(d, max(pz5(x, y), 0.8 - az), 0.09, 0.12);                                                                        // vaciado para el dedo
     d = hunde(d, max(rect(x, y, 4.15, 7.4, -2.36, -1.5, 0.1), 1.1 - az), 0.09, 0.02);                                         // cajeado del retén
     if (T.radian && x > 11.6 && az < 0.5 && y < -3.55 && y > -5.35) d -= 0.035 * grano(z + 5, y); else if (!T.radian && x > 10.6 && x < 11.7 && az < 0.7) { const m = (y + 4.7) / 0.27, f = abs(m - Math.round(m)) * 0.27; if (y < -3.75 && y > -5.75) d = hunde(d, max(f - 0.055, 10.9 - x), 0.07, 0.02); }
-    d = hunde(d, max(T.P(x, y), 0.85 - az), 0.05, 0.02); const w = R(x, y, z); if (w < 0.02) d -= 0.026 * min(1, max(0, 0.02 - w) * 14) * (az > 0.85 && T.P(x, y) < 0 ? grano(x, y) : grano(z + 9, y)); if (az > 0.85 && y < -4.6) d = alza(d, max(letrasEn(T, x, y, z), T.P(x, y) + 0.1, 0.85 - az), 0.035, 0.012);
+    d = hunde(d, max(T.P(x, y), 0.85 - az), 0.05, 0.02); const w = R(x, y, z); if (w < 0.02) d -= 0.008 * min(1, max(0, 0.02 - w) * 14); /* el granulado lo pone la textura */ if (az > 0.85 && y < -4.6) d = alza(d, max(letrasEn(T, x, y, z), T.P(x, y) + 0.1, 0.85 - az), 0.035, 0.012);
     if (T.radian) { d = hunde(d, max(RI(x, y), 1.0 - az), 0.05, 0.015); d = hunde(d, max(abs(rect(x, y, 13.05, 14.75, -1.98, -1.74, 0.05)) - 0.012, 1.0 - az), 0.025, 0.008); d = alza(d, max(rect(x, y, 1.94, 3.9, -2.4, -1.78, 0.06), 1.1 - az), 0.02, 0.01); }
     if (T.D) { const m = max(T.radian ? RI(x, y) : rect(x, y, 10.5, 11.6, -2.3, -1.75, 0.1), 1.0 - az); if (m < 0) d -= 0.028 * min(1, -m * 14) * grano(x, y); }                                                                    // apoyo rugoso del índice
     d = alza(d, max(BM(x, y) - 0.12, 1.05 - az), T.radian ? 0.08 : 0.05, 0.05);
@@ -232,3 +232,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+export const GRANO = { celda: 0.1, hueco: 0.35 };
+export const MATERIALES = { rug_mc: [0x806a4b, 0, 0.8, 'granulado', 1.3] };

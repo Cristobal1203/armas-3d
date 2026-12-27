@@ -38,17 +38,17 @@ function armazon(x, y, z) {
   const az = abs(z), f = FR(x, y); if (f > 0.75) return f; const [u, s] = enMag(x, y), t = smoothstep(-2.6, -3.9, y) * smoothstep(7.2, 6.0, x), g = smoothstep(6.5, 7.3, x) * smoothstep(-2.75, -3.2, y);
   const palma = 0.05 * smoothstep(-5, -7, y) * smoothstep(-10, -8.5, y), boca = 0.13 * smoothstep(-10.3, -11.1, y), W = 1.27 + 0.23 * t + palma + boca - 0.45 * g;
   let d = extrude(f, z, W, 0.09 + 0.42 * t * smoothstep(-2.9, -4.4, y)); d = smax(d, -(HU(x, y) - 0.06 * smoothstep(0.45, 0.8, az)), 0.06); if (d > 0.5) return d;
-  if (x > 11.5) { d = hunde(d, max(12.95 - x, y + 2.36, 0.7 - az), 0.075, 0.03); d = hunde(d, max(13 - x, abs(y + 1.84) - 0.016, 0.7 - az), 0.1, 0.01); d = hunde(d, max(13 - x, x - 18.1, abs(y + 2.18) - 0.13, 0.6 - az), 0.24, 0.02); d = smax(d, -max(abs(x - 16.1) - 0.19, y + 2.36), 0.015); d = alza(d, max(rect(x, y, 12.72, 13.05, -2.62, -1.35, 0.1), 0.9 - az), 0.03, 0.05); }
+  if (x > 11.5) { d = hunde(d, max(12.95 - x, y + 2.36, 0.7 - az), 0.075, 0.03); d = hunde(d, max(13 - x, abs(y + 1.84) - 0.016, 0.7 - az), 0.1, 0.01); d = smax(d, -max(13 - x, x - 18.1, abs(y + 2.18) - 0.13, 0.96 - az), 0.02); d = smax(d, -max(abs(x - 16.1) - 0.19, y + 2.36), 0.015); d = alza(d, max(rect(x, y, 12.72, 13.05, -2.62, -1.35, 0.1), 0.9 - az), 0.03, 0.05); }
   d = alza(d, max(PUL(x, y), 0.9 - az), 0.05, 0.05);
   d = smax(d, -(hypot((x - 3.95) / 1.6, (y + 3.55) / 0.52, (az - 1.6) / 0.3) - 1) * 0.27, 0.2);                                                                      // apoyo del pulgar
   d = alza(d, max(rect(x, y, 4.62, 6.1, -2.12, -1.9, 0.08), 0.9 - az), 0.08, 0.05); d = smax(d, -max(RET(x, y) - 0.04, 1.13 - az), 0.015);                                                    // repisa y alojamiento de los retenes
   d = smax(d, -(hypot((x - 7.05) / 0.62, (y + 4.6) / 1.05, (az - 1.5) / 0.3) - 1) * 0.26, 0.12);                                                                      // rebaje tras el gatillo
   // Textura de los costados, sin junta ni marco por delante; logotipo a la izquierda y chapa a la derecha
   const p = TEX(x, y), l = z < 0 ? logoP(x, y) : PLC(x, y), bt = z < 0 ? max(abs(BT(x, y)[0]) - 0.58, abs(BT(x, y)[1]) - 0.52) : 9;
-  if (p < 0.02 && az > 0.7 && f < -0.02) { const k = smoothstep(0, -0.05, p) * smoothstep(0, 0.05, min(l, bt)); if (k > 0) d -= 0.036 * k * cubo(u, s, 0.2); }
+  if (p < 0.02 && az > 0.7 && f < -0.02) { const k = smoothstep(0, -0.05, p) * smoothstep(0, 0.05, min(l, bt)); if (k > 0) d -= 0.036 * k * cubo(u, s, 0.166); }
   if (z < 0) d = hunde(d, max(abs(l) - 0.012, 0.8 - az), 0.02, 0.006); else d = smax(d, -max(l, 1.46 - az), 0.012);
   // Frente y dorso: la misma cuadrícula, enmarcada
-  if (y < -5.6 && y > -10.4 && f > -0.45 && x < 6.3) { const atras = u < 0, y1 = atras ? -10.0 : -10.2, k = smoothstep(-5.62, -5.7, y) * smoothstep(y1, y1 + 0.08, y) * smoothstep(1.02, 0.94, az); if (k > 0) d -= 0.045 * k * cubo(z, s, 0.2); if (atras) d = hunde(d, max(abs(rect(z, y, -1.1, 1.1, -10.12, -5.5, 0.1)) - 0.014, u + 1), 0.022, 0.008); }
+  if (y < -5.6 && y > -10.4 && f > -0.45 && x < 6.3) { const atras = u < 0, y1 = atras ? -10.0 : -10.2, k = smoothstep(-5.62, -5.7, y) * smoothstep(y1, y1 + 0.08, y) * smoothstep(1.02, 0.94, az); if (k > 0) d -= 0.045 * k * cubo(z, s, 0.166); if (atras) d = hunde(d, max(abs(rect(z, y, -1.1, 1.1, -10.12, -5.5, 0.1)) - 0.014, u + 1), 0.022, 0.008); }
   if (p < 0.4 && x < 3) d = hunde(d, max(abs(p - 0.16) - 0.016, x - 1.9 - (y + 5) * 0.38, 0.9 - az, -10.5 - y), 0.035, 0.012);                                               // junta del dorso intercambiable
   d = smax(d, -max(rect(x, y, 1.18, 1.52, -4.62, -4.3, 0.04), 1.16 - az), 0.015);                                                                                          // muescas de su eje
   d = smax(d, -max(hypot(y + 10.62, z) - 0.17, x + 0.3), 0.015); d = smax(d, -max(-11.3 + 0.34 * (1 - (z / 1.05) ** 2) - y > 0 ? -1 : (y + 11.3 - 0.34 * (1 - (z / 1.05) ** 2)) * 0.8, x - 0.3, az - 1.05), 0.03);    // agujero y arco de la base
@@ -71,10 +71,10 @@ const SY = 1.2;
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), T = 'acero_negro', N = 'polimero_negro', S = 'tenifer', g = 'grabado_fino', plano = (x, y, z, w, h, r) => ({ mat: 'punto_blanco', plano: { x, y, z, w, h, r } }), fino = { peso: 400 };
 export const PARTS = [
-  C('armazon', armazon, [-1.35, 18.7, -11.6, -0.95, -1.8, 1.8], 0.031, 330000, N, { extra: [{ sdf: chapa, b: [0.4, 3.05, -9.75, -8.65, 1.38, 1.56], cell: 0.016, tris: 5000, mat: 'acero_claro' }], decals: [rot('', ...LG, 0.86, 0.71, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] })] }),
-  C('corredera', corredera, [-0.1, 18.8, -2.1, 1.25, -1.4, 1.4], 0.0245, 190000, S, { decals: [rot('', 12.2, -0.1, 1.1, 0.91, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] }), rot('17', 10.72, -0.14, 0.5, 0.52, -1, g, fino), rot('Gen5', 9.92, -0.25, 0.86, 0.3, -1, g, fino), rot('AUSTRIA', 8.35, -0.18, 1.42, 0.3, -1, g, fino), rot('9x19', 6.4, -0.16, 0.78, 0.36, -1, g, fino), rot('GVS 175', 8.9, -0.42, 1.5, 0.24, 1, g, fino), rot('', 5.1, -0.35, 0.44, 0.36, 1, g, { svg: LOGO, vb: [0, 0, 104, 86] })] }),
+  C('armazon', armazon, [-1.35, 18.7, -11.6, -0.95, -1.8, 1.8], 0.031, 330000, N, { extra: [{ sdf: chapa, b: [0.4, 3.05, -9.75, -8.65, 1.38, 1.56], cell: 0.016, tris: 5000, mat: 'acero_claro' }], decals: [rot('', ...LG, 0.86, 0.71, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] }), rot('MADE IN AUSTRIA', 1.72, -9.04, 1.5, 0.16, 1, 'tinta_chapa', { alza: 0.062 }), rot('GLOCK, INC., SMYRNA, GA.', 1.72, -9.34, 1.95, 0.16, 1, 'tinta_chapa', { alza: 0.062 })] }),
+  C('corredera', corredera, [-0.1, 18.8, -2.1, 1.25, -1.4, 1.4], 0.021, 215000, S, { decals: [rot('', 12.2, -0.1, 1.1, 0.91, -1, g, { svg: LOGO, vb: [0, 0, 104, 86] }), rot('17', 10.72, -0.14, 0.5, 0.52, -1, g, fino), rot('Gen5', 9.92, -0.25, 0.86, 0.3, -1, g, fino), rot('AUSTRIA', 8.35, -0.18, 1.42, 0.3, -1, g, fino), rot('9x19', 6.4, -0.16, 0.78, 0.36, -1, g, fino), rot('', 5.1, -0.35, 0.44, 0.36, 1, g, { svg: LOGO, vb: [0, 0, 104, 86] })] }),
   C('placa_optica', tapaOptica, [2, 7, 0.8, 1.25, -1.05, 1.05], 0.016, 14000, S),
-  C('canon', canon, [7.5, 19, -0.9, 1.2, -0.95, 1.25], 0.022, 50000, T, { decals: [rot('GVS 175', 9, 0.68, 1.3, 0.2, 1, g, fino), rot('9x19', 9, 0.3, 0.62, 0.22, 1, g, fino)] }),
+  C('canon', canon, [7.5, 19, -0.9, 1.2, -0.95, 1.25], 0.022, 50000, T, { decals: [rot('9x19', 9, 0.3, 0.62, 0.22, 1, g, fino)] }),
   C('muelle', guia, [9.6, 18.75, -1.85, -0.85, -0.5, 0.5], 0.022, 17000, 'acero_claro'), C('nucleo', nucleo, [0.8, 5.3, -1.85, -1.1, -0.85, 0.85], 0.03, 5000, N),
   C('gatillo', gatillo, [6.8, 8.25, -5.25, -2.7, -0.45, 0.45], 0.015, 22000, 'polimero_liso', { extra: [{ nodo: 'gatillo_seguro', pivote: [...EJE, 0], sdf: seguro, b: [-0.2, 0.75, -1.3, 0.6, -0.16, 0.16], cell: 0.012, tris: 12000, mat: 'polimero_liso' }, { sdf: eje(EJE, 0.1, 0.345), b: [7.4, 7.7, -3.7, -3.4, -0.4, 0.4], cell: 0.014, tris: 1500, mat: 'acero_claro' }] }),
   C('tapa', tapa, [-0.12, 0.2, -1.2, 0.75, -0.9, 0.9], 0.012, 26000, S), C('extractor', extractor, [5.55, 7.8, 0.2, 0.7, 0.85, 1.35], 0.016, 5000, T),
@@ -85,3 +85,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial'; // letra de palo seco tipo DIN, como la de la marca
+/** Quinta generación: nDLC negro liso, polímero mate y chapa metálica con su rótulo. */
+export const MATERIALES = { tenifer: [0x26272a, 0.7, 0.4, 'metal', 0.25], polimero_negro: [0x242527, 0, 0.67, 'polimero', 0.24], grabado_fino: [0x5d5f63, 0.4, 0.5, null, 0, { tinta: 0.72 }], tinta_chapa: [0x1c1d1f, 0, 0.6, null, 0, { tinta: 0.9 }] };

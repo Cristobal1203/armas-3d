@@ -30,7 +30,7 @@ export function montajeCurvo(spec, modelo) {
   const alambre = spec.claro ? cerrado(espiras(deTubo(spec))) : (u) => u;
   const vivo = new Muelle();
   const t = { spec, vivo, piezas: { base, placa, muelle, elevador, cartuchos, cuerpo }, n: -1, baja: 0,
-    tipo(v, b) { real(spec.cal, b, ligero).forEach(([g, m], i) => { malla[i].geometry = g; const q = malla[i].material; if (q.map !== m.map) { q.map = m.map; q.bumpMap = m.bumpMap; q.needsUpdate = true; } }); },
+    tipo(v, b) { real(spec.cal, b, ligero).forEach(([g, m], i) => { malla[i].geometry = g; const q = malla[i].material; if (q.map !== m.map) { Object.assign(q, { map: m.map, bumpMap: m.bumpMap, roughnessMap: m.roughnessMap, needsUpdate: true }); } }); },
     gastar() { if (t.n < 1) return; t.poner(t.n - 1); vivo.empujar(0.42); t.dibujar(); }, mover(dt) { if (vivo.paso(dt)) t.dibujar(); },
     poner(n) { n = Math.max(0, Math.min(spec.cap, n)); if (n === t.n) return; t.n = n; t.dibujar(true); },
     dibujar(todo) {

@@ -44,7 +44,7 @@ Sigue el desmontaje de limpieza del manual del Ejército de EE. UU. No separa el
 ## Aproximado
 
 - El disparo es de una AR-15 real. El manejo usa grabaciones de otras armas.
-- El número de serie es inventado.
+- No lleva número de serie, para no inventar inscripciones.
 
 El interior es simplificado.
 

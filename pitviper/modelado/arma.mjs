@@ -2,6 +2,7 @@
 import { abs, max, min, hypot, atan2, sin, cos, PI, span, cylX, extrude, smin, smax, clamp, pz, discoZ, discoY, capsula, rect, hunde, alza, tornillo, resorteX, rot } from '../../tools/util.mjs';
 import { modelosDe } from '../../tools/cargador-curvo.mjs';
 import { exterior } from '../../src/data/curvo.js';
+import { letrero, EMBLEMA, TEXAS } from './letras.mjs';
 import { CARGADORES, INCL, ORIGEN } from '../datos/arma.js';
 // Los contornos están en los puntos de la foto lateral; K los pasa a centímetros, con el eje del cañón en y = 0.
 const K = 0.0512, X = (p) => (p - 70) * K, Y = (p) => (53 - p) * K, U = (x) => x / K + 70, V = (y) => 53 - y / K, px = (l, r = 0.06) => pz(l.map(([a, b, q = r]) => [X(a), Y(b), q]), r);
@@ -63,15 +64,12 @@ const PUNT = px([[115, 89, 0.3], [152, 88, 0.45], [162, 95, 0.35], [166, 116, 0.
 export const rugoso = (x, y, z) => min(max(-0.14 - frente(x, y), abs(z) - 1.0), panelRug(x, y, z)), panelRug = (x, y, z) => max(PUNT(x, y) + 0.03, 1.0 - abs(z), ...TORN.map(([a, b]) => 0.47 - hypot(x - a, y - b)));
 /** Franja delantera de la empuñadura, también punteada. */
 const frente = (x, y) => { const a = U(x), b = V(y); return b > 186 && b < 286 ? (((a - 169) * 112 + (b - 180) * 31) / 116.2) * K : -9; };
-const azar = (i, j, k) => { const v = sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
-/** Punteado hecho a mano: bultos irregulares, ninguno alineado con otro. Va de -1 a 1. */
-const grano = (x, y) => { const u = x / 0.088, v = y / 0.088, i = Math.floor(u), j = Math.floor(v); let m = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) m = min(m, hypot(i + p + azar(i + p, j + q, 1) - u, j + q + azar(i + p, j + q, 2) - v)); return 1 - min(1, m * 1.25) * 2; };
 function empunadura(x, y, z) {
   const az = abs(z), palma = 0.1 * max(0, 1 - ((y + 7) / 4.5) ** 2), w = 1.5 + palma - 0.55 * clamp((x - 4.9) / 1.5, 0, 1); let d = smax(GP(x, y), az - w, 0.42); d = smin(d, extrude(GD(x, y), z, 0.62, 0.15), 0.2); d = smax(d, -HG(x, y), 0.06);
-  const q = PUNT(x, y); d = hunde(d, max(abs(q) - 0.025, 1.0 - az), 0.05, 0.015); if (az > 0.95 && q < -0.05) d -= 0.027 * min(1, (-q - 0.05) * 10) * grano(x, y);
+  const q = PUNT(x, y); d = hunde(d, max(abs(q) - 0.025, 1.0 - az), 0.05, 0.015); if (az > 0.95 && q < -0.05) d -= 0.02 * min(1, (-q - 0.05) * 10);
   for (const [a, b] of TORN) d = hunde(d, max(hypot(x - a, y - b) - 0.46, 0.9 - az), 0.14, 0.02);
   if (x > X(268)) d = hunde(d, max(abs(y - 0.15 * Math.round(y / 0.15)) - 0.035, Y(158) - y, y - Y(122)), 0.045, 0.01);
-  const fr = frente(x, y); if (fr > -0.16 && az < 1.02) d -= 0.022 * min(1, (1.02 - az) * 8) * grano(z + 3, y);
+  const fr = frente(x, y); if (fr > -0.16 && az < 1.02) d -= 0.015 * min(1, (1.02 - az) * 8);
   d = smax(d, -hueco(x, y, z), 0.02); return smax(d, -max(hypot(x - X(175), y - Y(151)) - 0.56, z + 1.1), 0.02);
 }
 // Dorso cuadriculado (alojamiento del muelle real, dorso de la empuñadura)
@@ -130,15 +128,15 @@ const tornillos = (x, y, z) => { let d = 9; const w = abs(z); for (const [a, b] 
 const pasadores = (x, y, z) => { let d = discoZ(x, y, z, X(268), Y(115), 0.24, -0.67, 0.67, 0.03); return smax(d, -max(hypot(x - X(268), y - Y(115)) - 0.1, 0.55 - abs(z)), 0.01); };
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), D = 'dlc', A = 'aluminio_negro', T = 'acero_negro', g = 'grabado_claro';
-const TTI = '<path fill="#fff" d="M0 0H100L89 22H70L73 14H84L88 7H12L16 14H33L50 72 57 50H66L50 100 25 22H11Z"/><path fill="#fff" d="M57 22H80L76 30H66L64 36H75L71 44H62L59 53H52Z"/>', LEMA = (t) => `<text x="2" y="34" transform="scale(1.5 1)" font-family="Bahnschrift, Arial, sans-serif" font-weight="500" font-size="44" fill="#fff">${t}</text>`, plano = (x, y, z, w, h, mat, r) => ({ mat, plano: { x, y, z, w, h, r } });
+const plano = (x, y, z, w, h, mat, r) => ({ mat, plano: { x, y, z, w, h, r } });
 const VIPER = '<g fill="#fff" transform="skewX(-14)"><path d="M40 4h52c20 0 24 12 20 27-4 16-14 24-34 24H60l-8 30H30L46 24H36Zm28 18-5 17h14c6 0 9-3 11-9s0-8-6-8Z"/><text x="112" y="85" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="46" textLength="42">IT</text><text x="170" y="85" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="50" textLength="180">VIPER</text></g>';
 export const PARTS = [
-  C('armazon', armazon, [0, 21.2, -5.25, -1.2, -1.3, 1.3], 0.03, 95000, D, { decals: [rot('2011', 6.0, -2.05, 1.05, 0.55, 1, 'pintura', { peso: 700 }), rot('TTI 000019', 15.2, -1.62, 2.2, 0.26, 1, g), rot('9x19', 11.6, -1.62, 0.9, 0.26, 1, g)] }),
+  C('armazon', armazon, [0, 21.2, -5.25, -1.2, -1.3, 1.3], 0.03, 95000, D, { decals: [rot('2011', 6.0, -2.05, 1.05, 0.55, 1, 'pintura', { peso: 700 })] }),
   C('empunadura', empunadura, [-2.3, 11, -12.4, -1.5, -1.75, 1.75], 0.03, 300000, 'polimero_pv', { rugoso, matRugoso: 'polimero_punteado' }),
   C('dorso', dorso, [-2.4, 0.3, -11.1, -6.5, -1.15, 1.15], 0.03, 26000, T),
   C('brocal', brocal, [-2.9, 4.4, -13.9, -10.8, -2.25, 2.25], 0.028, 46000, D),
   C('cola', cola, [-2.9, 1.9, -6.7, -1.2, -1.2, 1.2], 0.03, 20000, T),
-  C('corredera', corredera, [-0.1, 19.5, -1.4, 1.5, -1.25, 1.25], 0.0215, 230000, D, { rugoso: pulido, matRugoso: 'dlc_pulido', decals: [rot('', 10.8, -0.12, 1.15, 1.05, -1, g, { svg: TTI, vb: [0, 0, 100, 100] }), rot('', 8.35, 0.1, 3.7, 0.3, -1, g, { svg: LEMA('TARAN TACTICAL'), vb: [0, 0, 500, 40] }), rot('', 8.35, -0.32, 2.3, 0.21, -1, g, { svg: LEMA('INNOVATIONS'), vb: [0, 0, 420, 40] }), rot('', 7.4, -0.42, 3.3, 0.88, 1, g, { svg: VIPER, vb: [10, 0, 345, 92] }), rot(' ', 11.7, -0.05, 0.75, 0.7, 1, g, { svg: TTI, vb: [0, 0, 100, 100] }), rot('', 11.9, 0, 0.75, 0.75, 1, 'grabado', { cara: 'arriba', giro: -PI / 2, svg: TTI, vb: [0, 0, 100, 100] })] }),
+  C('corredera', corredera, [-0.1, 19.5, -1.4, 1.5, -1.25, 1.25], 0.0215, 230000, D, { rugoso: pulido, matRugoso: 'dlc_pulido', decals: [rot('E', 10.8, -0.12, 1.1, 1.05, -1, g, EMBLEMA), rot('TT', 8.3, 0.1, 3.75, 0.21, -1, g, letrero('TARAN TACTICAL')), rot('IN', 8.15, -0.28, 2.05, 0.16, -1, g, letrero('INNOVATIONS')), rot('', 7.4, -0.42, 3.3, 0.88, 1, g, { svg: VIPER, vb: [10, 0, 345, 92] }), rot('TX', 11.75, -0.05, 1.0, 1.0, 1, g, TEXAS), rot('', 11.9, 0, 0.75, 0.75, 1, 'grabado', { cara: 'arriba', giro: -PI / 2, ...EMBLEMA })] }),
   C('compensador', compensador, [17.4, 21.6, -1.4, 1.5, -1.25, 1.25], 0.022, 42000, D, { rugoso: pulido, matRugoso: 'dlc_pulido' }),
   C('canon', canon, [7.3, 19.7, -1.1, 0.85, -0.85, 0.85], 0.02, 60000, 'cobre_dlc', { decals: [rot('9 x 19', 9.2, 0, 1.3, 0.3, 1, 'tinta_oscura', { cara: 'arriba', peso: 400 })] }),
   C('muelle', muelle, [10.4, 19.3, -1.6, -0.6, -0.5, 0.5], 0.022, 14000, 'acero_claro'), C('nucleo', nucleo, [7.3, 9, -2.4, -1.3, -0.9, 0.9], 0.035, 2500, 'polimero_negro'),
@@ -146,10 +144,13 @@ export const PARTS = [
   C('selector', ejeSeguro, [0.6, 1.5, -2.9, -2, -1.45, 1.45], 0.024, 3000, T, { extra: [1, -1].map((s) => ({ nodo: s > 0 ? 'giro_der' : 'giro_izq', pivote: [...EJE, 0], sdf: palanca(s), b: [-0.65, 2.3, -0.7, 1.2, s > 0 ? 1.15 : -2.1, s > 0 ? 2.1 : -1.15], cell: 0.02, tris: 8000, mat: T })) }),
   C('reten', reten, [5.2, 9.3, -2.4, -1.25, -1.95, 1.35], 0.022, 9000, T), C('boton', boton, [4.7, 6.5, -5.7, -4.3, -1.75, 1.6], 0.018, 11000, T),
   C('martillo', ejeMartillo, [0.7, 1.3, -2, -1.4, -1.35, 1.35], 0.022, 1500, T, { extra: [{ nodo: 'martillo_eje', pivote: [...MP, 0], sdf: martillo, b: [-1.8, 0.5, -0.4, 2.7, -0.36, 0.36], cell: 0.0145, tris: 18000, mat: 'cobre_dlc' }] }),
-  C('mira_trasera', miraTra, [0.1, 4.8, 0.8, 2.1, -1.0, 1.0], 0.0165, 30000, T, { decals: [rot('UP', X(141), 0, 0.3, 0.16, 1, 'grabado', { cara: 'arriba', giro: -PI / 2 }), rot('', X(97), 0, 0.5, 0.5, 1, 'grabado', { cara: 'arriba', giro: -PI / 2, svg: TTI, vb: [0, 0, 100, 100] })] }),
+  C('mira_trasera', miraTra, [0.1, 4.8, 0.8, 2.1, -1.0, 1.0], 0.0165, 30000, T, { decals: [rot('UP', X(141), 0, 0.3, 0.16, 1, 'grabado', { cara: 'arriba', giro: -PI / 2 }), rot('', X(97), 0, 0.5, 0.5, 1, 'grabado', { cara: 'arriba', giro: -PI / 2, ...EMBLEMA })] }),
   C('mira_delantera', miraDel, [17.4, 19.5, 1.25, 1.95, -0.4, 0.4], 0.016, 6000, T, { extra: [{ sdf: fibra, b: [17.5, 19.4, 1.55, 1.82, -0.13, 0.13], cell: 0.014, tris: 2500, mat: 'fibra_verde' }] }),
   C('tornillos', tornillos, [-1.9, 4.1, -12.2, -2.3, -2.1, 2.1], 0.026, 9000, T), C('pasadores', pasadores, [9.8, 10.5, -3.5, -2.8, -0.75, 0.75], 0.022, 1800, T),
   C('visor', visor, [0.8, 6.1, 1.6, 5.5, -1.85, 1.85], 0.032, 26000, A, { extra: [plano(5.3, VY, 0, 2.74, 2.74, 'vidrio', 1), plano(5.25, VY, 0, 0.05, 0.05, 'reticula', 1)], decals: [rot('SRO', 3.3, 2.2, 0.8, 0.32, 1, 'pintura', { peso: 800 }), rot('TRIJICON', 3.4, 2.2, 1.6, 0.24, -1, 'pintura')] }),
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+/** Punteado hecho a mano de la empuñadura, y grabado del tono del arma. */
+export const GRANO = { celda: 0.045, hueco: 0.6 };
+export const MATERIALES = { polimero_punteado: [0x1a1c20, 0, 0.8, 'granulado', 1.2], grabado_claro: [0xb9bbbd, 0.35, 0.42, null, 0, { tinta: 0.92 }] };

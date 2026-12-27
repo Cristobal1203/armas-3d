@@ -97,10 +97,10 @@ const correa = (x, y, z) => { let d = 9, b = 0; for (let i = 0; i < CC.length - 
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, ...o }), P = 'acero_pp', U = { desgaste: 0.42 }, f = { peso: 400 };
 export const PARTS = [
-  C('camisa', camisa, [38.6, 84.7, -2.7, 1.9, -2, 2], 0.042, 210000, P, { ...U, decals: [rot('1943', 46.6, 0, 1.5, 0.5, 1, 'grabado', { cara: 'arriba', peso: 700 }), rot('KA 2858', 57.2, 0, 2.3, 0.42, 1, 'grabado', { cara: 'arriba', ...f })] }),
-  C('tapon', tapon, [32.6, 39.1, -0.6, 2.4, -2, 2], 0.036, 34000, P, U), C('cajon', cajon, [30.6, 57.6, -5.3, 0, -2.05, 2.05], 0.042, 90000, P, { ...U, decals: [rot('KA 2858', 48.4, -1.15, 1.9, 0.36, -1, 'grabado', f)] }),
+  C('camisa', camisa, [38.6, 84.7, -2.7, 1.9, -2, 2], 0.042, 210000, P, { ...U }),
+  C('tapon', tapon, [32.6, 39.1, -0.6, 2.4, -2, 2], 0.036, 34000, P, U), C('cajon', cajon, [30.6, 57.6, -5.3, 0, -2.05, 2.05], 0.042, 90000, P, { ...U, decals: [] }),
   C('pasadores', pasadores, [32.4, 59.4, -3.3, 0.8, -2.2, 2.2], 0.034, 9000, 'acero_gris_ak'),
-  C('culata', culata, [-0.1, 47, -16.9, 0, -2.6, 2.6], 0.055, 150000, 'madera_pp', { desgaste: 0.12, decals: [rot('KA 2858', X(1290), Y(225), 3.2, 0.6, -1, 'tinta_oscura', f)] }), C('escudo', escudo, [16.4, 21, -9.1, -6.1, -2.7, -1.5], 0.028, 14000, P, U), C('cantonera', cantonera, [-0.4, 3, -17.2, -4.6, -2.7, 2.7], 0.045, 26000, P, U),
+  C('culata', culata, [-0.1, 47, -16.9, 0, -2.6, 2.6], 0.055, 150000, 'madera_pp', { desgaste: 0.12 }), C('escudo', escudo, [16.4, 21, -9.1, -6.1, -2.7, -1.5], 0.028, 14000, P, U), C('cantonera', cantonera, [-0.4, 3, -17.2, -4.6, -2.7, 2.7], 0.045, 26000, P, U),
   C('canon', canon, [54.6, 81.8, -1.5, 1.5, -1.5, 1.5], 0.034, 50000, 'acero_gris_ak'), C('mira_delantera', miraDel, [73.8, 79.2, 1.2, 4.2, -1.1, 1.1], 0.028, 24000, P, U),
   C('mira_trasera', miraTra, [39.4, 44.6, 1.1, 3.3, -1.2, 1.2], 0.028, 22000, P, { ...U, extra: [{ nodo: 'hoja_alza', pivote: [XT, 2.12, 0], sdf: hojaL, b: [-0.3, 1, -1, 1, -0.75, 0.75], cell: 0.022, tris: 8000, mat: 'acero_gris_ak' }] }),
   C('cerrojo', cerrojo, [42.9, 54.9, -1.6, 1.4, -1.6, 1.6], 0.042, 30000, 'acero_claro'), C('manija', manija, [47.3, 48.7, -2.1, 0.8, 0.8, 3.3], 0.026, 12000, 'acero_gris_ak', { ...U, extra: [{ sdf: seguro, b: [47.5, 48.5, 0.3, 1, 1.5, 2.7], cell: 0.022, tris: 5000, mat: 'acero_claro' }] }),
@@ -111,3 +111,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.345;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Haya barnizada, más parda, con la veta marcada. */
+export const MATERIALES = { madera_pp: [0xa5683a, 0, 0.4, 'polimero', 0.2, { color: 'veta', paso: 6 }] };

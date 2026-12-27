@@ -21,7 +21,8 @@ export const SONIDOS = {
     "atras": 2,
     "tope": 2,
     "adelante": 3,
-    "disparo_9mm": 1
+    "disparo_9mm": 1,
+    "disparo_9mm_auto": 1
   },
   "kuna": {
     "vacio": 1,

@@ -35,7 +35,7 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 
 - Izquierda: «FNX-45», «TACTICAL», «.45 ACP» y el óvalo de FN, que se repite en la empuñadura
 - Derecha: «STAINLESS STEEL», «FNH USA, Fredericksburg, VA» y «MADE IN USA»
-- El óvalo sale del logotipo de FN con licencia libre que ya tenía el proyecto. El número de serie es inventado
+- El óvalo sale del logotipo de FN con licencia libre que ya tenía el proyecto. No lleva número de serie, para no inventar inscripciones
 
 ## Datos y aproximaciones
 

@@ -9,9 +9,6 @@ const hunde = (d, p, h, k = 0.025) => rebaje(d, p, h, max(k, 0.04));
 const K = 0.0218, X = (p) => (p - 141) * K, Y = (q) => (303 - q) * K, px = (l, r = 0.06) => pz(l.map(([a, b, q = r]) => [X(a), Y(b), q]), r);
 const CI = cos(INCL), SI = sin(INCL), Z9 = exterior('9mm') + 0.06, enMag = (x, y) => { const a = x - ORIGEN[0], b = y - ORIGEN[1]; return [a * CI - b * SI, -a * SI - b * CI]; };
 const hueco = (x, y, z) => { const [u, s] = enMag(x, y), h = s < 1.7 ? Z9 - (1.7 - s) * 0.42 : Z9; return max(rect(u, z, -1.93, 1.93, -h, h, 0.2), 0.35 - s); };
-/** Grano irregular de la empuñadura, de 0 a 1. */
-const azar = (i, j) => { const h = sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
-const grano = (a, b, p = 0.088) => { const u = a / p, v = b / p, i = Math.floor(u), j = Math.floor(v); let m = 9; for (let n = -1; n < 2; n++) for (let k = -1; k < 2; k++) m = min(m, hypot(i + n + 0.2 + azar(i + n, j + k) * 0.6 - u, j + k + 0.2 + azar(j + k + 40, i + n) * 0.6 - v)); return clamp(1.12 - m * 1.75, 0, 1) ** 1.3; };
 
 // ---- Corredera: más corta que el armazón, porque el compensador va delante ----
 const bisel = (y, z) => abs(z) * 0.855 + y * 0.52 - 1.238, FIN = X(871), NC = Y(366);
@@ -70,13 +67,15 @@ const PTX = px([[245, 402, 0.1], [332, 402, 0.15], [342, 412, 0.15], [340, 425, 
 const recta = (a, b, e, f, s) => { const x0 = X(a), y0 = Y(b), ex = X(e) - x0, ey = Y(f) - y0, l = hypot(ex, ey); return (x, y) => s * ((x - x0) * ey - (y - y0) * ex) / l; };
 const FL = recta(353, 602, 329, 716, -1), DL = recta(148, 530, 73, 708, 1), tira = (y) => y < Y(625) && y > Y(706), frente = (x, y) => (tira(y) ? FL(x, y) : -9), dorsoL = (x, y) => (y < Y(545) && y > Y(700) ? DL(x, y) : -9);
 const TOR = [X(296), Y(434)], EST = [X(206), Y(658)], BOT = [X(384), Y(516)];
-export const rugoso = (x, y, z) => min(max(PTX(x, y) + 0.05, 0.9 - abs(z), 0.55 - hypot(x - TOR[0], y - TOR[1])), max(-0.14 - max(frente(x, y), dorsoL(x, y)), abs(z) - 1.0));
+/** Estrella de la marca: contorno en relieve sobre el granulado. */
+const PEST = pz(Array.from({ length: 10 }, (_, i) => { const a = PI / 2 + (i * PI) / 5 - 0.12, r = i % 2 ? 0.31 : 0.72; return [EST[0] + r * cos(a), EST[1] + r * sin(a), 0.01]; }), 0.01), estrella = (x, y) => (hypot(x - EST[0], y - EST[1]) > 1 ? 9 : abs(PEST(x, y) + 0.05) - 0.05);
+export const rugoso = (x, y, z) => min(max(PTX(x, y) + 0.05, 0.9 - abs(z), 0.55 - hypot(x - TOR[0], y - TOR[1]), 0.012 - estrella(x, y)), max(-0.14 - max(frente(x, y), dorsoL(x, y)), abs(z) - 1.0));
 function empunadura(x, y, z) {
   const az = abs(z), [, s] = enMag(x, y), [u] = enMag(x, y), palma = 0.08 * max(0, 1 - ((y + 6) / 3.6) ** 2), w = 1.45 + palma - 0.5 * clamp((x - 5.1) / 1.3, 0, 1); let d = smax(GP(x, y), az - w, 0.4); d = smin(d, extrude(GD(x, y), z, 0.58, 0.12), 0.15); d = smax(d, -HG(x, y), 0.05);
   d = hunde(d, max(capsula(x, y, X(362), Y(520), X(386), Y(508), 0.68), 0.6 - az), 0.12, 0.12);                  // rebaje del botón
   const q = PTX(x, y); d = hunde(d, max(abs(q) - 0.03, 0.95 - az), 0.05, 0.02);
-  if (az > 0.85 && q < -0.05 && hypot(x - TOR[0], y - TOR[1]) > 0.5) d += 0.055 * min(1, (-q - 0.05) * 9) * (1 - grano(u, s));
-  const f = max(frente(x, y), dorsoL(x, y)); if (f > -0.25 && az < 1.05) d += 0.04 * min(1, (1.05 - az) * 8) * (1 - grano(z, s));
+  if (az > 0.85 && q < -0.05 && hypot(x - TOR[0], y - TOR[1]) > 0.5) { d += 0.035 * min(1, (-q - 0.05) * 9) * clamp(estrella(x, y) * 14 + 0.1, 0, 1); }
+  const f = max(frente(x, y), dorsoL(x, y)); if (f > -0.25 && az < 1.05) d += 0.025 * min(1, (1.05 - az) * 8);
   d = hunde(d, max(rect(x, y, X(345), X(387), Y(427), Y(405), 0.08), 0.9 - az), 0.03, 0.02);                      // recuadro bajo el retén
   d = hunde(d, max(hypot(x - TOR[0], y - TOR[1]) - 0.49, 0.9 - az), 0.07, 0.02); d = smax(d, -hueco(x, y, z), 0.02);
   return smax(d, -max(hypot(x - BOT[0], y - BOT[1]) - 0.36, abs(z) < 0.95 ? 9 : -9), 0.02);
@@ -132,16 +131,16 @@ const pasadores = (x, y, z) => { const w = abs(z), c = [X(612), Y(455)]; let d =
 /** Uso: los cantos del metal y del anodizado se aclaran más que los del polímero. */
 const uso = (m) => (/gris_hd/.test(m) ? 0.5 : /polimero|goma|arena/.test(m) ? 0.13 : /negro|dlc|coyote/.test(m) ? 0.42 : undefined);
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, desgaste: uso(mat), ...o, ...(o.extra && { extra: o.extra.map((e) => (e.plano ? e : { desgaste: uso(e.mat), ...e })) }) }), T = 'gris_hd', B = 'dlc';
-const plano = (x, y, w, h, mat, r = 0.2) => ({ mat, plano: { x, y, z: 0, w, h, r } }), star = (x, y, w, s, m, o = {}) => rot('', x, y, w, w, s, m, { svg: ESTRELLA, vb: [0, 0, 100, 100], ...o });
-const G = 'grabado', YL = Y(384);
+const plano = (x, y, w, h, mat, r = 0.2, o = {}) => ({ mat, plano: { x, y, z: 0, w, h, r, ...o } }), star = (x, y, w, s, m, o = {}) => rot('', x, y, w, w, s, m, { svg: ESTRELLA, vb: [0, 0, 100, 100], ...o });
+const LETRA = { fuente: 'Bahnschrift, Arial', peso: 600 }, G = 'grabado', YL = Y(384);
 export const PARTS = [
-  C('armazon', armazon, [1.5, 17.2, -3.1, -1.25, -1.25, 1.25], 0.0275, 95000, T, { alcance: 3.2, decals: [rot('20', X(826), YL, 0.44, 0.3, -1, G), star(X(804), YL, 0.42, -1, G), rot('11', X(784), YL, 0.3, 0.3, -1, G), rot('HD', X(752), YL, 0.5, 0.3, -1, G), rot('STACCATO', X(764), YL, 1.75, 0.27, 1, G), star(X(816), YL, 0.4, 1, G), rot('C4X', X(844), YL, 0.72, 0.27, 1, G)] }),
-  C('empunadura', empunadura, [-1.9, 11.8, -9.2, -1.7, -1.65, 1.65], 0.025, 360000, 'polimero_liso', { rugoso, matRugoso: 'polimero_punteado', decals: [star(...EST, 1.35, 1, G), star(...EST, 1.35, -1, G)] }),
+  C('armazon', armazon, [1.5, 17.2, -3.1, -1.25, -1.25, 1.25], 0.0275, 95000, T, { alcance: 3.2, decals: [rot('20', X(826), YL, 0.44, 0.3, -1, G, LETRA), star(X(804), YL, 0.42, -1, G), rot('11', X(784), YL, 0.3, 0.3, -1, G, LETRA), rot('HD', X(752), YL, 0.5, 0.3, -1, G, LETRA), rot('STACCATO', X(764), YL, 1.75, 0.25, 1, G, LETRA), star(X(816), YL, 0.4, 1, G), rot('C4X', X(844), YL, 0.72, 0.25, 1, G, LETRA)] }),
+  C('empunadura', empunadura, [-1.9, 11.8, -9.2, -1.7, -1.65, 1.65], 0.025, 360000, 'polimero_liso', { rugoso, matRugoso: 'polimero_punteado', }),
   C('brocal', brocal, [-2.3, 5.1, -10.9, -8.5, -2.15, 2.15], 0.025, 40000, 'aluminio_negro'), C('brocal_c', brocalC, [-1.9, 4.8, -10.6, -8.8, -1.8, 1.8], 0.025, 26000, 'polimero_liso'), C('brocal_r', brocalR, [-2.5, 5.3, -11.1, -8.2, -2.3, 2.3], 0.025, 48000, 'aluminio_negro'),
   C('cola', cola, [-2.4, 2, -4.5, -1.2, -1.25, 1.25], 0.026, 26000, T),
   C('corredera', corredera, [-0.2, 16.05, -1.45, 1.3, -1.25, 1.25], 0.0215, 230000, T),
   C('extractor', extractor, [3.3, 7.1, -0.35, 0.3, 0.88, 1.22], 0.018, 5000, T),
-  C('canon', canon, [6.8, 16.3, -1.1, 1.15, -1, 1], 0.021, 42000, B, { decals: [rot('9mm', 8.3, 0, 0.7, 0.24, 1, G, { cara: 'arriba', peso: 400 })], extra: [{ sdf: compensador, b: [15.85, 17.15, -1.45, 1.3, -1.25, 1.25], cell: 0.019, tris: 34000, mat: T }] }),
+  C('canon', canon, [6.8, 16.3, -1.1, 1.15, -1, 1], 0.021, 42000, 'acero_st', { decals: [rot('9mm', 8.3, 0, 0.7, 0.24, 1, G, { cara: 'arriba', peso: 400 })], extra: [{ sdf: compensador, b: [15.85, 17.15, -1.45, 1.3, -1.25, 1.25], cell: 0.019, tris: 34000, mat: T }] }),
   C('muelle', muelle, [10, 16.95, -2, -0.8, -0.55, 0.55], 0.022, 14000, B), C('nucleo', nucleo, [7.1, 9, -2.4, -1.3, -0.9, 0.9], 0.035, 2500, 'acero_claro'),
   C('gatillo', gatillo, [6, 7.6, -5.5, -2.9, -0.4, 0.4], 0.016, 14000, 'aluminio_negro'),
   C('selector', ejeSeguro, [0.5, 1, -2.2, -1.7, -1.4, 1.4], 0.022, 2500, T, { extra: [1, -1].map((s) => ({ nodo: s > 0 ? 'giro_der' : 'giro_izq', pivote: [...EJE, 0], sdf: palanca(s), b: [-1.3, 2.6, -1.3, 0.85, s > 0 ? 1.1 : -1.9, s > 0 ? 1.9 : -1.1], cell: 0.021, tris: 13000, mat: T })) }),
@@ -149,9 +148,12 @@ export const PARTS = [
   C('martillo', ejeMartillo, [0, 0.4, -2.1, -1.6, -1.2, 1.2], 0.022, 1500, B, { extra: [{ nodo: 'martillo_eje', pivote: [...MP, 0], sdf: martillo, b: [-1, 0.6, -0.4, 2.6, -0.35, 0.35], cell: 0.0155, tris: 14000, mat: B }] }),
   C('mira_trasera', miraTra, [5.8, 6.7, 1.05, 2.2, -0.6, 0.6], 0.015, 8000, B), C('mira_delantera', miraDel, [14.5, 16, 0.95, 2, -0.7, 0.7], 0.013, 8000, B, { extra: [{ sdf: punto, b: [14.7, 15.15, 1.54, 1.82, -0.13, 0.13], cell: 0.013, tris: 1500, mat: 'verde_hd' }] }),
   C('placa_optica', tapaV, [0.25, 5.8, 0.55, 1.3, -1.25, 1.25], 0.019, 16000, T),
-  C('visor', visor, [-0.07, 5.83, 0.55, 3.5, -1.5, 1.5], 0.026, 30000, 'aluminio_negro', { extra: [plano(XA(350) - OX, VY, 2.24, 1.5, 'vidrio', 0.3), plano(XA(352) - OX, VY, 0.05, 0.05, 'reticula', 1)], decals: [rot('+', XA(444) - OX, 1.07, 0.22, 0.22, 1), rot('-', XA(462) - OX, 1.07, 0.2, 0.1, 1), rot('-', XA(444) - OX, 1.07, 0.2, 0.1, -1), rot('+', XA(462) - OX, 1.07, 0.22, 0.22, -1)] }),
+  C('visor', visor, [-0.07, 5.83, 0.55, 3.5, -1.5, 1.5], 0.026, 30000, 'aluminio_negro', { extra: [plano(XA(350) - OX, VY, 2.24, 1.5, 'vidrio', 0.3, { cara: 1 }), plano(XA(350) - OX, VY, 2.24, 1.5, 'vidrio', 0.3, { cara: 1, delante: true }), plano(XA(352) - OX, VY, 0.05, 0.05, 'reticula', 1)], decals: [rot('+', XA(444) - OX, 1.07, 0.22, 0.22, 1), rot('-', XA(462) - OX, 1.07, 0.2, 0.1, 1), rot('-', XA(444) - OX, 1.07, 0.2, 0.1, -1), rot('+', XA(462) - OX, 1.07, 0.22, 0.22, -1)] }),
   C('linterna', linterna, [10.2, 20.1, -6.3, -2.95, -1.75, 1.75], 0.034, 30000, 'aluminio_negro', { extra: [{ mat: 'lente', plano: { x: 19.72, y: LY - 0.2, z: 0, w: 2.66, h: 2.66, r: 1, al: 1 } }, { mat: 'led', plano: { x: 19.62, y: LY - 0.2, z: 0, w: 0.6, h: 0.6, r: 1, al: 1 } }], decals: [1, -1].flatMap((s) => [rot('TLR-1 HL', 13.8, LY - 0.08, 2.1, 0.42, s), rot('STREAMLIGHT', 13.8, LY - 0.56, 1.9, 0.2, s)]) }),
-  C('tornillos', tornillos, [2.9, 3.9, -3.4, -2.35, -1.55, 1.55], 0.02, 6000, B), C('pasadores', pasadores, [-1.1, 10.6, -9.7, -3, -1.7, 1.7], 0.03, 4000, B),
+  C('tornillos', tornillos, [2.9, 3.9, -3.4, -2.35, -1.55, 1.55], 0.02, 6000, 'acero_st'), C('pasadores', pasadores, [-1.1, 10.6, -9.7, -3, -1.7, 1.7], 0.03, 4000, B),
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const GRANO = { celda: 0.038, hueco: 0.6 };
+/** [color, metal, rugosidad, textura, relieve]: granulado negro de la empuñadura, grabado del tono del arma y acero visto del cañón y los tornillos. */
+export const MATERIALES = { polimero_punteado: [0x1d1e20, 0, 0.8, 'granulado', 1.1], grabado: [0x26282b, 0.6, 0.45, null, 0, { tinta: 0.94 }], acero_st: [0xb4b6ba, 0.95, 0.3, 'metal', 0.25] };

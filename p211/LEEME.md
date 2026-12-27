@@ -36,7 +36,7 @@ Además de estas, lleva las variantes comunes de su calibre (`src/data/cargas.js
 - 216 mm de largo, cañón de 112 mm y 1,3 kg
 - Las proporciones salen de dos fotos laterales, escaladas al largo publicado
 - El tubo de los cargadores mide lo mismo en los de 10, 17, 21 y 23; el largo del de 30 es estimado
-- «SIG SAUER» y «P211» van en letra normal: no hay un logotipo con licencia libre. El medallón del visor es liso y el número de serie, inventado
+- «SIG SAUER» y «P211» van en letra normal: no hay un logotipo con licencia libre. El medallón del visor es liso. No lleva número de serie
 - El recorrido de la corredera (4,1 cm) es el que permite el modelo
 - No se pudo leer su manual: el armado sigue las fotos del despiece y el desmontaje de limpieza de la Staccato XC, de la misma familia
 - Sonidos: no hay grabación libre de la P211. El disparo mezcla tres pistolas reales y el manejo es de una 1911 real. Ver `CREDITOS.md`

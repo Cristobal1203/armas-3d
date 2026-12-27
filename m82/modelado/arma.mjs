@@ -90,9 +90,9 @@ const pasadores = (x, y, z) => { const az = abs(z); let d = 99; for (const [a, b
 
 const C = (id, sdf, b, cell, tris, mat, o = {}) => ({ id, sdf, b, cell, tris, mat, alcance: 3.2, ...o }), G = 'gris_metal', A = 'acero_negro', AN = 'aluminio_negro', P = 'polimero_negro', plano = (x, y, z, w, h, mat) => ({ mat, plano: { x, y, z, w, h, r: 1 } });
 export const PARTS = [
-  C('cajon', cajon, [4.3, 114.1, -3.7, 2.95, -2.85, 2.85], 0.125, 150000, G, { decals: [rot('BARRETT FIREARMS MFG., INC.', 24, 0.55, 13, 0.62, -1, 'pintura', { peso: 600 }), rot('MURFREESBORO, TN  U.S.A.', 24, 1.5, 9, 0.5, -1, 'pintura', { peso: 600 }), rot('M82A1', 61, 0.7, 5.2, 1.2, -1, 'pintura', { peso: 800 }), rot('CAL .50 BMG', 52, 0.7, 5.4, 0.62, -1, 'pintura', { peso: 600, cal: '50bmg' }), rot('CAL .416 BARRETT', 52, 0.7, 6.4, 0.62, -1, 'pintura', { peso: 600, cal: '416' })] }),
+  C('cajon', cajon, [4.3, 114.1, -3.7, 2.95, -2.85, 2.85], 0.125, 150000, G, { decals: [rot('BARRETT FIREARMS MFG., INC.', 24, 0.55, 13, 0.62, -1, 'grab_82', { peso: 600 }), rot('MURFREESBORO, TN  U.S.A.', 24, 1.5, 9, 0.5, -1, 'grab_82', { peso: 600 }), rot('M82A1', 61, 0.7, 5.2, 1.2, -1, 'grab_82', { peso: 800 }), rot('CAL .50 BMG', 52, 0.7, 5.4, 0.62, -1, 'grab_82', { peso: 600, cal: '50bmg' }), rot('CAL .416 BARRETT', 52, 0.7, 6.4, 0.62, -1, 'grab_82', { peso: 600, cal: '416' })] }),
   C('riel', riel, [41.2, 113.4, 2.4, 4.7, -1.2, 1.2], 0.085, 60000, A),
-  C('armazon', armazon, [4.5, 72.4, -12.1, -1.4, -3.0, 3.0], 0.11, 90000, G, { decals: [1, -1].flatMap((s) => [rot('BARRETT', 60.5, -5.0, 8.6, 1.25, s, 'pintura', { peso: 900 }), rot('MODEL 82A1', 57.4, -6.75, 5.2, 0.56, s, 'pintura', { peso: 600 })]).concat([rot('SER. 000019', 56.6, -7.8, 3.8, 0.46, 1, 'pintura', { peso: 600 }), rot('S', 40.3, -6.3, 0.4, 0.55, -1, 'pintura'), rot('F', 43.6, -3.95, 0.4, 0.5, -1, 'rojo')]) }),
+  C('armazon', armazon, [4.5, 72.4, -12.1, -1.4, -3.0, 3.0], 0.11, 90000, G, { decals: [1, -1].flatMap((s) => [rot('BARRETT', 60.5, -5.0, 8.6, 1.25, s, 'grab_82', { peso: 900 }), rot('MODEL 82A1', 57.4, -6.75, 5.2, 0.56, s, 'grab_82', { peso: 600 })]).concat([rot('S', 40.3, -6.3, 0.4, 0.55, -1, 'pintura'), rot('F', 43.6, -3.95, 0.4, 0.5, -1, 'rojo')]) }),
   C('placa', placa, [3.8, 6.5, -13.6, 2.8, -2.4, 2.4], 0.085, 12000, G), C('cantonera', cantonera, [0.2, 4.2, -13, 2.5, -2.4, 2.4], 0.075, 22000, 'goma'),
   C('culata', culata, [5.2, 23.4, -13.5, -3.3, -1.45, 1.45], 0.08, 20000, AN), C('monopie', monopie, [4.2, 9.5, -25.6, -4.2, -2.1, 2.1], 0.07, 18000, A), C('empunadura', empunadura, [32.8, 43.5, -19.3, -7.3, -1.7, 1.7], 0.06, 34000, P),
   C('canon', canon, [70.8, 135.6, -2, 2, -2, 2], 0.09, 46000, A), C('freno', freno, [131.7, 145.7, -2.4, 2.4, -4, 4], 0.075, 30000, A),
@@ -111,3 +111,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 0.27;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Rótulos del cajón grabados, no pintados. */
+export const MATERIALES = { grab_82: [0x9b9da0, 0.4, 0.5, null, 0, { tinta: 0.8 }] };

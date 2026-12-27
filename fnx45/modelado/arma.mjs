@@ -131,7 +131,7 @@ const plano = (x, y, w, h, mat, r = 0.2, o = {}) => ({ mat, plano: { x, y, z: 0,
 // Monograma de FN: el círculo del logotipo del proyecto, estirado hasta el óvalo que lleva la pistola
 const EST = 1.36, FNO = { svg: `<g transform="scale(${EST} 1) translate(-459.5 -1.5)">${LOGO.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`, vb: [0, 0, 138.5 * EST, 138.5] };
 export const PARTS = [
-  C('armazon', armazon, [-1.9, 17.55, -13, -1.2, -1.8, 1.8], 0.0265, 300000, F, { extra: [{ sdf: puntosR, b: [RO[0] - 0.2, RO[0] + 0.2, RO[1] - 0.2, RO[1] + 0.2, -1.5, 1.5], cell: 0.014, tris: 2500, mat: 'rojo_fnx' }], decals: [...[1, -1].map((s) => rot('', FN[0], FN[1], 1.5, 1.14, s, 'relieve_fnx', FNO)), rot('FX3U000028', X(376), Y(99), 2.4, 0.25, 1, G, { peso: 500 })] }),
+  C('armazon', armazon, [-1.9, 17.55, -13, -1.2, -1.8, 1.8], 0.0265, 300000, F, { extra: [{ sdf: puntosR, b: [RO[0] - 0.2, RO[0] + 0.2, RO[1] - 0.2, RO[1] + 0.2, -1.5, 1.5], cell: 0.014, tris: 2500, mat: 'rojo_fnx' }], decals: [...[1, -1].map((s) => rot('', FN[0], FN[1], 1.5, 1.14, s, 'relieve_fnx', FNO)),] }),
   C('dorso', dorso, [-2.1, 0.8, -12, -4.5, -1.5, 1.5], 0.0265, 70000, F),
   C('corredera', corredera, [-0.75, 17.55, -1.3, 1.2, -1.45, 1.45], 0.0215, 210000, T, { extra: [{ sdf: cierre, b: [0.35, 0.95, -1.2, 0.55, -0.55, 0.55], cell: 0.018, tris: 4000, mat: B }, { sdf: aguja, b: [0.45, 0.85, -0.2, 0.14, -0.17, 0.17], cell: 0.013, tris: 1500, mat: 'acero_claro' }], decals: [rot('FNX-45', XI(230.5), YI(230, 155.5), 2.35, 0.47, -1, G, { peso: 500 }), rot('TACTICAL', XI(284), YI(284, 151), 1.62, 0.2, -1, G, { peso: 500 }), rot('.45 ACP', XI(122), YI(122, 157), 1.06, 0.22, -1, G, { peso: 500 }), rot('', XI(354.5), YI(354, 144), 1.72, 1.265, -1, G, FNO),
     rot('STAINLESS STEEL', X(190.5), Y(78.5), 2.42, 0.19, 1, G, { peso: 500 }), rot('FNH USA, Fredericksburg, VA', X(316), Y(77.5), 4.05, 0.21, 1, G, { peso: 500 }), rot('MADE IN USA', X(401), Y(77.5), 1.85, 0.19, 1, G, { peso: 500 })] }),
@@ -152,3 +152,6 @@ export const PARTS = [
 ];
 export const MODELOS = modelosDe(CARGADORES);
 export const ESCALA = 1;
+export const FUENTE = 'Bahnschrift, Arial';
+/** Láser sobre la arena: marrón apagado, con el borde hundido. */
+export const MATERIALES = { grabado_fnx: [0x5e4d33, 0, 0.62, null, 0, { tinta: 0.88 }] };
