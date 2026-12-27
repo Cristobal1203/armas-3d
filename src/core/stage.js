@@ -24,22 +24,20 @@ export const LUCES = {
 };
 
 /** Entorno HDR de estudio: cajas de luz renderizadas a un mapa PMREM, sin archivos externos. */
-function entornoEstudio(renderer) {
+export function entornoEstudio(renderer, { base = [[0.035, 0.037, 0.04], [0.2, 0.21, 0.225]], cajas, tinte = 0xffffff } = {}) {
   const s = new THREE.Scene();
+  const T = new THREE.Color(tinte), g3 = (k) => `vec3(${T.toArray().map((c, i) => ((k[i] ?? k) * c).toFixed(4))})`;
   s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'varying vec3 p; void main(){ vec3 c = mix(vec3(.035,.037,.04), vec3(.2,.21,.225), smoothstep(-.3,1.,p.y)); gl_FragColor = vec4(c,1.); }',
+    fragmentShader: `varying vec3 p; void main(){ vec3 c = mix(${g3(base[0])}, ${g3(base[1])}, smoothstep(-.3,1.,p.y)); gl_FragColor = vec4(c,1.); }`,
   })));
   const panel = (w, h, pos, k, tint = 0xffffff) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(k), side: THREE.DoubleSide }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiply(T).multiplyScalar(k), side: THREE.DoubleSide }));
     m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
   };
-  panel(26, 9, [0, 22, 4], 9);
-  panel(5, 26, [-24, 8, 14], 7, 0xfff0dd);
-  panel(5, 26, [25, 9, 10], 5, 0xe4edff);
-  panel(34, 3, [0, 7, -26], 9);
-  panel(30, 2, [0, 5, 28], 3.5);
-  const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, 0.018).texture;
+  for (const c of cajas ?? [[26, 9, [0, 22, 4], 9], [5, 26, [-24, 8, 14], 7, 0xfff0dd], [5, 26, [25, 9, 10], 5, 0xe4edff], [34, 3, [0, 7, -26], 9], [30, 2, [0, 5, 28], 3.5]]) panel(...c);
+  const g = new THREE.PMREMGenerator(renderer), rt = g.fromScene(s, 0.018), t = rt.texture; t.addEventListener('dispose', () => rt.dispose()); // soltar solo la textura dejaría ocupada la tarjeta gráfica
+ 
   g.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   return t;
 }
@@ -51,7 +49,7 @@ export class Stage {
     r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color(GRAFITO); this.scene.fog = new THREE.Fog(GRAFITO, 170, 420);
-    this.scene.environment = entornoEstudio(r);
+    this.scene.environment = this.entorno = entornoEstudio(r);
     this.camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
     this.luz = { ...LUCES.estudio, preset: 'estudio', exposicion: 1.5 };
     this.foco = 0; // 0..1: atenúa el estudio para destacar la pieza seleccionada
@@ -102,10 +100,16 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, c.px));
     this.composer?.dispose(); this.passes?.forEach((p) => p.dispose?.());
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
-    const comp = (this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: c.msaa })));
-    comp.addPass(new RenderPass(this.scene, this.camera));
+    const comp = (this.composer = this.cadena(size.x, size.y, c)); this.resplandor = comp.passes.find((p) => p instanceof UnrealBloomPass);
+    if (!c.msaa) comp.addPass(new SMAAPass());
+    this.passes = comp.passes; this.resize();
+  }
+  /** Pasos de una imagen: escena, oclusión, resplandor y revelado. La usan la pantalla y las fotos del estudio. */
+  cadena(w, h, c, camara = this.camera) {
+    const size = { x: w, y: h }, comp = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: c.msaa })); comp.setPixelRatio(1);
+    comp.addPass(new RenderPass(this.scene, camara));
     if (c.ao) {
-      const ao = new GTAOPass(this.scene, this.camera, size.x, size.y);
+      const ao = new GTAOPass(this.scene, camara, size.x, size.y);
       ao.updateGtaoMaterial({ radius: 1.1, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16 });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 });
       const render = ao.render.bind(ao); // siluetas y ayudas no deben oscurecer la escena
@@ -113,9 +117,7 @@ export class Stage {
       comp.addPass(ao);
     }
     if (c.bloom) comp.addPass(new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.08, 0.5, 1.0));
-    comp.addPass(new OutputPass());
-    if (!c.msaa) comp.addPass(new SMAAPass());
-    this.passes = comp.passes; this.resize();
+    comp.addPass(new OutputPass()); return comp;
   }
   /** Si el equipo va justo, baja un poco la resolución: se nota mucho menos que los tirones. Devuelve falso si ya no puede más. */
   aligerar() { if (this.escala <= 0.6) return false; this.escala = Math.max(0.6, this.escala * 0.86); this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.q.px) * this.escala); this.resize(); return true; }
@@ -125,7 +127,7 @@ export class Stage {
     this.renderer.compile(this.scene, this.camera); this.render(0.016); for (const o of ocultos) o.visible = false; for (const o of sueltos) o.frustumCulled = true;
   }
   /** Tras perder y recuperar el contexto gráfico, los mapas dibujados en la tarjeta están vacíos. */
-  rehacer() { this.scene.environment?.dispose(); this.scene.environment = entornoEstudio(this.renderer); }
+  rehacer() { this.entorno?.dispose(); this.scene.environment = this.entorno = entornoEstudio(this.renderer); }
   resize() {
     if (this.q) this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.q.px) * this.escala); /* la ventana puede haber pasado a otra pantalla */ const w = innerWidth, h = innerHeight; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.composer?.setPixelRatio(this.renderer.getPixelRatio()); this.composer?.setSize(w, h);
@@ -135,6 +137,7 @@ export class Stage {
     this.spotTarget = point && point.clone(); if (point) this.spotRadius = radius;
   }
   render(dt) {
+    if (this.ajeno) { this.ajeno(dt); return this.composer.render(dt); } // el estudio fotográfico pone su propia luz
     const k = 1 - Math.exp(-dt * 6), on = this.spotTarget ? 1 : 0; this.foco += (on - this.foco) * k;
     if (this.spotTarget) {
       this.spot.target.position.lerp(this.spotTarget, this.foco < 0.05 ? 1 : k * 1.6);

@@ -31,6 +31,8 @@ export class Escenario {
     })().catch((e) => { console.warn('No se pudo preparar el escenario', e); setTimeout(() => { if (vivo()) this.pide = null; }, 15000); /* se vuelve a intentar */ }));
   }
   soltar() { this.turno = null; this.pide = null; if (!this.obra) return; this.app.stage.noAO.delete(this.obra.grupo); this.#ver(false); this.obra.soltar(); this.obra = null; this.k = 0; }
+  /** Lo quita al instante, sin fundido. */
+  cortar() { if (!this.obra) return; this.k = 0; this.#ver(false); }
   #ver(v) {
     if (this.visto === v) return; this.visto = v; const { stage, rig } = this.app, c = stage.camera, f = stage.scene.fog; this.obra.grupo.visible = v; if (stage.suelo) stage.suelo.visible = !v; document.body.classList.toggle('escena', v); c.far = v ? this.cfg.lejos : this.base.lejos; c.updateProjectionMatrix(); rig.c.maxDistance = v ? 235 : this.base.max;
     f.near = v ? 2000 : this.base.near; f.far = v ? 30000 : this.base.far; if (!v) { f.color.copy(GRAFITO); stage.scene.background.copy(GRAFITO); }

@@ -116,3 +116,16 @@ test('las misiones cuentan, exigen orden y premian los extras', async () => {
   m.acierta(v, 0, 10); m.avanza(1.5); m.acierta(v, 1, 10); assert.equal(v.hecha, false); m.acierta(v, 0, 10); assert.equal(v.hecha, true); m.acierta(s, 0, 5); m.acierta(s, 0, 5); m.falla(); m.acierta(s, 0, 5); assert.equal(s.hecha, false); m.acierta(s, 0, 5); m.acierta(s, 0, 5); assert.equal(s.hecha, true); assert.ok(m.resultado(true).total > 0);
 });
 test('el gatillo de reinicio tiene su propio ritmo y se puede quitar', () => { const f = (m, g) => TX22.variante(m, { gatillo: g }); assert.equal(f('semi', 'frt'), 'frt'); assert.equal(f('semi', ''), 'semi'); assert.equal(f('seguro', 'frt'), 'seguro'); assert.equal(TX22.TIRO.frt.reinicia, true); assert.equal(TX22.TIRO.semi.tiros, 1); assert.match(TX22.rpmNota, /en el juego/); });
+
+import { existsSync } from 'node:fs';
+import * as FE from '../src/data/estudio.js';
+test('estudio: los ambientes y las texturas existen, y lo guardado se sanea', () => {
+  for (const [k, p] of Object.entries(FE.PRESETS)) { const c = FE.sanear({ ...FE.BASE, ...p.v, preset: k }); for (const q in p.v) assert.deepEqual(c[q], p.v[q], `${k}.${q}`); }
+  for (const s of [...Object.values(FE.FONDOS), ...Object.values(FE.SUPERFICIES)]) if (s.tex) for (const q of ['dif', 'nor', 'arm']) assert.ok(existsSync(new URL(`../public/recursos/escenarios/${s.tex}_${q}.webp`, import.meta.url)), s.tex);
+  assert.deepEqual(FE.sanear(null), FE.BASE); assert.deepEqual(FE.sanear({ fondo: 'constructor', luz: 7, color1: 'url(x)', giro: 9999, lente: NaN, sigue: 'no' }), { ...FE.BASE, giro: 180, preset: null });
+});
+test('estudio: nombres de archivo, medidas y trozos', () => {
+  assert.equal(FE.nombreArchivo('a/b:c*?.png'), 'a b c.png'); assert.equal(FE.nombreArchivo('  .. ', 'x'), 'x.png'); assert.equal(FE.nombreArchivo('CON', 'x'), 'x.png'); assert.equal(FE.nombreArchivo('Glock 19X ñ'), 'Glock 19X ñ.png');
+  assert.deepEqual(FE.medidas(16 / 9, 3840), [3840, 2160]); assert.deepEqual(FE.medidas(0.8, 1920), [1536, 1920]);
+  const l = FE.trozos(7680, 4320, 3840); assert.equal(l.reduce((s, t) => s + t[2] * t[3], 0), 7680 * 4320); assert.ok(l.every((t) => t[2] <= 3840 && t[3] <= 3840)); assert.equal(FE.trozos(1920, 1080, 3840).length, 1);
+});

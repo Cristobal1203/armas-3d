@@ -110,6 +110,24 @@ De vez en cuando un tiro falla. En Ajustes eliges si pasa nunca, pocas veces o a
 
 Recargar (`C`) cambia el cargador, pero no despeja el fallo: después hay que tirar hacia atrás.
 
+## Estudio fotográfico
+
+Fotografía el arma tal como la tengas puesta en Exhibición: cargador, acabado y accesorios incluidos.
+
+- **Ambientes:** Studio Dark, Premium Metallic, Industrial, Cinematic, Minimalist y High Contrast. Cada uno es un punto de partida; fondo, superficie, colores y luces se cambian después por separado.
+- **Colocación:** suspendida, de pie o tumbada sobre cualquiera de sus lados.
+- **Cámara:** las mismas vistas que en los demás modos, lente de 24 a 135 mm y perspectivas favoritas, que valen para todas las armas.
+- **Foto:** el recuadro enseña justo lo que saldrá. PNG de HD a 8K, en varios formatos y con fondo transparente si quieres. La calidad Alta y la Máxima promedian varias pasadas para dar bordes limpios y sombras suaves.
+- **Mis configuraciones:** guardan fondo, luces, cámara y formato con un nombre. Se quedan en tu navegador.
+
+| Acción | Control |
+| --- | --- |
+| Hacer la foto y guardarla | `Espacio` |
+| Vista previa, con nombre de archivo | `Intro` |
+| Ocultar o mostrar la interfaz | `O` |
+| Restablecer la cámara | `R` |
+| Volver al modo anterior | `Escape` |
+
 ## Accesorios y munición
 
 Los accesorios actúan en el juego: el láser marca un punto, las miras y la lupa aumentan, los bípodes, empuñaduras y culatas cambian el retroceso y la puntería, el silenciador quita ruido y destello, y los embudos aceleran la recarga. El panel «Accesorios» resume el efecto. Los colores son solo de aspecto.

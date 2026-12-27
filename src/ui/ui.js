@@ -9,6 +9,7 @@ import { W } from '../data/activa.js';
 import { PLAN } from '../modes/orden.js';
 import { fichaMunicion } from './municion.js';
 import { PanelMision } from './mision.js';
+import { PanelEstudio } from './estudio.js';
 import { gramos, energia } from '../data/municiones.js';
 const { MODOS, CARGADORES } = W;
 
@@ -28,12 +29,14 @@ export class UI {
     <button data-ir="despiece"><b>Despiece 3D</b><span>${parts.filter((p) => !(W.exige && p.opcional)).length} piezas suspendidas y etiquetadas</span></button>
     <button data-ir="cargadores"><b>Cargadores</b><span>${CARGADORES.length} modelos que se desarman y se ponen en el arma</span></button>
     <button data-ir="reconstruccion"><b>Reconstrucción</b><span>Encaja cada pieza en su silueta</span></button>
+    <button data-ir="estudio"><b>Estudio fotográfico</b><span>Luces, fondos y fotos en PNG</span></button>
   </nav>
   <div class="enlaces"><button class="texto" data-c="catalogo">Cambiar de arma</button><button class="texto" data-panel="ajustes">Ajustes de imagen y luz</button></div>
 </main>
+<div id="marco" aria-hidden="true"></div>
 <header id="barra">
   <button id="volver" title="Volver al menú">${W.titulo}</button>
-  <nav aria-label="Modo">${[['exhibicion', 'Exhibición'], ['mira', 'Primera persona'], ['despiece', 'Despiece 3D'], ['cargadores', 'Cargadores'], ['reconstruccion', 'Reconstrucción']].map(([k, n]) => `<button data-ir="${k}">${n}</button>`).join('')}</nav>
+  <nav aria-label="Modo">${[['exhibicion', 'Exhibición'], ['mira', 'Primera persona'], ['despiece', 'Despiece 3D'], ['cargadores', 'Cargadores'], ['reconstruccion', 'Reconstrucción'], ['estudio', 'Estudio']].map(([k, n]) => `<button data-ir="${k}">${n}</button>`).join('')}</nav>
   <div><button data-c="catalogo">Cambiar de arma</button><button data-panel="ajustes">Ajustes</button><button id="completa">Pantalla completa</button></div>
 </header>
 <section id="paso" aria-live="polite" hidden></section>
@@ -41,6 +44,7 @@ export class UI {
 <section id="marcador" aria-label="Progreso"><div class="pista"><b></b></div><dl><div><dt>Piezas</dt><dd id="m-piezas"></dd></div><div id="m-reloj"><dt>Tiempo</dt><dd></dd></div><div><dt>Puntos</dt><dd id="m-puntos"></dd></div><div><dt>Fallos</dt><dd id="m-fallos"></dd></div></dl></section>
 <button id="b-mostrar" title="Tecla O o Escape">Mostrar texto</button>
 <aside id="ficha" aria-live="polite"><button id="b-ficha" title="Cerrar la ficha">Cerrar</button><h2></h2><p class="acabado"></p><p class="desc"></p><div class="mas"><h3>Para qué sirve</h3><p class="funcion"></p><h3>Datos</h3><dl class="datos"></dl></div><div id="lectura"><div><span>Distancia</span><b></b></div><div><span>Giro</span><b></b></div></div><div class="acciones"><button data-f="enderezar" class="fuerte">Enderezar</button><button data-f="colocar">Colócala por mí</button><button data-f="seguro" title="Empuja el gatillo sin tocar la lengüeta">Probar el seguro</button><button data-f="centrar">Centrar cámara</button><button data-f="devolver">Devolver a la mesa</button><button data-f="soltar">Soltar</button></div></aside>
+<aside id="estudio" aria-label="Estudio fotográfico"></aside><div id="revelado" role="status" hidden><span>Haciendo la foto</span><i><b></b></i></div>
 <footer id="pie">
   <div id="controles"></div>
   <div id="vistas" role="group" aria-label="Vistas de cámara">${Object.entries(VISTAS).map(([k, [n]]) => `<button data-vista="${k}">${n}</button>`).join('')}<button data-vista="canon" id="b-canon" title="Mira por la boca: con un cartucho en la recámara se ve la bala">Por el cañón</button><button data-z="0.72" title="Tecla +, o la rueda sobre el punto que quieras ver">Acercar</button><button data-z="1.4" title="Tecla −">Alejar</button><button data-vista="reset" class="fuerte">Vista original</button><button id="b-etiquetas" title="Tecla T">Etiquetas</button><button id="b-limpio" title="Tecla O">Ocultar texto</button></div>
@@ -51,19 +55,19 @@ export class UI {
     this.root.addEventListener('click', (e) => this.#click(e)); this.root.addEventListener('dblclick', (e) => { const b = e.target.closest('[data-pieza]'); if (b) app.focus(app.parts.get(b.dataset.pieza)); const m = e.target.closest('[data-pieza-mag]'), q = m && app.coleccion.activo?.partes.find((x) => x.id === m.dataset.piezaMag); if (q) app.focus(q); });
     this.root.addEventListener('pointerdown', (e) => { app.arrastroLista = false; if (e.button === 0 && e.target.closest('[data-tirar]')) return app.disparo.apretar(); const b = e.target.closest('[data-pieza]'); if (b && !b.disabled && app.mode === 'reconstruccion') { e.preventDefault(); app.lista = { p: app.parts.get(b.dataset.pieza), x: e.clientX, y: e.clientY }; } });
     new ResizeObserver(() => this.#hueco()).observe($('#pie')); addEventListener('resize', () => this.#hueco());
-    this.root.addEventListener('input', (e) => this.#input(e)); this.mision = new PanelMision(app, (h, f) => this.#dialogo(h, f)); document.addEventListener('fullscreenchange', () => ($('#completa').textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa')); this.#ajustes();
+    this.root.addEventListener('input', (e) => this.#input(e)); this.mision = new PanelMision(app, (h, f) => this.#dialogo(h, f)); this.estudio = new PanelEstudio(app, (h, f) => this.#dialogo(h, f)); this.root.addEventListener('submit', (e) => { e.preventDefault(); this.estudio.enviar(e.target); }); document.addEventListener('fullscreenchange', () => ($('#completa').textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa')); this.#ajustes();
   }
   get modal() { return $('#velo').classList.contains('on'); }
 
   #click(e) {
     const b = e.target.closest('button'), { app } = this; if (e.target.id === 'velo' && !this.fijo) return this.escape(); if (!b) return; const d = b.dataset, P = app.puzzle;
     if (d.ir) return this.#ir(d.ir); if (b.id === 'volver') return this.#salir(() => app.menu());
-    if (d.panel) { $('#ajustes').classList.toggle('on'); return this.#ajustes(); }
+    if (d.foto) return this.estudio.clic(d); if (d.panel) { $('#ajustes').classList.toggle('on'); return this.#ajustes(); }
     if (b.id === 'completa') return this.#completa();
     if (b.id === 'b-etiquetas') return this.etiquetas(); if (b.id === 'b-limpio' || b.id === 'b-mostrar') return this.limpiar(); if (b.id === 'b-ficha') { this.cerrada = this.dato; return this.refresh(); }
-    if (d.mag) return app.coleccion.ver(d.mag); if (d.piezaMag) { const p = app.coleccion.activo?.partes.find((q) => q.id === d.piezaMag); return p && app.select(app.sel === p ? null : p); } if (d.z) return app.acercar(+d.z);
+    if (d.mag) return app.coleccion.ver(d.mag); if (d.piezaMag) { const p = app.coleccion.activo?.partes.find((q) => q.id === d.piezaMag); return p && app.select(app.sel === p ? null : p); } if (d.z) return app.mode === 'estudio' ? app.rig.escalar(+d.z, 2) : app.acercar(+d.z);
     if (d.pieza) { if (app.arrastroLista) { app.arrastroLista = false; return; } const p = app.parts.get(d.pieza); return app.select(app.sel === p ? null : p); }
-    if (d.vista) return d.vista === 'reset' ? (app.mode === 'cargadores' ? app.coleccion.ver(app.coleccion.activo?.spec.id) : app.rig.reset()) : app.vista(d.vista);
+    if (d.vista) return app.mode === 'estudio' ? (d.vista === 'reset' ? app.foto.reiniciar() : app.foto.vista(d.vista)) : d.vista === 'reset' ? (app.mode === 'cargadores' ? app.coleccion.ver(app.coleccion.activo?.spec.id) : app.rig.reset()) : app.vista(d.vista);
     if (d.f) { const p = app.sel; if (!p) return; if (d.f === 'seguro') return app.disparo.probarSeguro(); if (d.f === 'centrar') app.focus(p); if (d.f === 'enderezar') P.enderezar(p); if (d.f === 'colocar') P.colocar(p); if (d.f === 'devolver') P.devolver(p); if (d.f === 'soltar') P.soltar(p); return; }
     if (d.tirar !== undefined) { if (!e.detail) { app.disparo.apretar(); app.disparo.soltar(); } return; }   // teclado: Intro
     if (d.modoTiro) return app.setModo(d.modoTiro, true); if (d.eq) { const [k, v] = d.eq.split(':'); return app.equipo.elegir(k, v ?? ''); } if (d.bala) return app.equipo.cargarBala(d.bala);
@@ -79,7 +83,7 @@ export class UI {
   }
   get limpio() { return document.body.classList.contains('limpio'); }
   /** Oculta todos los textos y paneles para mirar solo las piezas. */
-  limpiar(v = !this.limpio) { if (v === this.limpio) return; document.body.classList.toggle('limpio', v); if (v) $('#ajustes').classList.remove('on'); $(v ? '#b-mostrar' : '#b-limpio').focus({ preventScroll: true }); }
+  limpiar(v = !this.limpio) { if (v === this.limpio) return; document.body.classList.toggle('limpio', v); if (v) $('#ajustes').classList.remove('on'); this.app.foto.medir(); $(v ? '#b-mostrar' : '#b-limpio').focus({ preventScroll: true }); }
   /** Muestra u oculta los nombres flotantes; se recuerda. */
   etiquetas(v = this.app.cfg.etiquetas === false) { this.app.cfg.etiquetas = v; this.app.save(); this.refresh(); }
   /** Algunos visores integrados ignoran la petición sin dar error: si en un momento no ha entrado, se explica. */
@@ -87,10 +91,10 @@ export class UI {
     if (document.fullscreenElement) return document.exitFullscreen(); const no = () => { if (!document.fullscreenElement) this.aviso(`Aquí no se puede. Abre ${location.host} en tu navegador para usar la pantalla completa.`, 6000); };
     if (!document.documentElement.requestFullscreen) return no(); document.documentElement.requestFullscreen().catch(no); setTimeout(no, 1500);
   }
-  #hueco() { $('#piezas').style.bottom = innerWidth > 760 ? `${$('#pie').offsetHeight + 28}px` : ''; }
+  #hueco() { this.app.foto?.medir(); $('#piezas').style.bottom = innerWidth > 760 ? `${$('#pie').offsetHeight + 28}px` : ''; }
   #input(e) {
     const t = e.target, { app } = this;
-    if (t.id === 'sep') return app.setSep(+t.value); if (t.id === 'cargador') { app.ponerCargador(t.value); return t.blur(); } if (t.id === 'sep-mag') return app.coleccion.separar(+t.value, 0); if (t.id === 'n-mag') { app.coleccion.cartuchos(+t.value); $('#n-ver').textContent = t.value; return this.#panel(); } if (t.dataset.luz) { app.stage.aplicarLuz({ [t.dataset.luz]: +t.value }); return app.save(); }
+    if (t.dataset.fotoIn) return this.estudio.entrada(t); if (t.id === 'sep') return app.setSep(+t.value); if (t.id === 'cargador') { app.ponerCargador(t.value); return t.blur(); } if (t.id === 'sep-mag') return app.coleccion.separar(+t.value, 0); if (t.id === 'n-mag') { app.coleccion.cartuchos(+t.value); $('#n-ver').textContent = t.value; return this.#panel(); } if (t.dataset.luz) { app.stage.aplicarLuz({ [t.dataset.luz]: +t.value }); return app.save(); }
     if (t.dataset.op) { const k = t.dataset.op; app.cfg[k] = t.checked; if (k === 'sonido') setSound(t.checked); if (['sombras', 'ao', 'bloom'].includes(k)) app.applyQuality(); app.save(); this.refresh(); }
   }
   #ir(m) { const { app } = this; if (m === app.mode || (m === 'reconstruccion' && app.mode === 'preparar')) return; this.#salir(() => (m === 'reconstruccion' ? app.prepararReto() : m === 'mira' ? app.primera() : app[m]())); }
@@ -160,9 +164,10 @@ ${op('escenario', 'Escenario en exhibición')}${op('sombras', 'Sombras dinámica
     $('#controles').innerHTML = m === 'exhibicion' ? tirar + correr + mart + elige + b('bandeja', 'Cambiar a mano', !!app.coleccion.puesta) + b('abrirmag', 'Abrir cargador') + b('auto', 'Rotación automática', app.auto) + luz + vis + sel + mun + equipo : m === 'mira' ? tirar + correr + mart + elige + sel + b('apuntar', app.mira.apuntando ? 'Bajar el arma' : 'Apuntar') + b('blanco', 'Reiniciar misión') + luz + vis + mun + equipo : m === 'despiece' ? `<label class="desl"><span>Separación</span><input id="sep" type="range" min="0" max="1.4" step="0.01" value="${app.sep}"></label>${app.sep > 0.05 ? b('juntar', 'Reunir piezas') : b('abrir', 'Separar piezas')}${app.armado?.activo ? b('pararmado', 'Detener') : b('verarmado', 'Ver cómo se arma') + b('verdesarmado', 'Ver cómo se desarma')}${elige}${b('abrirmag', 'Abrir cargador')}${luz}${vis}${sel}${mun}${equipo}`
       : mag ? (act && app.coleccion.reto ? `<span class="pie-texto">Tiempo <b id="t-reto">0:00</b></span>${b('reto', 'Repartir de nuevo')}${b('armar', 'Terminar reto')}` : act ? `${app.coleccion.sep > 0.05 ? b('armar', 'Armar') : `<button data-c="desarmar" class="tirar">Desarmar</button>`}<label class="desl"><span>Separación</span><input id="sep-mag" type="range" min="0" max="1.4" step="0.01" value="${app.coleccion.sep}"></label><label class="desl"><span>Cartuchos <b id="n-ver">${act.m.n}</b></span><input id="n-mag" type="range" min="0" max="${act.spec.cap}" step="1" value="${act.m.n}"></label>${b('poner', 'Poner en el arma')}${mun}${b('reto', 'Reto de armado')}${b('auto', 'Rotación automática', app.coleccion.gira)}${b('todos', 'Ver todos')}` : `<span class="pie-texto">Pulsa un cargador para abrirlo</span>${b('auto', 'Rotación automática', app.coleccion.gira)}`)
       : rec ? `<div class="seg">${b('mano', 'Mano', P.herramienta === 'mano')}${b('mover', 'Mover por ejes', P.herramienta === 'mover')}${b('girar', 'Girar', P.herramienta === 'girar')}</div>${b('pista', 'Pista')}${b('camara', 'Cámara', !!this.cam)}${b('ayuda', 'Controles')}${b('reiniciar', 'Reiniciar')}` : '';
+    if (m === 'estudio') { $('#controles').innerHTML = this.estudio.botones; this.estudio.pintar(); } $('#b-canon').hidden = m !== 'exhibicion' && m !== 'cargadores' && m !== 'despiece';
     this.#hueco(); // la lista termina donde empiezan los botones
     this.balas(); $('#vistas').hidden = (rec && !this.cam) || m === 'mira'; if (rec && P.estado === 'jugando' && !P.puestas && !this.visto) $('#mano').hidden = false;
-    const f = $('#ficha'), dato = s ?? act?.spec, ver = !!dato && !['menu', 'preparar', 'mira'].includes(m); if (dato !== this.cerrada) this.cerrada = null; f.classList.toggle('on', ver && !this.cerrada); $('#b-etiquetas').hidden = m !== 'despiece' && !act; $('#b-etiquetas').setAttribute('aria-pressed', app.cfg.etiquetas !== false); $('[data-f=centrar]').hidden = !s; $('[data-f=seguro]').hidden = !(s?.id === 'gatillo' && app.disparo.lengua && !rec);
+    const f = $('#ficha'), dato = s ?? act?.spec, ver = !!dato && !['menu', 'preparar', 'mira', 'estudio'].includes(m); if (dato !== this.cerrada) this.cerrada = null; f.classList.toggle('on', ver && !this.cerrada); $('#b-etiquetas').hidden = m !== 'despiece' && !act; $('#b-etiquetas').setAttribute('aria-pressed', app.cfg.etiquetas !== false); $('[data-f=centrar]').hidden = !s; $('[data-f=seguro]').hidden = !(s?.id === 'gatillo' && app.disparo.lengua && !rec);
     if (ver && dato !== this.dato) { this.dato = dato; f.scrollTop = 0; $('.funcion', f).textContent = dato.funcion ?? ''; $('.funcion', f).hidden = $('.mas h3', f).hidden = !dato.funcion; $('.datos', f).innerHTML = (dato.datos ?? []).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''); }
     if (ver && !s) { $('h2', f).textContent = dato.nombre; $('.acabado', f).textContent = dato.acabado; $('.desc', f).textContent = dato.texto; for (const q of ['[data-f=devolver]', '[data-f=colocar]', '[data-f=enderezar]', '[data-f=soltar]', '#lectura']) $(q).hidden = true; const g = $('.giros', f); if (g) g.hidden = true; }
     $('.mas', f).hidden = rec;

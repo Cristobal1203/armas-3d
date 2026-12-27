@@ -27,7 +27,7 @@ export class CameraRig {
     };
     if (!dur) { cancel('camara'); pon(1); } else tween(dur, pon, { key: 'camara', easing: ease.inOut }); // sin duración se coloca ya, sin esperar a un fotograma
   }
-  #encaje() { const libre = innerWidth > 760 ? innerWidth - (this.margen ?? 0) : innerWidth; return Math.max(1, (this.ancho ?? 1.5) / (libre / innerHeight)); } // aleja si el espacio libre es estrecho
+  #encaje() { if (this.cuadro) return Math.max(1, (this.ancho ?? 1.5) / this.cuadro); /* recuadro de la foto */ const libre = innerWidth > 760 ? innerWidth - (this.margen ?? 0) : innerWidth; return Math.max(1, (this.ancho ?? 1.5) / (libre / innerHeight)); } // aleja si el espacio libre es estrecho
   view(id, dur) { this.foco = null; this.fly(this.home.target, VISTAS[id][1], this.home.dist, dur); }
   reset(dur) { this.foco = null; this.fly(this.home.target, this.home.dir, this.home.dist, dur); }
   /** Encuadra una caja que gira sobre su eje vertical: `r` radio en planta, `h` media altura. */
@@ -52,5 +52,5 @@ export class CameraRig {
   update(dt = 1 / 60) {
     const c = this.c, ref = this.home.dist * this.#encaje(), d = this.camera.position.distanceTo(c.target), girando = c.state === 0 || c.state === 3, aleja = (c.state === 1 || c.state > 4) && d > (this.lejos ?? d) + 1e-3; c.rotateSpeed = 0.55 * THREE.MathUtils.clamp(d / ref, 0.3, 1);
     this.calma = girando ? 0 : Math.min(1, this.calma + dt / 1.6); if (girando) this.vuelve = 0.7; else this.vuelve -= dt; if (aleja) this.vuelve = Math.max(this.vuelve, 0.4); this.lejos = d;
-    if (this.vuelve > 0 && !isActive('camara')) this.#centrar(d / ref, dt); c.update(); this.camera.near = THREE.MathUtils.clamp(this.camera.position.distanceTo(this.c.target) * 0.06, 0.04, 1); }
+    if (this.vuelve > 0 && !this.quieto && !isActive('camara')) this.#centrar(d / ref, dt); c.update(); this.camera.near = THREE.MathUtils.clamp(this.camera.position.distanceTo(this.c.target) * 0.06, 0.04, 1); }
 }
